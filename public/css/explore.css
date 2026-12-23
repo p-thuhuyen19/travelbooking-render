@@ -1,0 +1,512 @@
+/* Khám phá · Figma 844:7320.
+   Khối CSS riêng, ưu tiên hơn portal.css và các điều chỉnh cũ.
+   Không thay đổi trang chủ hoặc thanh điều hướng dùng chung. */
+
+main.portal-page:has(#portal-explore) {
+    --explore-gap: calc(29 * var(--p));
+    --explore-heading: clamp(22px, calc(32 * var(--p)), 32px);
+    background-color: #fffdf7;
+    line-height: 1.4;
+}
+
+/* Cùng hệ số và lề với Trang chủ đã chỉnh. */
+@media (min-width: 1151px) {
+    main.portal-page:has(#portal-explore) {
+        --p: clamp(.72px, calc(100vw / 1920), 1px);
+    }
+    main.portal-page:has(#portal-explore) #portal-explore,
+    body:has(#portal-explore) .site-footer {
+        width: calc(1440 * clamp(.72px, calc(100vw / 1920), 1px));
+    }
+    main.portal-page:has(#portal-explore) .portal-explore-hero-grid {
+        width: calc(1500 * var(--p));
+    }
+}
+
+/* 1. Banner Hà Giang, đúng thứ tự hai lớp minh họa núi Figma. */
+main.portal-page:has(#portal-explore) .portal-explore-hero {
+    position: relative;
+    isolation: isolate;
+    background-color: #e9f8fa;
+    background-image:
+        url("../assets/portal/explore/7fe8d7231d9bf351.svg"),
+        url("../assets/portal/explore/61641b1d2afd77fa.svg"),
+        linear-gradient(180deg, #e9f8fa, #dff5f7);
+    background-repeat: no-repeat;
+    background-position: left bottom, left bottom, center;
+    background-size:
+        auto calc(387 * var(--p)),
+        auto calc(245 * var(--p)),
+        100% 100%;
+}
+main.portal-page:has(#portal-explore) .portal-explore-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 566fr) minmax(0, 904fr);
+    gap: calc(30 * var(--p));
+    align-items: center;
+    padding-block: calc(24 * var(--p));
+}
+main.portal-page:has(#portal-explore) .explore-hero-copy {
+    min-width: 0;
+}
+main.portal-page:has(#portal-explore) .explore-hero-copy strong {
+    display: block;
+    color: #0f5670;
+    font-size: clamp(12px, calc(17 * var(--p)), 17px);
+    line-height: 1.3;
+}
+main.portal-page:has(#portal-explore) .portal-explore-hero h1 {
+    color: #102b3a;
+    font-size: clamp(29px, calc(54 * var(--p)), 54px);
+    line-height: 1.12;
+    margin: calc(16 * var(--p)) 0 0;
+}
+main.portal-page:has(#portal-explore) .portal-explore-hero p {
+    color: #111;
+    margin: calc(26 * var(--p)) 0 0;
+    font-size: clamp(13px, calc(21 * var(--p)), 21px);
+    line-height: 1.45;
+}
+main.portal-page:has(#portal-explore) .portal-explore-banner {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 904 / 352;
+    min-height: calc(270 * var(--p));
+    padding: 0;
+    border: 0;
+    border-radius: calc(26 * var(--p));
+    overflow: hidden;
+}
+main.portal-page:has(#portal-explore) .portal-explore-banner > .portal-image,
+main.portal-page:has(#portal-explore) .portal-explore-banner > .portal-image-missing {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+main.portal-page:has(#portal-explore) .portal-explore-banner .explore-banner-label {
+    position: absolute;
+    left: calc(20 * var(--p));
+    bottom: calc(20 * var(--p));
+    right: auto;
+    width: fit-content;
+    max-width: calc(100% - 40 * var(--p));
+    background: #fff;
+    color: #142c3b;
+    font-size: clamp(12px, calc(17 * var(--p)), 17px);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    padding: calc(11 * var(--p)) calc(16 * var(--p));
+    border-radius: calc(15 * var(--p));
+}
+main.portal-page:has(#portal-explore) .explore-back {
+    position: absolute;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--p));
+    top: calc(58 * var(--p));
+    left: calc(37 * var(--p));
+    background: #f7fcfd;
+    color: #203a4b;
+    border: 1.5px solid #b8d2dc;
+    border-radius: calc(10 * var(--p));
+    min-height: calc(42 * var(--p));
+    font-size: clamp(12px, calc(16 * var(--p)), 16px);
+    padding: calc(8 * var(--p)) calc(10 * var(--p));
+    white-space: nowrap;
+}
+main.portal-page:has(#portal-explore) .explore-back .portal-icon {
+    width: calc(20 * var(--p));
+    height: auto;
+    max-height: calc(20 * var(--p));
+    object-fit: contain;
+}
+
+/* 2. Bộ lọc và các điểm đến ngang (348:184 ảnh), như Figma. */
+main.portal-page:has(#portal-explore) #portal-explore {
+    padding-block: calc(34 * var(--p)) calc(28 * var(--p));
+}
+main.portal-page:has(#portal-explore) .portal-filter {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: var(--explore-gap);
+    margin: calc(7 * var(--p)) 0 calc(31 * var(--p));
+}
+main.portal-page:has(#portal-explore) .portal-filter button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: max(40px, calc(56 * var(--p)));
+    padding: 8px 10px;
+    border: 1.5px solid #7894a4;
+    border-radius: 999px;
+    color: #142c3b;
+    font-size: clamp(13px, calc(20 * var(--p)), 20px);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+}
+main.portal-page:has(#portal-explore) .portal-filter button[aria-pressed="true"] {
+    background: #0b627b;
+    border-color: #0b627b;
+    color: #fff;
+}
+main.portal-page:has(#portal-explore) .portal-filter button:not([aria-pressed="true"]):hover {
+    background: #e6f6f8;
+}
+main.portal-page:has(#portal-explore) .portal-section {
+    margin: 0;
+}
+main.portal-page:has(#portal-explore) .portal-section-heading {
+    align-items: flex-end;
+    gap: calc(20 * var(--p));
+    margin: 0 0 calc(22 * var(--p));
+}
+main.portal-page:has(#portal-explore) #portal-explore h2 {
+    color: #142c3b;
+    font-size: var(--explore-heading);
+    font-weight: 700;
+    line-height: 1.25;
+}
+main.portal-page:has(#portal-explore) .portal-section-heading p {
+    color: #111;
+    margin-top: calc(7 * var(--p));
+    font-size: clamp(12px, calc(17 * var(--p)), 17px);
+    line-height: 1.4;
+}
+main.portal-page:has(#portal-explore) .portal-show-all {
+    color: #0f5670;
+    font-size: clamp(12px, calc(18 * var(--p)), 18px);
+    white-space: nowrap;
+}
+main.portal-page:has(#portal-explore) .portal-destination-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(16 * var(--p));
+    align-items: stretch;
+}
+main.portal-page:has(#portal-explore) :is(.portal-destination, .portal-guide) {
+    background: #fff;
+    border: max(1px, calc(2.5 * var(--p))) solid #7a8f99;
+    border-radius: calc(12 * var(--p));
+    min-width: 0;
+    overflow: hidden;
+}
+main.portal-page:has(#portal-explore) :is(.portal-destination, .portal-guide):hover {
+    border-color: #0b627b;
+    box-shadow: 0 3px 12px #142c3b14;
+}
+main.portal-page:has(#portal-explore) :is(.portal-destination, .portal-guide) button {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    border: 0;
+    padding: 0;
+}
+main.portal-page:has(#portal-explore) .portal-destination button > :is(.portal-image, .portal-image-missing) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 348 / 184;
+    border-radius: calc(10 * var(--p));
+    object-fit: cover;
+    flex: 0 0 auto;
+}
+main.portal-page:has(#portal-explore) .explore-destination-copy {
+    display: flex;
+    flex-direction: column;
+    gap: calc(5 * var(--p));
+    flex: 1;
+    min-width: 0;
+    padding: calc(12 * var(--p)) calc(18 * var(--p));
+}
+main.portal-page:has(#portal-explore) .portal-destination h3 {
+    color: #142c3b;
+    font-size: clamp(17px, calc(24 * var(--p)), 24px);
+    line-height: 1.25;
+}
+main.portal-page:has(#portal-explore) .portal-destination p {
+    color: #111;
+    font-size: clamp(12px, calc(16 * var(--p)), 16px);
+    line-height: 1.4;
+    margin: 0;
+}
+main.portal-page:has(#portal-explore) .portal-card-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: calc(4 * var(--p));
+    color: #0f5670;
+    font-size: clamp(11px, calc(14 * var(--p)), 14px);
+    font-weight: 700;
+    line-height: 1.3;
+}
+main.portal-page:has(#portal-explore) .explore-card-arrow {
+    display: grid;
+    place-items: center;
+    width: calc(30 * var(--p));
+    height: calc(30 * var(--p));
+    flex: 0 0 calc(30 * var(--p));
+    border-radius: 50%;
+    border: 1px solid #0f5670;
+    overflow: hidden;
+    color: #0f5670;
+    line-height: 1;
+    font-size: 17px;
+    padding: 0;
+}
+main.portal-page:has(#portal-explore) .explore-card-arrow .portal-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: rotate(180deg);
+    border-radius: 50%;
+}
+
+/* 3. Cẩm nang: 3 thẻ bằng nhau, ảnh panorama và nhãn góc trái. */
+main.portal-page:has(#portal-explore) .explore-guides {
+    margin-top: calc(32 * var(--p));
+}
+main.portal-page:has(#portal-explore) .portal-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: calc(24 * var(--p));
+    margin-top: calc(22 * var(--p));
+}
+main.portal-page:has(#portal-explore) .portal-guide-photo {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 464 / 146;
+    flex-shrink: 0;
+    border-radius: calc(10 * var(--p));
+    overflow: hidden;
+}
+main.portal-page:has(#portal-explore) .portal-guide-photo > :is(.portal-image, .portal-image-missing) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+main.portal-page:has(#portal-explore) .portal-guide-photo > span:not(.portal-image-missing) {
+    position: absolute;
+    top: calc(16 * var(--p));
+    left: calc(16 * var(--p));
+    background: #fff;
+    color: #0f5670;
+    border-radius: 999px;
+    font-size: clamp(10px, calc(12 * var(--p)), 12px);
+    font-weight: 700;
+    padding: calc(7 * var(--p)) calc(12 * var(--p));
+    line-height: 1.2;
+}
+main.portal-page:has(#portal-explore) .portal-guide-copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: calc(18 * var(--p));
+    gap: calc(12 * var(--p));
+}
+main.portal-page:has(#portal-explore) .portal-guide-copy h3 {
+    color: #142c3b;
+    font-size: clamp(15px, calc(21 * var(--p)), 21px);
+    min-height: 0;
+    line-height: 1.32;
+    margin: 0;
+}
+main.portal-page:has(#portal-explore) .portal-guide-copy p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: calc(8 * var(--p));
+    margin-top: auto;
+    color: #111;
+    font-size: clamp(11px, calc(15 * var(--p)), 15px);
+    line-height: 1.3;
+}
+
+/* 4. CTA đăng ký: cùng hình minh họa, icon cộng đồng và vạch phân cách. */
+main.portal-page:has(#portal-explore) .portal-explore-cta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(28 * var(--p));
+    margin-top: calc(48 * var(--p));
+    min-height: calc(160 * var(--p));
+    padding: calc(30 * var(--p)) calc(230 * var(--p)) calc(30 * var(--p)) calc(44 * var(--p));
+    border-radius: calc(22 * var(--p));
+    background: #e6f6f8 url("../assets/portal/explore/ae8d2fdf1f714496.svg") right bottom / auto calc(160 * var(--p)) no-repeat;
+    overflow: hidden;
+}
+main.portal-page:has(#portal-explore) .explore-cta-community {
+    display: grid;
+    align-items: center;
+    justify-items: start;
+    min-width: calc(72 * var(--p));
+    height: calc(64 * var(--p));
+    border-right: 1px solid #93ccd3bf;
+}
+main.portal-page:has(#portal-explore) .explore-cta-community .portal-icon {
+    width: calc(48 * var(--p));
+    height: auto;
+    max-height: calc(48 * var(--p));
+    object-fit: contain;
+}
+main.portal-page:has(#portal-explore) .explore-cta-copy {
+    min-width: 0;
+}
+main.portal-page:has(#portal-explore) .portal-explore-cta h2 {
+    font-size: clamp(20px, calc(30 * var(--p)), 30px);
+    line-height: 1.25;
+}
+main.portal-page:has(#portal-explore) .portal-explore-cta p {
+    color: #111;
+    margin-top: calc(12 * var(--p));
+    font-size: clamp(12px, calc(18 * var(--p)), 18px);
+    line-height: 1.4;
+}
+main.portal-page:has(#portal-explore) .explore-cta-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(14 * var(--p));
+    width: calc(312 * var(--p));
+    min-height: max(40px, calc(52 * var(--p)));
+    background: #0b627b;
+    color: #fff;
+    border: 0;
+    border-radius: calc(10 * var(--p));
+    padding: calc(11 * var(--p)) calc(16 * var(--p));
+    font-size: clamp(13px, calc(18 * var(--p)), 18px);
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: normal;
+}
+main.portal-page:has(#portal-explore) .explore-cta-button .portal-icon {
+    width: calc(17.7 * var(--p));
+    height: auto;
+    max-height: calc(13.7 * var(--p));
+    object-fit: contain;
+}
+main.portal-page:has(#portal-explore) .explore-cta-button:hover {
+    background: #094d5c;
+}
+
+/* Khi lề hẹp: nhường khoảng riêng cho nút Quay lại. */
+@media (max-width: 1300px) {
+    main.portal-page:has(#portal-explore) .explore-back {
+        top: 10px;
+        left: 16px;
+    }
+    main.portal-page:has(#portal-explore) .portal-explore-hero-grid {
+        padding-top: 52px;
+    }
+}
+@media (max-width: 1150px) {
+    main.portal-page:has(#portal-explore) .portal-explore-hero-grid {
+        width: calc(100% - 100px);
+    }
+    main.portal-page:has(#portal-explore) .portal-explore-cta {
+        padding-right: calc(85 * var(--p));
+    }
+}
+@media (max-width: 800px) {
+    main.portal-page:has(#portal-explore) .portal-explore-hero-grid {
+        width: calc(100% - 32px);
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding-block: 56px 24px;
+    }
+    main.portal-page:has(#portal-explore) .portal-explore-hero h1 {
+        font-size: clamp(30px, 6vw, 42px);
+    }
+    main.portal-page:has(#portal-explore) .portal-explore-banner {
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+    }
+    main.portal-page:has(#portal-explore) .portal-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    main.portal-page:has(#portal-explore) .portal-section-heading {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+    main.portal-page:has(#portal-explore) .portal-destination-grid,
+    main.portal-page:has(#portal-explore) .portal-guide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    main.portal-page:has(#portal-explore) .portal-explore-cta {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 14px;
+        padding: 20px 20px 24px;
+        background-size: auto 105px;
+    }
+    main.portal-page:has(#portal-explore) .explore-cta-button {
+        grid-column: 2;
+        width: fit-content;
+        max-width: 100%;
+    }
+}
+@media (max-width: 520px) {
+    main.portal-page:has(#portal-explore) .portal-guide-grid {
+        grid-template-columns: 1fr;
+    }
+    main.portal-page:has(#portal-explore) .explore-destination-copy {
+        padding: 10px;
+    }
+    main.portal-page:has(#portal-explore) .portal-explore-cta {
+        grid-template-columns: 1fr;
+    }
+    main.portal-page:has(#portal-explore) .explore-cta-community {
+        justify-self: start;
+        height: auto;
+        min-height: 32px;
+        border: 0;
+    }
+    main.portal-page:has(#portal-explore) .explore-cta-button {
+        grid-column: 1;
+    }
+}
+
+#portal-explore .portal-destination-detail .explore-destination-copy { padding-bottom: 7px; }
+#portal-explore .explore-destination-copy .portal-card-link { padding-top: 0; }
+#portal-explore .portal-card-link .explore-card-arrow { margin-right:-7px; }
+#portal-explore .portal-card-link .explore-card-arrow::before {
+    content:""; width:7px; height:7px; border:solid currentColor; border-width:1.5px 1.5px 0 0;
+    transform:translateX(-1px) rotate(45deg);
+}
+#portal-explore .portal-filter button[aria-pressed=true]{background:#08647e;color:white}
+#portal-explore .portal-show-all {font-weight:700}
+#portal-explore .portal-section[hidden],#portal-explore [hidden]{display:none!important}
+@media(min-width:1151px){
+    main.portal-page:has(#portal-explore) .portal-explore-hero-grid { width:min(78.125vw,1500px); }
+    main.portal-page:has(#portal-explore) #portal-explore,body:has(#portal-explore) .site-footer { width:min(75vw,1440px); }
+    main.portal-page:has(#portal-explore) .explore-hero-copy h1{font-size:min(2.75vw,53px);line-height:1.12}
+    main.portal-page:has(#portal-explore) .explore-hero-copy p{font-size:clamp(14px,1.05vw,20px)}
+}
+@media(max-width:800px){
+    #portal-explore .portal-filter button:first-child{grid-column:1/-1}
+    #portal-explore .portal-filter button{padding-inline:6px}
+    #portal-explore .explore-destination-copy{overflow-wrap:anywhere}
+    #portal-explore .portal-card-link .explore-card-arrow{margin-right:0}
+}
+@media(max-width:520px){
+    main.portal-page:has(#portal-explore) .portal-destination-grid{grid-template-columns:1fr}
+    main.portal-page:has(#portal-explore) .portal-explore-hero h1{font-size:clamp(24px,7.6vw,36px)}
+}
+
+@media (min-width:801px) and (max-width:1150px){ main.portal-page:has(#portal-explore) .explore-hero-copy h1{font-size:3vw;line-height:1.14} }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="#111111"
+     stroke-width="1.75"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+    <path transform="rotate(42 12 12)"
+          d="M12 2.5C13.2 2.5 14 4 14 5.5V9
+             L21 14V16L14 13.8V18L17 20V22
+             L12 20.5L7 22V20L10 18V13.8
+             L3 16V14L10 9V5.5
+             C10 4 10.8 2.5 12 2.5Z"/>
+</svg>

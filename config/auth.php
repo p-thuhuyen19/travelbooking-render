@@ -36,6 +36,7 @@ return [
     */
 
     'guards' => [
+        'travel' => ['driver'=>'session','provider'=>'travel_accounts'],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -60,9 +61,10 @@ return [
     */
 
     'providers' => [
+        'travel_accounts' => ['driver'=>'eloquent','model'=>App\Models\TravelAccount::class],
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => App\Models\Account::class,
         ],
 
         // 'users' => [

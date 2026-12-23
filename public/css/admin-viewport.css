@@ -1,0 +1,34 @@
+body.admin-unified{font:13px/1.4 Inter,'Segoe UI',Arial,sans-serif;background:#edf4f8;color:#19334f}
+body.admin-unified .sidebar{min-width:clamp(200px,12vw,228px)}
+body.admin-unified :is(button,input,select,textarea){font-family:inherit;font-size:12px}
+body.admin-unified .dashboard-content h1{font-size:28px;font-weight:650;line-height:1.15}
+body.admin-unified :is(.page-banner,.admin-banner){position:relative;padding:10px 20px 8px;background:linear-gradient(90deg,#f8fcff,#f6fbfed6 43%,#f0f8fb2e),url('../images/dashboard/ha-long.png') center/cover;border-radius:0 0 13px 13px}
+body.admin-unified :is(.page-banner,.admin-banner,.rt-header) p{font-size:12px;line-height:1.4;color:#5d728b}
+body.admin-unified :is(.service-tabs,#tabs){display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+body.admin-unified :is(.service-tab,#tabs button){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:87px;height:29px;min-height:29px;padding:0 13px;border:1px solid #d6e4ed;border-radius:20px;background:white;color:#294157;font-size:12px;text-decoration:none}
+body.admin-unified :is(.service-tab.selected,#tabs button.active){background:#def4f7;border-color:#078fa0;color:#007c8a}
+body.admin-unified :is(.page-container,.payments){display:flex;flex-direction:column;gap:8px;padding:8px 12px}
+body.admin-unified :is(.stats-grid,#stats){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0}
+body.admin-unified .stats-grid:has(.add-button){grid-template-columns:repeat(3,minmax(0,1fr)) 170px}
+body.admin-unified :is(.stat-card,#stats>button){display:flex;align-items:center;gap:10px;height:42px;min-height:42px;padding:6px 12px;border:1px solid #cfe0e9;border-radius:8px;background:white;font-size:12px;text-decoration:none;min-width:0}
+body.admin-unified :is(.stat-card strong,#stats strong){margin-left:auto;font-size:23px}
+body.admin-unified :is(.filter-panel,#filters){display:flex;align-items:flex-end;gap:9px;padding:7px 12px;margin:0;background:white;border:1px solid #d2e2eb;border-radius:10px}
+body.admin-unified :is(.filter-field,#filters>label){display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:12px}
+body.admin-unified .filter-panel .filter-buttons{display:flex;flex-direction:row!important;gap:8px}
+body.admin-unified :is(.filter-panel,#filters,.rt-filters) :is(input:not([type=checkbox]),select,button,.site-select-trigger){height:32px;min-height:32px;font-size:12px}
+body.admin-unified :is(.table-panel,.payments>.panel){display:flex;flex-direction:column;margin:0;padding:10px 12px 8px;border:1px solid #d2e2eb;border-radius:11px;background:white}
+body.admin-unified :is(.table-header,.tools){display:flex;align-items:center;gap:9px;min-height:32px;margin-bottom:5px}
+body.admin-unified :is(.tools,.table-header) button{height:30px;min-height:30px;font-size:12px}
+body.admin-unified .payments .tools>strong{margin-right:auto}
+body.admin-unified table{width:100%;border-collapse:collapse;font-size:13px}
+body.admin-unified th{height:30px;padding:6px 9px;background:#e6f2f5;font-size:12px;font-weight:500;text-align:left}
+body.admin-unified td{padding:5px 9px;font-size:13px;line-height:1.4;border-bottom:1px solid #e4edf3}
+body.admin-unified :is(.rt-list,.table-panel,.payments>.panel){min-height:0!important;flex:0 0 auto!important}
+body.admin-unified :is(.rt-list,.table-panel,.payments>.panel) tbody :is(tr,td){height:var(--au-fit-row,42px)!important}
+body.admin-unified :is(.rt-pagination,.table-footer,.payments>.panel>footer){display:flex;align-items:center;justify-content:space-between;margin-top:6px;min-height:30px;padding:0;font-size:12px}
+body.admin-unified :is(.table-wrapper,.table-container,.payments .scroll,.rt-table-wrap){min-height:0!important;flex:0 0 auto!important;max-height:none}
+body.admin-unified [hidden]{display:none!important}
+body.admin-unified .rt-search-field input{padding-left:32px!important}
+body.admin-unified .rt-list table{table-layout:fixed}
+body.admin-unified .payments svg{width:16px;height:16px}
+@media(min-width:1100px) and (min-height:650px){body.admin-unified :is(.page-banner,.admin-banner,.rt-header){height:clamp(94px,14dvh,126px);min-height:clamp(94px,14dvh,126px);flex-basis:auto}body.admin-unified .side-nav{overflow:visible;gap:2px;padding:6px 8px}body.admin-unified .side-link{font-size:13px;max-height:49px;min-height:0;padding:5px 9px}}

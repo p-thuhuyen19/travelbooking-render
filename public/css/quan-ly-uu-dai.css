@@ -1,0 +1,38 @@
+.offer-all,.state-future { --ink:#007e94; --tint:#def3f6 }
+.offer-active,.state-active { --ink:#007f50; --tint:#e2f7ed }
+.offer-paused,.state-paused { --ink:#b95000; --tint:#fff0dc }
+.offer-expired,.state-expired { --ink:#cf2040; --tint:#fde9ee }
+body.admin-unified .offer-management .stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)) 142px!important }
+body.admin-unified .offer-management .stat-card :is(.stat-icon,strong) { color:var(--ink)!important }
+body.admin-unified .offer-management .stat-icon,.offer-badge { background:var(--tint)!important }
+body.admin-unified .offer-management .stat-card:is([aria-current],:hover) {
+    border:1px solid var(--ink)!important;
+    background:color-mix(in srgb,var(--tint) 48%,white)!important;
+}
+#newOffer { height:42px!important; font-size:13px }
+.offer-badge { display:inline-block; text-align:center; width:100%; max-width:126px; padding:4px 0; border-radius:20px; font-size:11px; color:var(--ink) }
+#offerTable { table-layout:fixed; min-width:910px }
+#offerTable :is(td,th) { overflow:hidden; text-overflow:ellipsis; padding-inline:5px }
+#offerTable th:first-child { width:32px }
+#offerTable th:last-child { width:105px }
+#offerTable [data-column=code] { width:10%; color:#007c91; font-weight:600 }
+#offerTable [data-column=service] { width:9% }
+#offerTable [data-column=minimum] { width:13% }
+#offerTable [data-column=period] { width:14% }
+#offerTable [data-column=status] { width:12%; text-align:center }
+#offerTable :is([data-column=discount],[data-column=minimum],[data-column=period]) { white-space:normal; line-height:1.25 }
+#offerTable .icon-button { display:inline-flex; vertical-align:middle }
+.offer-dialog { margin:auto; width:min(640px,94vw); max-height:90vh; border:0; border-radius:15px; padding:0; color:#173650 }
+.offer-dialog::backdrop { background:#09223966 }
+.offer-dialog h2 { font-size:19px; overflow-wrap:anywhere }
+.offer-dialog strong { overflow-wrap:anywhere; text-align:right; max-width:65% }
+.offer-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.offer-fields label { font-size:13px; font-weight:600 }
+.offer-fields :is(input,select) { display:block; width:100%; border:1px solid #bdd4e4; border-radius:7px; padding:8px; margin-top:5px; color:inherit; font:400 14px Inter,sans-serif }
+.offer-dialog .btn-primary { margin:16px 0 0 auto; display:flex }
+@media(max-width:960px) {
+    body.admin-unified .offer-management .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important }
+}
+@media(max-width:620px) {
+    .offer-fields,body.admin-unified .offer-management .stats-grid { grid-template-columns:1fr!important }
+}

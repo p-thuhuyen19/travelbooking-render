@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class BookingService
+{
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['booking'=>$message]);
+    }
+
+    public function expire(): void
+    {
+        $ids = DB::table('DONDATVE as d')->where('d.TrangThai', 'PendingConfirmation')
+            ->whereExists(fn($q) => $q->selectRaw('1')->from('CHITIETDATVE as c')->whereColumn('c.MaDon','d.MaDon')
+                ->where('c.TrangThai','Held')->where('c.HetHanGiuGhe','<=',now('UTC')))
+            ->orderBy('d.MaDon')->limit(200)->pluck('d.MaDon');
+        foreach ($ids as $id) DB::transaction(function () use ($id) {
+            $order = DB::table('DONDATVE')->where('MaDon',$id)->lockForUpdate()->first();
+            if (!$order || $order->TrangThai !== 'PendingConfirmation') return;
+            if (!DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->where('HetHanGiuGhe','<=',now('UTC'))->exists()) return;
+            DB::table('THANHTOAN')->where('MaDon',$id)->whereIn('TrangThai',['Pending','Processing'])
+                ->where('CongThanhToan','LocalDemo') // Other gateways require reconciliation.
+                ->where('DaXacNhanDon',0)->whereNull('NgayThanhToan')->update(['TrangThai'=>'Expired']);
+            DB::table('DONDATVE')->where('MaDon',$id)->update(['TrangThai'=>'Expired']);
+            DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->update(['TrangThai'=>'Released']);
+        }, 3);
+    }
+
+    public function create(array $data, ?int $accountId): int
+    {
+        $this->expire();
+        return DB::transaction(function () use ($data, $accountId) {
+            $tripIds = [(int)$data['outbound']];
+            if (!empty($data['return_trip'])) $tripIds[] = (int)$data['return_trip'];
+            if (count(array_unique($tripIds)) !== count($tripIds)) $this->fail('Hai chiều phải là hai chuyến khác nhau.');
+            $trips = DB::table('CHUYEN')->whereIn('MaChuyen',$tripIds)->orderBy('MaChuyen')->lockForUpdate()->get()->keyBy('MaChuyen');
+            $routes = [];
+            foreach ($tripIds as $id) {
+                $trip = $trips->get($id);
+                if (!$trip || $trip->TrangThai !== 'Scheduled' || $trip->ThoiGianKhoiHanh <= \App\Support\TravelClock::nowUtc()->toDateTimeString()) $this->fail('Chuyến đã hết giờ bán hoặc không còn hoạt động.');
+                $routes[$id] = DB::table('TUYEN')->where('MaTuyen',$trip->MaTuyen)->first();
+                $route = $routes[$id];
+                if (!$route->HoatDong || !DB::table('PHUONGTIEN')->where('MaPhuongTien',$trip->MaPhuongTien)->where('HoatDong',1)->exists()
+                    || !DB::table('NHACUNGCAP')->where('MaNhaCungCap',$route->MaNhaCungCap)->where('HoatDong',1)->exists()) $this->fail('Nhà cung cấp, tuyến hoặc phương tiện đã ngừng hoạt động.');
+            }
+            $out = $routes[$tripIds[0]];
+            if (isset($tripIds[1])) {
+                $back = $routes[$tripIds[1]];
+                if ($back->LoaiPhuongTien !== $out->LoaiPhuongTien || $back->MaDiemDon !== $out->MaDiemTra || $back->MaDiemTra !== $out->MaDiemDon
+                    || $trips[$tripIds[1]]->ThoiGianKhoiHanh < $trips[$tripIds[0]]->ThoiGianDen) $this->fail('Chuyến về phải đảo chiều tuyến và khởi hành sau khi chuyến đi đến nơi.');
+            }
+            $selected = []; $fare = 0; $extra = 0;
+            foreach ($tripIds as $index=>$id) {
+                $field = $index ? 'return_seats' : 'seats';
+                $ids = $data[$field] ?? [];
+                if (count($ids) !== count($data['passengers']) || count(array_unique($ids)) !== count($ids)) $this->fail('Mỗi hành khách cần một ghế riêng trên mỗi chiều.');
+                $seats = DB::table('GHETHEOCHUYEN')->where('MaChuyen',$id)->whereIn('MaGhe',$ids)->orderBy('MaGhe')->lockForUpdate()->get()->keyBy('MaGhe');
+                foreach ($ids as $seatId) {
+                    $s = $seats->get($seatId);
+                    if (!$s || !$s->MoBan || DB::table('CHITIETDATVE')->where('MaChuyen',$id)->where('MaGhe',$seatId)->whereIn('TrangThai',['Held','Confirmed'])->exists()) $this->fail('Ghế vừa được người khác giữ hoặc đã đóng bán. Vui lòng chọn lại.');
+                    $selected[$id][] = $s;
+                    $fare += (int)$trips[$id]->GiaVe; $extra += (int)$s->PhuThu;
+                }
+            }
+            $offer = null; $discount = 0;
+            if (!empty($data['coupon'])) {
+                $offer = DB::table('UUDAI')->where('MaApDung',trim($data['coupon']))->lockForUpdate()->first();
+                $subtotal = $fare + $extra;
+                if (!$offer || !$offer->HoatDong || $offer->NgayBatDau > now('UTC')->toDateTimeString() || $offer->NgayKetThuc <= \App\Support\TravelClock::nowUtc()->toDateTimeString()
+                    || ($offer->LoaiPhuongTien && $offer->LoaiPhuongTien !== $out->LoaiPhuongTien) || $subtotal < $offer->GiaTriDonToiThieu) $this->fail('Mã ưu đãi không áp dụng cho đơn này.');
+                $used = DB::table('DONDATVE as d')->where('d.MaUuDai',$offer->MaUuDai)->where(function($q) {
+                    $q->whereIn('d.TrangThai',['Confirmed','Completed'])->orWhere(function($q) {
+                        $q->where('d.TrangThai','PendingConfirmation')->whereExists(fn($s) => $s->selectRaw('1')->from('CHITIETDATVE as ct')
+                            ->whereColumn('ct.MaDon','d.MaDon')->where('ct.TrangThai','Held')->where('ct.HetHanGiuGhe','>',now('UTC')));
+                    });
+                });
+                if ($offer->GioiHanLuotDung && (clone $used)->count() >= $offer->GioiHanLuotDung) $this->fail('Mã ưu đãi đã hết lượt sử dụng.');
+                if ($offer->GioiHanMoiKhach && (!$accountId || (clone $used)->where('d.MaTaiKhoan',$accountId)->count() >= $offer->GioiHanMoiKhach)) $this->fail('Vui lòng đăng nhập hoặc kiểm tra giới hạn mã theo tài khoản.');
+                $discount = $offer->LoaiGiamGia === 'Percentage' ? (int)floor($subtotal * (float)$offer->GiaTriGiam / 100) : (int)$offer->GiaTriGiam;
+                $discount = min($discount, $offer->GiamToiDa ?? $discount, $subtotal);
+            }
+            $services = \App\Support\PassengerExtras::quote($out->LoaiPhuongTien, $tripIds, count($data['passengers']), $data['extras'] ?? []);
+            $fees = 0;
+            $baggage = [];
+            foreach ($services as $item) {
+                if ($item['code'] === 'bag') {
+                    $baggage[$item['trip']][$item['passenger']-1] = $item['price'];
+                    $extra += $item['price'];
+                } else {
+                    $fees += $item['price'];
+                }
+            }
+            $order = DB::table('DONDATVE')->insertGetId(['MaTraCuu'=>'TB'.strtoupper(Str::random(20)), 'MaTaiKhoan'=>$accountId,
+                'MaUuDai'=>$offer?->MaUuDai, 'LoaiPhuongTien'=>$out->LoaiPhuongTien, 'KieuHanhTrinh'=>count($tripIds)===2?'RoundTrip':'OneWay',
+                'TenLienHe'=>$data['contact_name'], 'EmailLienHe'=>mb_strtolower($data['contact_email']), 'DienThoaiLienHe'=>$data['contact_phone'],
+                'PhiDichVu'=>$fees, 'DichVuThem'=>$services ? json_encode($services, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
+                'TienVe'=>$fare, 'PhiBoSung'=>$extra, 'TienGiam'=>$discount]);
+            $journeys = [];
+            foreach ($tripIds as $index=>$id) $journeys[$id] = DB::table('HANHTRINH')->insertGetId(['MaDon'=>$order,'MaChuyen'=>$id,'ChieuDi'=>$index?'Return':'Outbound']);
+            $passengers = [];
+            foreach ($data['passengers'] as $p) $passengers[] = DB::table('HANHKHACH')->insertGetId(['MaDon'=>$order,'HoTen'=>$p['name'],
+                'NgaySinh'=>$p['birth_date'],'GioiTinh'=>$p['gender'] ?? null,'QuocTich'=>$p['nationality'], 'LoaiGiayTo'=>$p['document_type'], 'GiayToMaHoa'=>Crypt::encryptString($p['document'])]);
+            foreach ($tripIds as $id) foreach ($passengers as $index=>$passenger) {
+                $seat = $selected[$id][$index];
+                DB::table('CHITIETDATVE')->insert(['MaDon'=>$order,'MaHanhTrinh'=>$journeys[$id],'MaHanhKhach'=>$passenger,
+                    'MaChuyen'=>$id,'MaGhe'=>$seat->MaGhe,'GiaVeLucDat'=>$trips[$id]->GiaVe,'PhuThuGhe'=>$seat->PhuThu,
+                    'HanhLyMuaThem'=>isset($baggage[$id][$index]) ? 23 : 0,
+                    'PhiHanhLy'=>$baggage[$id][$index] ?? 0]);
+            }
+            return $order;
+        }, 3);
+    }
+
+    public function payLocal(int $id, string $method = 'BankTransfer'): void
+    {
+        abort_unless(app()->environment('local','testing'), 404);
+        $this->expire();
+        DB::transaction(function () use ($id, $method) {
+            $order = DB::table('DONDATVE')->where('MaDon',$id)->lockForUpdate()->first();
+            abort_unless($order,404);
+            if ($order->TrangThai === 'Confirmed') return; // POST lặp không phát hành lại.
+            if ($order->TrangThai !== 'PendingConfirmation') $this->fail('Đơn đã hết hạn hoặc bị hủy.');
+            $ids = DB::table('HANHTRINH')->where('MaDon',$id)->pluck('MaChuyen');
+            DB::table('CHUYEN')->whereIn('MaChuyen',$ids)->orderBy('MaChuyen')->lockForUpdate()->get();
+            $details = DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->orderBy('MaChiTiet')->lockForUpdate()->get();
+            if ($details->isEmpty() || $details->contains(fn($d) => $d->HetHanGiuGhe <= now('UTC')->toDateTimeString())) $this->fail('Ghế đã hết hạn giữ.');
+            $payment = DB::table('THANHTOAN')->where('MaDon',$id)->whereIn('TrangThai',['Pending','Processing','Success'])->lockForUpdate()->first();
+            if ($payment && $payment->CongThanhToan !== 'LocalDemo') $this->fail('Đơn đang có giao dịch cần đối soát.');
+            $paymentId = $payment?->MaThanhToan ?? DB::table('THANHTOAN')->insertGetId(['MaDon'=>$id,'MaLanThu'=>(string)Str::uuid(),
+                'SoTien'=>$order->TongTien,'PhuongThuc'=>$method,'CongThanhToan'=>'LocalDemo']);
+            DB::table('THANHTOAN')->where('MaThanhToan',$paymentId)->update(['TrangThai'=>'Success','DaXacNhanDon'=>1,
+                'NgayThanhToan'=>now('UTC'),'MaGiaoDich'=>'DEMO-'.Str::uuid()]);
+            DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->update(['TrangThai'=>'Confirmed']);
+            DB::table('DONDATVE')->where('MaDon',$id)->update(['TrangThai'=>'Confirmed']);
+            foreach ($details as $detail) DB::table('VE')->insert(['MaChiTiet'=>$detail->MaChiTiet,'KyHieuVe'=>'LOCAL-'.strtoupper(Str::random(18))]);
+        }, 3);
+    }
+
+    public function cancel(int $id): void
+    {
+        DB::transaction(function () use ($id) {
+            $order = DB::table('DONDATVE')->where('MaDon',$id)->lockForUpdate()->first();
+            abort_unless($order,404);
+            if (in_array($order->TrangThai,['Cancelled','Expired'])) return;
+            if ($order->TrangThai !== 'PendingConfirmation') $this->fail('Đơn đã thanh toán cần chính sách hủy và quy trình hoàn tiền; chưa hỗ trợ hủy tự động.');
+            if (DB::table('THANHTOAN')->where('MaDon',$id)->whereIn('TrangThai',['Pending','Processing','Success'])->exists()) $this->fail('Đang có giao dịch, cần đối soát trước khi hủy.');
+            DB::table('DONDATVE')->where('MaDon',$id)->update(['TrangThai'=>'Cancelled','NgayHuy'=>now('UTC'),'LyDoHuy'=>'Khách yêu cầu hủy trước thanh toán']);
+            DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->update(['TrangThai'=>'Released']);
+        }, 3);
+    }
+}

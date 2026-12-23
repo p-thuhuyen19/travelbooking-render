@@ -1,0 +1,1 @@
+<a class="booking-back {{ $backClass ?? 'tt-back' }}" href="{{ $backUrl }}" @isset($backId) id="{{ $backId }}" @endisset><img src="{{ asset('images/chon-ghe/quay-lai.svg') }}" width="20" height="20" alt="">Quay lại</a>

@@ -1,0 +1,286 @@
+/* Chi tiết ưu đãi · modal Figma 960px. Scope riêng, không đổi các popup khác. */
+body:has(.offer-detail-dialog[open]) { overflow: hidden; }
+.portal-page .offer-detail-dialog {
+    --offer-u: clamp(.66px, calc(100vw / 2160), .82px);
+    --offer-ink: #142b42;
+    --offer-teal: #0b627b;
+    box-sizing: border-box;
+    width: min(calc(960 * var(--offer-u)), calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: calc(26 * var(--offer-u)) calc(32 * var(--offer-u)) calc(32 * var(--offer-u));
+    border: 0;
+    border-radius: calc(24 * var(--offer-u));
+    background: #fff;
+    color: var(--offer-ink);
+    box-shadow: 0 12px 20px #0a29383d;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font-family: inherit;
+    font-size: clamp(13px, calc(19 * var(--offer-u)), 16px);
+    line-height: 1.4;
+}
+.portal-page .offer-detail-dialog:not([open]) {
+    display: none;
+}
+.portal-page .offer-detail-dialog::backdrop {
+    background: #142c3b66;
+}
+.portal-page .offer-detail-dialog *,
+.portal-page .offer-detail-dialog *::before,
+.portal-page .offer-detail-dialog *::after {
+    box-sizing: border-box;
+}
+.portal-page .offer-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: calc(16 * var(--offer-u));
+}
+.portal-page .offer-popup-header h2 {
+    color: var(--offer-ink);
+    font-size: clamp(21px, calc(32 * var(--offer-u)), 27px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+.portal-page .offer-popup-header form {
+    margin: 0;
+    flex: none;
+}
+.portal-page .offer-popup-close {
+    display: grid;
+    place-items: center;
+    width: max(36px, calc(48 * var(--offer-u)));
+    height: max(36px, calc(48 * var(--offer-u)));
+    background: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 0;
+}
+.portal-page .offer-popup-close:hover {
+    background: #f0f7f8;
+}
+.portal-page .offer-popup-close .portal-icon {
+    width: 13px;
+    height: auto;
+    max-height: 13px;
+    object-fit: contain;
+}
+.portal-page .offer-popup-banner {
+    width: 100%;
+    aspect-ratio: 896 / 218;
+    overflow: hidden;
+    border-radius: calc(12 * var(--offer-u));
+    background: #e2f5f7;
+}
+.portal-page .offer-popup-banner .portal-image,
+.portal-page .offer-popup-banner .portal-image-missing {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.portal-page .offer-popup-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(7 * var(--offer-u));
+    margin-top: calc(20 * var(--offer-u));
+}
+.portal-page .offer-popup-badge {
+    display: inline-flex;
+    align-items: center;
+    color: var(--offer-teal);
+    background: #e2f5f7;
+    min-height: calc(34 * var(--offer-u));
+    padding: calc(5 * var(--offer-u)) calc(12 * var(--offer-u));
+    border-radius: calc(8 * var(--offer-u));
+    font-size: clamp(11px, calc(17 * var(--offer-u)), 14px);
+    font-weight: 700;
+    line-height: 1.25;
+}
+.portal-page .offer-popup-summary h3 {
+    margin-top: calc(8 * var(--offer-u));
+    font-size: clamp(19px, calc(30 * var(--offer-u)), 25px);
+    line-height: 1.25;
+    color: var(--offer-ink);
+}
+.portal-page .offer-popup-discount {
+    color: var(--offer-teal);
+    font-size: clamp(28px, calc(48 * var(--offer-u)), 40px);
+    font-weight: 700;
+    line-height: 1.16;
+}
+.portal-page .offer-popup-summary p {
+    color: #111;
+    font-size: clamp(13px, calc(21 * var(--offer-u)), 17px);
+    margin: 0;
+}
+.portal-page .offer-popup-code-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(24 * var(--offer-u));
+    min-height: calc(106 * var(--offer-u));
+    margin-top: calc(20 * var(--offer-u));
+    background: #e2f5f7;
+    border-radius: calc(12 * var(--offer-u));
+    padding: calc(20 * var(--offer-u)) calc(22 * var(--offer-u));
+}
+.portal-page .offer-popup-code {
+    display: grid;
+    gap: calc(5 * var(--offer-u));
+    min-width: 0;
+}
+.portal-page .offer-popup-code span {
+    font-size: clamp(12px, calc(18 * var(--offer-u)), 15px);
+}
+.portal-page .offer-popup-code strong {
+    color: var(--offer-teal);
+    font-size: clamp(21px, calc(34 * var(--offer-u)), 29px);
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+.portal-page .offer-popup-copy-area {
+    border-left: 1px solid #b8cdd5;
+    padding-left: calc(24 * var(--offer-u));
+}
+.portal-page .offer-detail-dialog .offer-popup-copy {
+    width: calc(212 * var(--offer-u));
+    min-height: max(40px, calc(56 * var(--offer-u)));
+    background: var(--offer-teal);
+    border: 0;
+    color: #fff;
+    font-size: clamp(14px, calc(22 * var(--offer-u)), 18px);
+    font-weight: 700;
+    border-radius: calc(10 * var(--offer-u));
+    padding: 9px;
+    line-height: 1.25;
+}
+.portal-page .offer-detail-dialog .offer-popup-copy:hover:not(:disabled) {
+    background: #094d5c;
+}
+.portal-page .offer-detail-dialog .offer-popup-copy.is-copied {
+    background: #879ca5;
+    opacity: 1;
+    cursor: default;
+}
+.portal-page .offer-popup-status {
+    color: #466175;
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+.portal-page .offer-popup-status:empty {
+    margin: 0;
+    display: none;
+}
+.portal-page .offer-popup-info-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 508fr) minmax(0, 370fr);
+    align-items: stretch;
+    gap: calc(18 * var(--offer-u));
+    margin-top: calc(20 * var(--offer-u));
+}
+.portal-page .offer-popup-info-column {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: calc(14 * var(--offer-u));
+    min-width: 0;
+}
+.portal-page .offer-popup-info {
+    min-width: 0;
+    background: #f0f7f8;
+    border-radius: calc(12 * var(--offer-u));
+    padding: calc(22 * var(--offer-u));
+    color: #111;
+}
+.portal-page .offer-popup-info h3 {
+    font-size: clamp(16px, calc(23 * var(--offer-u)), 19px);
+    line-height: 1.25;
+    color: var(--offer-ink);
+    margin: 0 0 calc(10 * var(--offer-u));
+}
+.portal-page .offer-popup-conditions {
+    min-height: calc(296 * var(--offer-u));
+}
+.portal-page .offer-popup-conditions ul {
+    display: grid;
+    gap: calc(17 * var(--offer-u));
+    padding: 0 0 0 17px;
+    margin: 0;
+}
+.portal-page .offer-popup-conditions li {
+    padding-left: 2px;
+    font-size: clamp(12px, calc(19 * var(--offer-u)), 16px);
+    line-height: 1.45;
+}
+.portal-page .offer-popup-conditions li::marker {
+    color: var(--offer-teal);
+}
+.portal-page .offer-popup-expiry time {
+    display: block;
+    color: var(--offer-teal);
+    font-size: clamp(21px, calc(30 * var(--offer-u)), 25px);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.portal-page .offer-popup-demo {
+    color: #466175;
+    font-size: 11px;
+    line-height: 1.25;
+    margin-top: 6px;
+    display: block;
+}
+.portal-page .offer-popup-guide p {
+    color: #111;
+    margin: 0;
+    line-height: 1.45;
+    font-size: clamp(12px, calc(19 * var(--offer-u)), 16px);
+}
+.portal-page .offer-detail-dialog .offer-popup-cta {
+    display: flex;
+    min-height: max(40px, calc(60 * var(--offer-u)));
+    width: 100%;
+    margin-top: calc(22 * var(--offer-u));
+    background: var(--offer-teal);
+    color: #fff;
+    gap: 9px;
+    font-size: clamp(14px, calc(22 * var(--offer-u)), 18px);
+    border-radius: calc(10 * var(--offer-u));
+}
+@media (max-width: 540px) {
+    .portal-page .offer-detail-dialog {
+        width: calc(100vw - 20px);
+        max-width: calc(100vw - 20px);
+        max-height: calc(100dvh - 20px);
+        padding: 16px;
+        border-radius: 14px;
+    }
+    .portal-page .offer-popup-info-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .portal-page .offer-popup-conditions {
+        min-height: 0;
+    }
+    .portal-page .offer-popup-banner {
+        aspect-ratio: 3 / 1;
+    }
+    .portal-page .offer-popup-code-box {
+        gap: 10px;
+        padding: 12px;
+    }
+    .portal-page .offer-popup-copy-area {
+        padding-left: 10px;
+    }
+    .portal-page .offer-detail-dialog .offer-popup-copy {
+        width: auto;
+        min-width: 96px;
+    }
+}

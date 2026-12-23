@@ -1,0 +1,84 @@
+/* Riêng luồng khôi phục mật khẩu; không ảnh hưởng đăng nhập/đăng ký. */
+.recovery-page {
+    --u: min(.70px, calc((100vw - 64px) / 1556), calc((100svh - 150px) / 846));
+    width: calc(1556 * var(--u));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(36 * var(--u));
+    align-items: stretch;
+    margin-bottom: calc(77 * var(--u));
+}
+.recovery-page .journey-photo { aspect-ratio: 760 / 458; }
+.recovery-card {
+    min-height: calc(846 * var(--u));
+    padding: calc(40 * var(--u)) calc(53.5 * var(--u));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-color: #d1e2e8;
+    border-radius: calc(16 * var(--u));
+    box-shadow: 0 calc(5 * var(--u)) calc(10 * var(--u)) #0f2b380d;
+}
+.recovery-heading { margin-bottom: calc(48 * var(--u)); }
+.recovery-heading h1 { font-size: calc(36 * var(--u)); line-height: 1.2; }
+.recovery-heading p { margin-top: calc(13 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1.4; }
+.recovery-label { margin-bottom: calc(12 * var(--u)); color: #142b42; font-size: calc(20 * var(--u)); font-weight: 600; line-height: 1.4; }
+.recovery-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(14 * var(--u)); }
+.recovery-option {
+    display: flex; align-items: center; justify-content: center;
+    gap: calc(12 * var(--u)); min-height: calc(62 * var(--u)); padding: calc(8 * var(--u));
+    border: calc(2.5 * var(--u)) solid #8496a3; border-radius: calc(10 * var(--u));
+    color: #142b42; background: white; font-size: calc(19 * var(--u)); font-weight: 600;
+}
+.recovery-option img { flex-shrink: 0; width: calc(24 * var(--u)); height: calc(24 * var(--u)); object-fit: contain; }
+.recovery-option[aria-pressed=true] { background: #e2f5f7; border-color: #0b627b; color: #0f5670; }
+.recovery-option:hover { border-color: #0b627b; }
+.recovery-contact-field { margin-top: calc(32 * var(--u)); }
+.recovery-card .form-field label { margin-bottom: calc(8 * var(--u)); line-height: calc(26 * var(--u)); }
+.recovery-card .input-wrapper { height: calc(60 * var(--u)); }
+.recovery-card .input-wrapper input { font-size: calc(18 * var(--u)); }
+.recovery-submit { display: flex; align-items: center; justify-content: center; margin-top: calc(24 * var(--u)); height: calc(62 * var(--u)); border-radius: calc(10 * var(--u)); background: #0b627b; font-size: calc(20 * var(--u)); }
+.recovery-back { margin-top: calc(36 * var(--u)); padding-top: calc(24 * var(--u)); border-top: 1px solid #e4ebef; text-align: center; }
+.recovery-back a { display: inline-flex; align-items: center; justify-content: center; gap: calc(12 * var(--u)); min-height: calc(46 * var(--u)); color: #0f5670; font-size: calc(18 * var(--u)); }
+.otp-label { font-size: calc(20 * var(--u)); line-height: 1.5; margin-bottom: calc(12 * var(--u)); }
+.otp-inputs { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: calc(12 * var(--u)); }
+.otp-digit { min-width: 0; width: 100%; height: calc(64 * var(--u)); padding: 0; text-align: center; border: calc(2 * var(--u)) solid #94a9b5; border-radius: calc(10 * var(--u)); color: #142b42; font-size: calc(23 * var(--u)); background: white; }
+.otp-digit[aria-invalid=true] { border-color: var(--error); }
+.otp-resend { margin-top: calc(24 * var(--u)); min-height: calc(42 * var(--u)); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(12 * var(--u)); font-size: calc(17 * var(--u)); }
+.otp-resend button:disabled { color: #64748b; cursor: not-allowed; text-decoration: none; }
+.otp-card .recovery-submit { margin-top: calc(40 * var(--u)); }
+.recovery-demo { margin: calc(-24 * var(--u)) 0 calc(24 * var(--u)); padding: 8px 10px; border: 1px solid #d1e2e8; background: #edf7f8; border-radius: 6px; color: #0f5670; font-size: max(11px,calc(16 * var(--u))); line-height: 1.4; text-align: center; }
+.reset-card .recovery-heading p { margin-top: calc(4 * var(--u)); }
+.reset-card .form-field + .form-field { margin-top: calc(26 * var(--u)); }
+.password-requirements { background: #e2f5f7; border-radius: calc(10 * var(--u)); margin-top: calc(26 * var(--u)); padding: calc(14 * var(--u)) calc(24 * var(--u)); }
+.password-requirements > p { color: #142b42; font-weight: 600; font-size: calc(19 * var(--u)); line-height: 1.7; }
+.password-requirements > p span { color: #0b627b; margin-right: calc(12 * var(--u)); }
+.password-requirements ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: calc(12 * var(--u)); list-style: none; padding: 0; margin: calc(10 * var(--u)) 0 0; font-size: calc(17 * var(--u)); }
+.password-requirements li { display: flex; gap: calc(10 * var(--u)); align-items: baseline; line-height: 1.4; }
+.password-requirements li::before { content: '○'; color: #0b627b; flex-shrink: 0; }
+.password-requirements li.is-met { color: #116a45; }
+.password-requirements li.is-met::before { content: '✓'; font-weight: bold; }
+.reset-card .recovery-submit { margin-top: calc(28 * var(--u)); }
+.reset-card .recovery-back { margin-top: calc(24 * var(--u)); padding-top: calc(19 * var(--u)); }
+.success-card { align-items: center; text-align: center; gap: calc(24 * var(--u)); }
+.recovery-success-icon { display: grid; place-items: center; width: calc(96 * var(--u)); height: calc(96 * var(--u)); border-radius: 50%; background: #e2f5f7; color: #0b627b; font-size: calc(48 * var(--u)); }
+.success-card h1 { color: #142b42; font-size: calc(34 * var(--u)); line-height: 1.4; }
+.success-card p { font-size: calc(20 * var(--u)); line-height: 1.5; }
+.success-card .recovery-submit { margin-top: 0; }
+.success-card .success-note { font-size: calc(17 * var(--u)); }
+@media (max-width: 740px) {
+    .recovery-page { --u: .78px; width: calc(100% - 32px); gap: 24px; margin: 24px auto 32px; }
+    .recovery-card { min-height: 0; padding: 30px 22px; }
+    .recovery-heading { margin-bottom: 28px; }
+    .recovery-heading h1, .success-card h1 { font-size: 25px; }
+    .recovery-heading p, .success-card p { font-size: 14px; }
+    .recovery-label, .otp-label { font-size: 14px; }
+    .recovery-option { min-height: 46px; font-size: 13px; gap: 6px; }
+    .recovery-option img { width: 16px; height: 16px; }
+    .recovery-card .input-wrapper { height: 46px; }
+    .recovery-card .input-wrapper input { font-size: 14px; }
+    .recovery-submit { height: 46px; font-size: 15px; }
+    .otp-inputs { gap: 6px; }
+    .otp-digit { height: 48px; font-size: 20px; }
+    .recovery-back a { font-size: 13px; }
+    .password-requirements ul { grid-template-columns: 1fr; gap: 5px; font-size: 13px; }
+}

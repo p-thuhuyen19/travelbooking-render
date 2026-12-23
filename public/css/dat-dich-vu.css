@@ -1,0 +1,35 @@
+.order-management .order-all { --ink:#00869a; --tint:#e1f5f8 }
+.order-management .order-pending,.state-PendingConfirmation { --ink:#b95700; --tint:#fff1db }
+.order-management .order-confirmed,.state-Confirmed,.state-Completed { --ink:#00865b; --tint:#e1f7ec }
+.order-management .order-cancelled,.state-Cancelled,.state-Expired { --ink:#d92948; --tint:#ffebef }
+body.admin-unified .order-management .stat-card :is(.stat-icon,strong) { color:var(--ink)!important }
+body.admin-unified .order-management .stat-icon,.order-badge { background:var(--tint)!important }
+body.admin-unified .order-management .stat-card:is([aria-current],:hover) {
+    border:1px solid var(--ink)!important;
+    background:color-mix(in srgb,var(--tint) 48%,white)!important;
+}
+.order-badge { display:inline-block; text-align:center; width:100%; max-width:130px; padding:4px 0; border-radius:20px; font-size:11px; color:var(--ink) }
+#orderTable { table-layout:fixed; min-width:865px }
+#orderTable :is(td,th) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-inline:6px }
+#orderTable th:first-child { width:32px }
+#orderTable th:last-child { width:84px }
+#orderTable [data-column=code] { width:8%; color:#007c91; font-weight:600 }
+#orderTable [data-column=service],#orderTable [data-column=date] { width:10% }
+#orderTable [data-column=amount] { width:12%; text-align:right }
+#orderTable [data-column=status] { width:13%; text-align:center }
+#orderTable [data-column=name] { width:16% }
+#orderTable :is(th, td):last-child { text-align:center }
+#orderTable .icon-button {
+    display:inline-grid;
+    place-items:center;
+    vertical-align:middle;
+    padding:0;
+}
+.order-dialog { margin:auto; width:min(510px,94vw); max-height:90vh; border:0; border-radius:15px; padding:0; color:#173650 }
+.order-dialog::backdrop { background:#09223966 }
+.order-dialog h2 { font-size:19px }
+.order-dialog strong { overflow-wrap:anywhere; text-align:right; max-width:65% }
+.order-actions { margin-top:14px; font-size:13px }
+.order-actions input { width:100%; border:1px solid #bdd4e4; border-radius:7px; padding:10px; margin:10px 0 }
+.order-actions button[value=cancel] { color:#c42a42 }
+.order-actions .btn-primary { float:right }

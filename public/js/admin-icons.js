@@ -1,0 +1,2 @@
+window.lucide={createIcons(){const aliases={'layout-dashboard':'grid','building-2':'building','credit-card':'wallet','more-horizontal':'more','ellipsis':'more','rotate-ccw':'reset','columns-3':'columns'};document.querySelectorAll('[data-lucide]').forEach(node=>{const name=aliases[node.dataset.lucide]||node.dataset.lucide;const source=document.querySelector('template[data-admin-icon="'+name+'"]');if(source)node.replaceWith(source.content.cloneNode(true));});}};
+document.addEventListener('DOMContentLoaded',()=>window.lucide.createIcons());

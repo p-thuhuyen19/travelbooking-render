@@ -1,0 +1,170 @@
+/* Canonical admin components. Loaded after each module's legacy stylesheet. */
+body.admin-unified{font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:1.4}
+body.admin-unified :is(.rt-screen,.page-container,.admin-page-body,.payments,dialog,.modal,.db-pop){font-family:inherit}
+body.admin-unified :is(.rt-header,.page-banner,.admin-banner){box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:8px;height:auto!important;min-height:112px!important;flex:0 0 auto!important;margin-bottom:0;padding:10px 20px 8px;overflow:visible}
+body.admin-unified :is(.rt-header,.page-banner,.admin-banner) h1{margin:0!important;font:650 28px/1.15 Inter,'Segoe UI',Arial,sans-serif!important;color:#19334f}
+body.admin-unified :is(.rt-header,.page-banner,.admin-banner) p{margin:5px 0 0!important;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important;color:#5d728b}
+body.admin-unified :is(.rt-tabs,.service-tabs,#tabs){box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:29px;margin:0;padding:0;overflow:visible;flex-shrink:0}
+body.admin-unified .admin-banner #tabs{margin-top:8px}
+body.admin-unified :is(.rt-tabs button,.service-tab,#tabs button){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;gap:7px;min-width:87px;width:auto;height:29px!important;min-height:29px!important;margin:0;padding:0 13px!important;border:1px solid #d6e4ed;border-radius:20px;background:#fff;color:#294157;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important;text-decoration:none;white-space:nowrap}
+body.admin-unified :is(.rt-tabs button.selected,.service-tab.selected,#tabs button[aria-pressed=true]){border-color:#078fa0;background:#def4f7;color:#007c8a;font-weight:650!important}
+body.admin-unified :is(.rt-tabs,.service-tabs,#tabs) svg{width:16px;height:16px;padding:0;flex-shrink:0}
+body.admin-unified :is(.rt-summary,.ct-summary,.stats-grid,#stats){gap:9px;margin:0}
+body.admin-unified :is(.rt-stat,.ct-stat,.stat-card,#stats button){box-sizing:border-box;height:42px!important;min-height:42px!important;padding:6px 12px!important;border-radius:8px;font:400 13px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-stat strong,.ct-stat strong,.stat-card strong,#stats b){font:650 23px/1.15 Inter,'Segoe UI',Arial,sans-serif!important;margin-left:auto}
+body.admin-unified .page-container>.stats-grid:has(.add-button){grid-template-columns:repeat(3,minmax(0,1fr)) 170px!important}
+body.admin-unified .page-container .add-button{height:42px!important;min-height:42px!important}
+body.admin-unified .rt-plane{position:absolute;right:27%;top:12px;width:88px;height:auto;pointer-events:none}
+body.admin-unified #stats>button:nth-child(2) b{color:#d98200}
+body.admin-unified #stats>button:nth-child(3) b{color:#009979}
+body.admin-unified #stats>button:nth-child(4) b{color:#d98200}
+body.admin-unified #stats svg{width:28px;height:28px;padding:5px;border-radius:8px}
+body.admin-unified :is(.rt-filters,.filter-panel,#filters){box-sizing:border-box;margin:0;padding:7px 12px;gap:9px;border-radius:10px}
+body.admin-unified :is(.rt-filters,.filter-panel,#filters) label{font:500 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-filters,.filter-panel,#filters) :is(input:not([type=checkbox]),select,.site-select-trigger,button:where(:not(.tb-select-arrow,.tb-date-arrow)),.btn-outline,.btn-primary){box-sizing:border-box;height:32px!important;min-height:32px!important;border-radius:7px;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-filters,.filter-panel,#filters) input:not([type=checkbox]){padding-top:5px;padding-bottom:5px}
+body.admin-unified .tb-date .tb-date-input{height:32px!important;min-height:32px!important;padding:5px 36px 5px 10px;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important;color:#243d58;-webkit-text-fill-color:#243d58}
+body.admin-unified .tb-date .tb-date-source{height:1px!important;min-height:0!important;width:1px!important;padding:0!important}
+body.admin-unified :is(.rt-list,.table-panel,.payments>.panel){box-sizing:border-box;border-radius:11px;padding:8px 10px 7px}
+body.admin-unified :is(.rt-list-heading,.table-header,.payments .tools){box-sizing:border-box;min-height:32px;margin:0;padding:0 0 7px;gap:9px}
+body.admin-unified :is(.rt-list-heading,.table-header,.payments .tools) :is(strong,h2){font:650 13px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-list-heading,.table-header,.payments .tools) button{height:30px!important;min-height:30px!important;padding:0 12px;border-radius:7px;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-list,.table-panel,.payments) table{font-family:Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-list,.table-panel,.payments) th{height:30px;padding:5px 9px;font:600 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important;background:#e6f2f5;color:#24465f}
+body.admin-unified :is(.rt-list,.table-panel,.payments) td{padding:5px 9px;font:400 13px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified .payments tbody td :is(.badge,.status){font-size:11px!important;line-height:20px;min-height:20px;padding:0 10px;border-radius:20px}
+body.admin-unified .payments tbody button{min-height:25px;height:25px;min-width:25px;padding:3px;font-size:12px}
+body.admin-unified .payments tbody svg{width:16px;height:16px}
+body.admin-unified .payments input[type=checkbox]{width:14px;height:14px}
+body.admin-unified :is(.rt-pagination,.table-footer,.payments footer){min-height:30px;margin-top:6px;padding:0;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-page-button,.pagination a,.pagination span,#pages button){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:28px;width:auto;height:28px!important;min-height:28px!important;padding:0 8px;border-radius:6px;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(.rt-note,.payments>.note){box-sizing:border-box;margin:0;min-height:26px;padding:5px 12px;font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important}
+body.admin-unified :is(dialog,.modal,.rt-dialog){font:400 13px/1.4 Inter,'Segoe UI',Arial,sans-serif}
+body.admin-unified :is(dialog,.modal,.rt-dialog) :is(h2,h3){font:650 18px/1.3 Inter,'Segoe UI',Arial,sans-serif}
+body.admin-unified :is(#details,#columns,#download,#remove,#options) :is(label,p,dl,dt,dd,small,input,select,textarea,button){font-family:Inter,'Segoe UI',Arial,sans-serif!important;font-size:12px!important;line-height:1.4}
+body.admin-unified :is(#details,#columns,#download,#remove) button{height:32px;min-height:32px;padding:0 12px}
+body.admin-unified #options button{min-height:32px;padding:7px 12px}
+body.admin-unified .au-dash-pages{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;min-height:26px;font-size:11px;color:#63788d}
+body.admin-unified .au-dash-pages>div{display:flex;gap:5px}
+body.admin-unified .au-dash-pages button{width:24px;height:24px;border:1px solid #d6e3eb;border-radius:5px;background:white;color:#087783}
+body.admin-unified .au-dash-pages button:disabled{opacity:.4}
+@media(max-width:1099px){body.admin-unified :is(.rt-header,.page-banner,.admin-banner){min-height:112px!important}}
+
+/* Payment management uses the route page's button and statistic primitives. */
+body.admin-unified .payment-management #filters>button,
+body.admin-unified .payment-management .tools>button{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid #cddfea;border-radius:7px;background:#fff;color:#126779;
+ white-space:nowrap;box-shadow:none;
+}
+body.admin-unified .payment-management #filters>button{padding:0 10px}
+body.admin-unified .payment-management .tools>button{padding:0 12px}
+body.admin-unified .payment-management :is(#filters,.tools)>button svg{width:15px;height:15px;padding:0;flex-shrink:0}
+body.admin-unified .payment-management #filters>button.primary{border-color:#087580;background:#087580;color:white}
+body.admin-unified .payment-management :is(#filters,.tools)>button:enabled:hover{background:#eef8fa;color:#126779}
+body.admin-unified .payment-management #filters>button.primary:enabled:hover{background:#066570;border-color:#066570;color:white}
+body.admin-unified .payment-management #stats>button{gap:9px;border:1px solid #d6e4ed;background:white;color:#344e65;box-shadow:none}
+body.admin-unified .payment-management #stats>button:hover{background:#f5fafb;color:#344e65}
+body.admin-unified .payment-management #stats>button[aria-pressed=true]{background:#eaf7fa;border-color:#72b8c5;color:#344e65}
+body.admin-unified .payment-management #stats b{color:#00869a}
+body.admin-unified .payment-management #stats>button:nth-child(2) b,
+body.admin-unified .payment-management #stats>button:nth-child(4) b{color:#d47b00}
+body.admin-unified .payment-management #stats>button:nth-child(3) b{color:#008b55}
+body.admin-unified .payment-management .payment-stat-icon{
+ display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;
+ border-radius:7px;background:#e4f3f7;color:#087f91;
+}
+body.admin-unified .payment-management #stats .payment-stat-icon svg{width:18px;height:18px;padding:0;border-radius:0;background:transparent;color:inherit}
+body.admin-unified .payment-management #stats>button:nth-child(2) .payment-stat-icon,
+body.admin-unified .payment-management #stats>button:nth-child(4) .payment-stat-icon{background:#fff2df;color:#d08a1c}
+body.admin-unified .payment-management #stats>button:nth-child(3) .payment-stat-icon{background:#e6f7ee;color:#148154}
+
+body.admin-unified .customer-management .stats-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%}
+/* Highlight the active customer filter using the route/trip status treatment. */
+body.admin-unified .customer-management .stat-all{--customer-stat-selected:#eaf7fa;--customer-stat-hover:#f5fbfc;--customer-stat-border:#72b8c5}
+body.admin-unified .customer-management .stat-active{--customer-stat-selected:#eef9f3;--customer-stat-hover:#f7fcf9;--customer-stat-border:#78bfa0}
+body.admin-unified .customer-management .stat-danger{--customer-stat-selected:#fff1f3;--customer-stat-hover:#fff8f9;--customer-stat-border:#df8fa0}
+body.admin-unified .customer-management .stat-card:hover{background:var(--customer-stat-hover)!important;border-color:var(--customer-stat-border)!important}
+body.admin-unified .customer-management .stat-card.is-selected{background:var(--customer-stat-selected)!important;border-color:var(--customer-stat-border)!important;border-width:1px!important}
+@media(max-width:640px){body.admin-unified .customer-management .stats-grid-3{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Review statistics: the same status palette as the design reference. */
+body.admin-unified .review-management #stats>button{background:#fff;border-color:#d6e4ed;color:#19334f}
+body.admin-unified .review-management #stats>button:hover{background:#f5fafb;color:#19334f}
+body.admin-unified .review-management #stats>button[aria-pressed=true]{background:#f2f9fa;border-color:#00a6bb;color:#19334f}
+body.admin-unified .review-management #stats>button:first-child b{color:#00869a}
+body.admin-unified .review-management #stats>button:nth-child(2) b{color:#ed8500}
+body.admin-unified .review-management #stats>button:nth-child(3) b{color:#009b67}
+body.admin-unified .review-management #stats>button:nth-child(4) b{color:#e53350}
+body.admin-unified .review-management #stats>button:first-child svg{background:#dff3f6;color:#00869a}
+body.admin-unified .review-management #stats>button:nth-child(2) svg{background:#fff2df;color:#ed8500}
+body.admin-unified .review-management #stats>button:nth-child(3) svg{background:#e3f7ec;color:#009b67}
+body.admin-unified .review-management #stats>button:nth-child(4) svg{background:#fdebef;color:#e53350}
+
+/* Numbered navigation for fixed-height management tables. */
+body.admin-unified .au-page-numbers{display:inline-flex!important;align-items:center;gap:5px;width:auto;min-width:0;height:28px!important;padding:0!important;background:transparent!important;color:inherit!important}
+body.admin-unified .au-page-numbers .rt-page-button{display:inline-flex;align-items:center;justify-content:center;min-width:28px;width:auto;height:28px;padding:0 8px;border:1px solid #cddfea;background:#fff;color:#087580}
+body.admin-unified .au-page-numbers .rt-page-button[aria-current=page]{background:#087580;border-color:#087580;color:#fff}
+/* Canonical list actions: the route page uses 150 × 32 CSS pixels. */
+body.admin-unified{--admin-action-width:150px;--admin-action-height:32px;--admin-action-group-width:309px}
+body.admin-unified :is(.rt-filters,.rt-tools,.filter-buttons,.table-tools,#filters,.tools) .au-management-action{
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 var(--admin-action-width);width:var(--admin-action-width)!important;
+ min-width:var(--admin-action-width)!important;max-width:var(--admin-action-width)!important;
+ height:var(--admin-action-height)!important;min-height:var(--admin-action-height)!important;
+ margin:0;padding:0 12px!important;gap:7px;border-radius:7px;white-space:nowrap;text-decoration:none;
+ font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important;
+}
+body.admin-unified .au-management-action svg{width:15px!important;height:15px!important;flex-shrink:0}
+/* Both action rows end at the same content edge and use the same column gap. */
+body.admin-unified :is(.rt-tools,.table-tools,.payments .tools){gap:9px!important}
+body.admin-unified :is(.rt-list-heading,.table-heading,.payments .tools){padding:0 2px 7px 0!important;margin:0;min-height:32px}
+@media(min-width:1100px){
+ body.admin-unified .payment-management #filters,
+ body.admin-unified .review-management #filters,
+ body.admin-unified .staff-admin #filters{
+  display:grid;grid-template-columns:repeat(var(--admin-filter-fields,4),minmax(0,1fr)) repeat(2,var(--admin-action-width));align-items:end;
+ }
+ body.admin-unified :is(.review-management,.staff-admin){--admin-filter-fields:3}
+ body.admin-unified .customer-management{--admin-filter-fields:2}
+ body.admin-unified .page-container .filter-panel:has(.filter-buttons){display:grid!important;grid-template-columns:repeat(var(--admin-filter-fields,3),minmax(0,1fr)) var(--admin-action-group-width)}
+ body.admin-unified .page-container .filter-buttons{display:flex;flex:none;gap:9px!important;min-width:0;width:var(--admin-action-group-width);margin:0;padding:0}
+}
+body.admin-unified #accountMenu.unified-account-menu { position:absolute; bottom:68px; left:10px; right:10px; width:auto; padding:6px; background:white; border:1px solid #d4e5ec; border-radius:9px; z-index:100 }
+body.admin-unified #accountMenu.unified-account-menu[hidden] { display:none }
+body.admin-unified #accountMenu.unified-account-menu button { width:100%; padding:8px; background:#fff1f3; color:#ba2845; border:0; border-radius:6px; cursor:pointer }
+
+body.admin-unified :is(.rt-filters,.filter-panel,#filters) .tb-select > button.tb-select-arrow,
+body.admin-unified :is(.rt-filters,.filter-panel,#filters) .tb-date > button.tb-date-arrow {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    line-height: 0 !important;
+}
+body.admin-unified .tb-date .tb-date-input,
+body.admin-unified .tb-select .tb-select-trigger { padding-right:40px; }
+body.admin-unified :is(.input-icon .icon,.rt-search-field > .rt-ui-icon) {
+    left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; pointer-events:none;
+}
+body.admin-unified :is(.input-icon,.rt-search-field) > input:not([type=hidden]) {padding-left:37px}
+body.admin-unified .input-box:has(input) {align-items:center;gap:9px}
+
+/* Keep module-specific layout and status colors. */
+body.admin-unified .admin-page-body :is(.rt-list,.table-panel,.payments,.permissions-content) :is(th,td),
+body.admin-unified .admin-page-body :is(.rt-filters,.filter-panel,#filters) label,
+body.admin-unified .admin-page-body :is(.rt-filters,.filter-panel,#filters) :is(input,select,.tb-select-trigger,.tb-date-input,button) {
+    font-size:clamp(13px,1vw,15px)!important;
+    line-height:1.35!important;
+}
+body.admin-unified .admin-page-body :is(th,.form-group>label,.form-field>label){font-weight:600!important}
+body.admin-unified .admin-page-body :is(.rt-list-heading,.table-header,.payments .tools) :is(strong,h2) {
+    font-size:clamp(15px,1.1vw,18px)!important;
+    color:#17374e;
+}
+body.admin-unified :is(dialog,.modal) :is(.modal-header,.dialog-heading) h2 {font-size:19px;line-height:1.3}
+body.admin-unified :is(.form-field,.form-group,dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:15px;font-weight:400}
+body.admin-unified :is(.form-error,.rt-form-error,.field-error,.tb-select-error,.tb-date-error,.invalid-feedback,.error-message):not([hidden]) {
+    width:100%;max-width:100%;text-align:right;color:#bd2335;
+    font:400 13px/1.4 Inter,'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere;
+}
+body.admin-unified :is(input,textarea,select,.tb-select-trigger)[aria-invalid=true]{border-color:#bd2335!important}

@@ -1,0 +1,261 @@
+@font-face {
+    font-family: Inter;
+    src: url('../fonts/Inter.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+body.admin-unified {
+    margin: 0;
+    background: #edf4f8;
+    color: #19334f;
+    font-family: Inter, 'Segoe UI', Arial, sans-serif;
+}
+
+.rt-screen,
+.rt-screen *,
+.rt-dialog,
+.rt-dialog *,
+body.admin-unified .sidebar,
+body.admin-unified .sidebar * {
+    box-sizing: border-box;
+}
+
+body.admin-unified .app-shell {
+    display: flex;
+    min-height: 100dvh;
+    margin: 0;
+}
+
+body.admin-unified .main-area {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+body.admin-unified .main-area > .page-banner {
+    display: none;
+}
+
+body.admin-unified .dashboard-content {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Sidebar */
+body.admin-unified .sidebar {
+    position: sticky;
+    inset: 0 auto auto 0;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 clamp(200px, 12vw, 228px);
+    width: clamp(200px, 12vw, 228px);
+    height: 100dvh;
+    border-right: 1px solid #e1eaf0;
+    background: #fff;
+    color: #304458;
+}
+
+body.admin-unified .sidebar a {
+    color: inherit;
+    text-decoration: none;
+}
+
+body.admin-unified .brand {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 0 0 72px;
+    min-width: 0;
+    gap: 7px;
+    padding: 10px;
+}
+
+body.admin-unified .brand-emblem {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    transform: none;
+}
+
+body.admin-unified .brand-emblem img {
+    display: block;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+body.admin-unified .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+
+body.admin-unified .brand strong {
+    display: block;
+    color: #009eb4;
+    font-size: clamp(13px, 1vw, 18px);
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+body.admin-unified .brand small {
+    display: block;
+    margin: 0;
+    color: #718397;
+    font-size: 10px;
+    text-align: left;
+}
+
+body.admin-unified .side-nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    gap: 3px;
+    padding: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+body.admin-unified .side-link {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    max-height: 49px;
+    gap: 9px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: clamp(12px, .85vw, 15px);
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.admin-unified .side-link:hover {
+    background: #eaf7f9;
+    color: #087580;
+}
+
+body.admin-unified .side-link.active {
+    background: #087580;
+    color: #fff;
+    font-weight: 650;
+}
+
+body.admin-unified .side-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    font-size: 19px;
+    overflow: visible;
+}
+
+body.admin-unified .side-icon img,
+body.admin-unified .side-icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    transform: none;
+}
+
+body.admin-unified .side-link.active .side-icon {
+    color: #fff;
+}
+
+body.admin-unified .side-link.active .side-icon img {
+    filter: brightness(0) invert(1);
+}
+
+body.admin-unified .profile {
+    display: flex;
+    align-items: center;
+    flex: 0 0 60px;
+    min-height: 60px;
+    width: 100%;
+    gap: 8px;
+    margin-top: auto;
+    padding: 10px 12px;
+    border: 0;
+    border-top: 1px solid #e3edf3;
+    background: #fff;
+    font: inherit;
+    text-align: left;
+}
+
+body.admin-unified .profile .avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #087580;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.admin-unified .profile-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+body.admin-unified .profile-copy strong,
+body.admin-unified .profile-copy small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.admin-unified .profile-copy strong {
+    color: #24384a;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+body.admin-unified .profile-copy small {
+    margin-top: 3px;
+    color: #718397;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+body.admin-unified .profile-more {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    font-size: 14px;
+}
+
+body.admin-unified .profile-more img,
+body.admin-unified .profile-more svg {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    opacity: .8;
+}
+
+
+/* Shared component rules follow below. */

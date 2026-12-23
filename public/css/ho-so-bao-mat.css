@@ -1,0 +1,2593 @@
+@scope (.ap-root) {
+/* ==========================================
+   01. QUY CHUẨN GIAO DIỆN ADMIN
+========================================== */
+
+:scope {
+    --primary: #08717d;
+    --primary-dark: #075d68;
+    --primary-light: #e1f3f4;
+
+    --heading: #15294a;
+    --text: #203247;
+    --muted: #667e94;
+
+    --white: #ffffff;
+    --background: #f3f6f8;
+
+    --border: #d7e5ed;
+    --input-border: #91a9bb;
+    --icon-bg: #eff6f6;
+
+    --success: #087650;
+    --danger: #bd3042;
+
+    --sidebar-width: clamp(195px, 13.542vw, 260px);
+    --admin-gap: clamp(14px, 1.042vw, 20px);
+    --admin-padding: clamp(18px, 1.667vw, 32px);
+
+    --title-size: clamp(27px, 2.083vw, 40px);
+    --section-size: clamp(22px, 1.667vw, 32px);
+    --body-size: clamp(14px, 1.094vw, 21px);
+    --small-size: clamp(13px, 0.938vw, 18px);
+    --nav-size: clamp(13px, 0.99vw, 19px);
+    --button-size: clamp(13px, 0.938vw, 18px);
+
+    --card-radius: clamp(13px, 1.042vw, 20px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    font-size: 14px;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Inter", Arial, sans-serif;
+    font-size: var(--body-size);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+}
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+}
+
+input {
+    min-width: 0;
+}
+
+input::placeholder {
+    color: #74899c;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px white inset;
+    -webkit-text-fill-color: var(--text);
+}
+
+/* ==========================================
+   02. SIDEBAR ADMIN
+========================================== */
+
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 100;
+
+    display: flex;
+    flex-direction: column;
+
+    width: var(--sidebar-width);
+    height: 100dvh;
+
+    background: white;
+    border-right: 1px solid #dce7ef;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 0.52vw, 10px);
+
+    min-height: clamp(72px, 5.1vw, 98px);
+    padding: 0 clamp(12px, 0.83vw, 16px);
+
+    flex-shrink: 0;
+}
+
+.sidebar-brand img {
+    display: block;
+
+    width: clamp(30px, 2.083vw, 40px);
+    height: clamp(30px, 2.083vw, 40px);
+
+    max-width: 40px;
+    max-height: 40px;
+
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.sidebar-brand > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.brand-name {
+    display: block;
+
+    font-size: clamp(14px, 1.042vw, 20px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.55px;
+    white-space: nowrap;
+
+    background: linear-gradient(
+        90deg,
+        #00a4a7,
+        #008fc7,
+        #176ce6
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.sidebar-brand small {
+    color: #647b92;
+    font-size: clamp(10px, 0.625vw, 12px);
+    font-weight: 400;
+}
+
+/* ==========================================
+   03. DANH SÁCH CHỨC NĂNG
+========================================== */
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    min-height: 0;
+    gap: 0;
+    padding: 6px 0 8px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color: #d6e3eb transparent;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    flex: 1 0 auto;
+
+    min-height: clamp(39px, 5.65vh, 64px);
+    max-height: 68px;
+
+    gap: clamp(7px, 0.625vw, 12px);
+    padding: 8px clamp(12px, 0.94vw, 18px);
+
+    color: #252a31;
+    background: transparent;
+
+    font-size: var(--nav-size);
+    font-weight: 400;
+    line-height: 1.35;
+
+    transition: background 0.2s, color 0.2s;
+}
+
+.sidebar-link svg {
+    width: clamp(17px, 1.146vw, 22px);
+    height: clamp(17px, 1.146vw, 22px);
+
+    color: #464f59;
+    stroke-width: 1.65;
+}
+
+.sidebar-link span {
+    white-space: nowrap;
+}
+
+.sidebar-link[href]:hover {
+    background: #edf7f8;
+    color: var(--primary);
+}
+
+.sidebar-link[href]:hover svg {
+    color: var(--primary);
+}
+
+.sidebar-link.active {
+    background: #e5f4f5;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.sidebar-link.active svg {
+    color: var(--primary);
+}
+
+.verified.pending-status {
+    color: #526672;
+    background: #edf2f5;
+}
+
+/* ==========================================
+   04. TÀI KHOẢN GÓC DƯỚI
+========================================== */
+
+.sidebar-bottom {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    min-height: clamp(64px, 4.583vw, 88px);
+    padding: 8px clamp(10px, 0.83vw, 16px);
+
+    border-top: 1px solid #dce8ef;
+    background: white;
+}
+
+.admin-account {
+    display: flex;
+    align-items: center;
+    width: 100%;
+
+    gap: clamp(7px, 0.625vw, 12px);
+    padding: 7px 3px;
+
+    text-align: left;
+    border-radius: 8px;
+}
+
+.admin-account:hover {
+    background: #f1f7f8;
+}
+
+.admin-avatar {
+    display: grid;
+    place-items: center;
+
+    width: clamp(31px, 1.98vw, 38px);
+    height: clamp(31px, 1.98vw, 38px);
+
+    flex-shrink: 0;
+    border-radius: 50%;
+
+    background: #007c8e;
+    color: white;
+
+    font-size: clamp(11px, 0.73vw, 14px);
+    font-weight: 700;
+}
+
+.account-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.account-info strong,
+.account-info small {
+    display: block;
+}
+
+.account-info strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: #202b38;
+    font-size: clamp(11px, 0.781vw, 15px);
+    font-weight: 600;
+}
+
+.account-info small {
+    margin-top: 2px;
+    color: #748292;
+    font-size: clamp(10px, 0.625vw, 12px);
+}
+
+.admin-account > svg {
+    width: 16px;
+    height: 16px;
+    color: #344c63;
+}
+
+.account-menu {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 12px;
+    right: 12px;
+    z-index: 110;
+
+    padding: 6px;
+
+    background: white;
+    border: 1px solid #bdd2df;
+    border-radius: 10px;
+
+    box-shadow: 0 5px 20px rgba(25, 58, 77, 0.12);
+}
+
+.account-menu a,
+.account-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 40px;
+    padding: 10px;
+
+    border-radius: 6px;
+    color: var(--primary);
+
+    font-size: clamp(13px, 0.885vw, 17px);
+    text-align: left;
+}
+
+.account-menu a:hover {
+    background: #edf8f8;
+}
+
+.account-menu .logout-menu-btn {
+    color: #d62f3f;
+}
+
+.account-menu .logout-menu-btn:hover {
+    background: #fff0f1;
+}
+
+/* ==========================================
+   05. NỘI DUNG CHÍNH
+========================================== */
+
+.admin-main {
+    display: flex;
+    flex-direction: column;
+
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100dvh;
+
+    margin-left: var(--sidebar-width);
+
+    background: var(--background);
+}
+
+/* ==========================================
+   06. BANNER ADMIN
+========================================== */
+
+.admin-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+
+    min-height: clamp(110px, 9.063vw, 174px);
+
+    padding: 18px clamp(20px, 1.667vw, 32px);
+
+    background: #edf5f8;
+    flex-shrink: 0;
+}
+
+.admin-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    background-image: url("../images/dashboard/ha-long.png");
+    background-position: center 44%;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.admin-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background: linear-gradient(
+        90deg,
+        rgba(249, 252, 253, 0.98) 0%,
+        rgba(249, 252, 253, 0.96) 26%,
+        rgba(249, 252, 253, 0.88) 43%,
+        rgba(249, 252, 253, 0.48) 64%,
+        rgba(249, 252, 253, 0.12) 100%
+    );
+}
+
+.admin-banner h1 {
+    color: var(--heading);
+    font-size: var(--title-size);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.65px;
+}
+
+.admin-banner p {
+    margin-top: 7px;
+    color: #647c92;
+
+    font-size: clamp(14px, 0.99vw, 19px);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   07. BỐ CỤC HỒ SƠ VÀ BẢO MẬT
+========================================== */
+
+.admin-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    gap: var(--admin-gap);
+    padding: var(--admin-gap);
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+
+    flex: 1;
+    gap: var(--admin-gap);
+}
+
+.admin-card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: var(--admin-padding);
+
+    background: white;
+
+    border: 1px solid #d3e3ec;
+    border-radius: var(--card-radius);
+}
+
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: clamp(15px, 1.042vw, 20px);
+}
+
+.card-title {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(10px, 0.83vw, 16px);
+
+    min-width: 0;
+}
+
+.card-title > svg {
+    width: clamp(25px, 1.875vw, 36px);
+    height: clamp(25px, 1.875vw, 36px);
+
+    margin-top: 2px;
+
+    color: var(--primary);
+    stroke-width: 1.7;
+}
+
+.card-title h2 {
+    color: var(--heading);
+
+    font-size: var(--section-size);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+}
+
+.card-title p {
+    margin-top: 4px;
+    color: #687f95;
+
+    font-size: clamp(13px, 1.042vw, 20px);
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+/* ==========================================
+   08. CÁC LOẠI NÚT
+========================================== */
+
+.outline-btn,
+.primary-btn,
+.cancel-btn,
+.danger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    min-height: 39px;
+
+    padding: 9px 18px;
+    border-radius: 8px;
+
+    font-size: var(--button-size);
+    font-weight: 600;
+    line-height: 1.3;
+
+    transition:
+        background 0.2s,
+        color 0.2s,
+        border-color 0.2s;
+}
+
+.outline-btn {
+    border: 1.5px solid var(--primary);
+    background: white;
+    color: #075f6d;
+}
+
+.outline-btn:hover {
+    background: #e9f6f7;
+    border-color: var(--primary-dark);
+}
+
+.edit-btn {
+    min-width: clamp(110px, 8.96vw, 172px);
+    min-height: clamp(38px, 2.813vw, 54px);
+
+    flex-shrink: 0;
+
+    padding: 8px 13px;
+
+    background: white;
+    color: #086574;
+
+    border: 1px solid #bcd6e3;
+    border-radius: 9px;
+}
+
+.edit-btn svg {
+    width: clamp(14px, 0.94vw, 18px);
+    height: clamp(14px, 0.94vw, 18px);
+}
+
+.edit-btn:hover {
+    background: #eef8f9;
+    border-color: var(--primary);
+}
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+}
+
+.cancel-btn {
+    min-width: 85px;
+    color: #49677f;
+    background: #def3f6;
+    border: 1px solid #27899b;
+}
+
+.cancel-btn:hover {
+    background: #d0ebef;
+}
+
+.danger-btn {
+    color: white;
+    background: var(--danger);
+}
+
+.danger-btn:hover {
+    background: #a42133;
+}
+
+/* ==========================================
+   09. THẺ TÊN QUẢN TRỊ VIÊN
+========================================== */
+
+.profile-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    min-height: clamp(96px, 7.5vw, 144px);
+
+    padding: clamp(16px, 1.25vw, 24px);
+
+    background: #f3f7f8;
+    border-radius: clamp(10px, 0.83vw, 16px);
+}
+
+.profile-summary h3 {
+    color: #213447;
+
+    font-size: clamp(19px, 1.458vw, 28px);
+    font-weight: 600;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    margin-top: 8px;
+    padding: 4px 11px;
+
+    color: var(--primary);
+    background: #dff1f1;
+
+    border-radius: 20px;
+
+    font-size: clamp(12px, 0.94vw, 18px);
+    font-weight: 400;
+}
+
+.role-badge svg {
+    width: clamp(14px, 0.94vw, 18px);
+    height: clamp(14px, 0.94vw, 18px);
+}
+
+/* ==========================================
+   10. THÔNG TIN HỒ SƠ
+========================================== */
+
+.profile-list {
+    display: grid;
+    grid-template-rows: repeat(4, minmax(min-content, 1fr));
+
+    flex: 1;
+    margin-top: 8px;
+}
+
+.profile-row {
+    display: grid;
+
+    grid-template-columns:
+        clamp(42px, 3.333vw, 64px)
+        minmax(0, 0.9fr)
+        minmax(0, 1.8fr);
+
+    align-items: center;
+
+    gap: clamp(10px, 1.042vw, 20px);
+
+    min-height: clamp(73px, 6.46vw, 124px);
+    padding: 10px 0;
+
+    border-bottom: 1px solid #dce8ef;
+
+    font-size: var(--body-size);
+    line-height: 1.45;
+}
+
+.profile-row:last-child {
+    border-bottom: none;
+}
+
+.profile-row > span:nth-child(2) {
+    color: #18232e;
+    font-weight: 500;
+}
+
+.profile-value {
+    color: #25394e;
+
+    font-size: clamp(14px, 1.146vw, 22px);
+    font-weight: 400;
+
+    overflow-wrap: anywhere;
+}
+
+.icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: clamp(42px, 3.333vw, 64px);
+    height: clamp(42px, 3.333vw, 64px);
+
+    flex-shrink: 0;
+
+    border-radius: clamp(8px, 0.625vw, 12px);
+
+    background: var(--icon-bg);
+    color: var(--primary);
+}
+
+.icon-box svg {
+    width: clamp(21px, 1.563vw, 30px);
+    height: clamp(21px, 1.563vw, 30px);
+}
+
+/* ==========================================
+   11. BẢO MẬT TÀI KHOẢN
+========================================== */
+
+.security-card .card-header {
+    margin-bottom: clamp(10px, 0.83vw, 16px);
+}
+
+.security-list {
+    display: grid;
+    grid-template-rows: repeat(6, minmax(min-content, 1fr));
+    flex: 1;
+}
+
+.security-row {
+    display: flex;
+    align-items: center;
+
+    min-height: clamp(68px, 5.625vw, 108px);
+
+    gap: clamp(10px, 0.94vw, 18px);
+    padding: 11px 0;
+
+    border-bottom: 1px solid #dce8ef;
+}
+
+.security-row:last-child {
+    border-bottom: none;
+}
+
+.security-row .icon-box {
+    width: clamp(39px, 3.021vw, 58px);
+    height: clamp(39px, 3.021vw, 58px);
+}
+
+.security-row .icon-box svg {
+    width: clamp(18px, 1.25vw, 24px);
+    height: clamp(18px, 1.25vw, 24px);
+}
+
+.security-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.security-info h3 {
+    margin-bottom: 4px;
+
+    color: #213448;
+
+    font-size: var(--body-size);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.security-info p,
+.verification-info {
+    color: #687f95;
+
+    font-size: var(--small-size);
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.verification-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.verification-info > span {
+    overflow-wrap: anywhere;
+}
+
+.verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    padding: 3px 9px;
+
+    background: #e1f5eb;
+    color: #008353;
+
+    border-radius: 20px;
+
+    font-size: clamp(10px, 0.729vw, 14px);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.verified svg {
+    width: 11px;
+    height: 11px;
+    stroke-width: 2.5;
+}
+
+.security-row .outline-btn {
+    width: clamp(163px, 13.333vw, 256px);
+    min-height: clamp(37px, 2.813vw, 54px);
+
+    flex-shrink: 0;
+
+    padding: 8px 10px;
+    border-radius: clamp(7px, 0.52vw, 10px);
+
+    font-size: var(--button-size);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   12. CÔNG TẮC XÁC THỰC HAI BƯỚC
+========================================== */
+
+
+/* ==========================================
+   13. LƯU Ý BẢO MẬT
+========================================== */
+
+.security-note {
+    display: flex;
+    align-items: center;
+
+    gap: clamp(10px, 1.042vw, 20px);
+
+    min-height: clamp(43px, 3.125vw, 60px);
+    padding: 10px clamp(15px, 1.25vw, 24px);
+
+    border: 1px solid #f8dfb9;
+    border-radius: clamp(9px, 0.729vw, 14px);
+
+    background: #fff5e6;
+    color: #a8500b;
+
+    font-size: clamp(12px, 0.885vw, 17px);
+}
+
+.security-note svg {
+    width: clamp(15px, 0.94vw, 18px);
+    height: clamp(15px, 0.94vw, 18px);
+
+    color: #dd6b0b;
+}
+
+.security-note strong {
+    flex-shrink: 0;
+    font-weight: 600;
+}
+
+/* ==========================================
+   14. POPUP CHUNG
+========================================== */
+
+.modal {
+    position: fixed;
+    inset: 0;
+
+    width: clamp(460px, 35.417vw, 680px);
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 36px);
+
+    margin: auto;
+    padding: clamp(22px, 1.667vw, 32px);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    background: white;
+    color: var(--text);
+
+    border: 1px solid #c2d8e3;
+    border-radius: clamp(16px, 1.25vw, 24px);
+
+    box-shadow: 0 12px 35px rgba(19, 48, 65, 0.18);
+}
+
+.modal::backdrop {
+    background: rgba(24, 48, 63, 0.36);
+}
+
+.modal[open] {
+    animation: modalIn 0.18s ease-out;
+}
+
+@keyframes modalIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: clamp(18px, 1.458vw, 28px);
+}
+
+.modal-header h2 {
+    color: var(--heading);
+
+    font-size: clamp(20px, 1.458vw, 28px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+}
+
+.close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: clamp(26px, 1.77vw, 34px);
+    height: clamp(26px, 1.77vw, 34px);
+
+    flex-shrink: 0;
+
+    border-radius: 7px;
+    background: #e1f4f6;
+    color: var(--primary);
+}
+
+.close-btn:hover {
+    background: #ccebee;
+}
+
+.close-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ==========================================
+   15. Ô NHẬP LIỆU POPUP
+========================================== */
+
+.form-group {
+    margin-bottom: clamp(16px, 1.25vw, 24px);
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: var(--heading);
+
+    font-size: clamp(14px, 1.042vw, 20px);
+    font-weight: 400;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+    min-height: clamp(42px, 3.021vw, 58px);
+
+    padding: 0 13px;
+
+    background: white;
+    border: 1.5px solid #89a4b8;
+    border-radius: 9px;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(8, 113, 125, 0.1);
+}
+
+.input-box input {
+    flex: 1;
+
+    width: 100%;
+    height: clamp(40px, 2.917vw, 56px);
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: #172e4e;
+    font-size: clamp(14px, 1.042vw, 20px);
+}
+
+.input-box input::placeholder {
+    color: #738ba0;
+    font-size: clamp(13px, 0.99vw, 19px);
+}
+
+.input-box > svg {
+    width: clamp(17px, 1.042vw, 20px);
+    height: clamp(17px, 1.042vw, 20px);
+
+    color: var(--primary);
+}
+
+.eye-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 25px;
+    height: 30px;
+
+    flex-shrink: 0;
+    color: var(--primary);
+}
+
+.eye-btn svg {
+    width: clamp(19px, 1.25vw, 24px);
+    height: clamp(19px, 1.25vw, 24px);
+}
+
+.form-error {
+    margin-top: 10px;
+    color: var(--danger);
+    font-size: 13px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 12px;
+    margin-top: clamp(20px, 1.667vw, 32px);
+}
+
+.modal-actions button {
+    min-height: clamp(39px, 2.708vw, 52px);
+
+    padding: 9px 20px;
+    border-radius: 9px;
+
+    font-size: clamp(14px, 1.042vw, 20px);
+}
+
+/* ==========================================
+   16. POPUP CHỈNH SỬA HỒ SƠ
+========================================== */
+
+.profile-modal {
+    width: clamp(560px, 41.667vw, 800px);
+    border-radius: 16px;
+}
+
+.profile-modal .card-title h2 {
+    font-size: clamp(22px, 1.667vw, 32px);
+}
+
+.profile-modal .card-title p {
+    font-size: clamp(13px, 1.042vw, 20px);
+}
+
+.editing-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-left: auto;
+    padding: 6px 13px;
+
+    border-radius: 20px;
+    background: #e1f2f2;
+    color: var(--primary);
+
+    font-size: clamp(12px, 0.938vw, 18px);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.editing-badge svg {
+    width: 15px;
+    height: 15px;
+}
+
+.edit-name-area {
+    padding: clamp(16px, 1.25vw, 24px);
+
+    background: #f3f7f8;
+    border-radius: 12px;
+}
+
+.edit-name-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+    margin-bottom: 7px;
+
+    color: #5f788c;
+    font-size: clamp(13px, 0.938vw, 18px);
+    font-weight: 600;
+}
+
+.text-btn {
+    flex-shrink: 0;
+
+    color: var(--primary-dark);
+    font-size: clamp(13px, 0.938vw, 18px);
+    font-weight: 600;
+}
+
+.text-btn:hover {
+    text-decoration: underline;
+}
+
+.edit-name-area .input-box input {
+    font-size: clamp(16px, 1.146vw, 22px);
+}
+
+.locked-list {
+    margin-top: 8px;
+}
+
+.locked-row {
+    display: grid;
+
+    grid-template-columns:
+        clamp(42px, 3.333vw, 64px)
+        minmax(120px, 0.85fr)
+        minmax(0, 1.15fr)
+        18px;
+
+    align-items: center;
+
+    gap: 13px;
+    min-height: clamp(66px, 5vw, 96px);
+    padding: 10px 0;
+
+    font-size: clamp(14px, 1.042vw, 20px);
+
+    border-bottom: 1px solid var(--border);
+}
+
+.locked-row > div {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.locked-row > svg {
+    width: 16px;
+    height: 16px;
+    color: #829bae;
+}
+
+.locked-row small {
+    display: flex;
+    align-items: center;
+
+    gap: 4px;
+    margin-top: 3px;
+
+    color: var(--primary);
+    font-size: clamp(11px, 0.833vw, 16px);
+}
+
+.locked-row small svg {
+    width: 13px;
+    height: 13px;
+}
+
+.profile-modal .cancel-btn {
+    background: white;
+    border-color: #bcd1dd;
+    color: var(--heading);
+}
+
+/* ==========================================
+   17. POPUP QUẢN LÝ THIẾT BỊ
+========================================== */
+
+.device-modal {
+    padding-bottom: 12px;
+}
+
+.device-modal .modal-header {
+    margin-bottom: 14px;
+}
+
+.device-row {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+    min-height: clamp(70px, 5.417vw, 104px);
+
+    padding: 13px 2px;
+
+    border-top: 1px solid var(--border);
+}
+
+.device-row > svg {
+    width: clamp(24px, 1.667vw, 32px);
+    height: clamp(24px, 1.667vw, 32px);
+
+    color: var(--primary);
+}
+
+.device-row > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.device-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    color: var(--heading);
+    font-size: clamp(16px, 1.146vw, 22px);
+    font-weight: 500;
+}
+
+.device-row p {
+    margin-top: 5px;
+
+    color: #607891;
+    font-size: clamp(13px, 1.042vw, 20px);
+}
+
+.device-badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 3px 13px;
+
+    border-radius: 20px;
+    background: #def3f7;
+    color: #55758c;
+
+    font-size: clamp(12px, 0.938vw, 18px);
+    font-weight: 400;
+}
+
+.device-logout {
+    flex-shrink: 0;
+
+    color: #d62d37;
+    font-size: clamp(14px, 1.042vw, 20px);
+}
+
+.device-logout:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+   18. POPUP XÁC NHẬN ĐĂNG XUẤT
+========================================== */
+
+.logout-modal {
+    width: clamp(380px, 25.417vw, 488px);
+    border-radius: 14px;
+}
+
+.logout-modal .modal-header {
+    margin-bottom: 25px;
+}
+
+.logout-modal .modal-header h2 {
+    font-size: clamp(18px, 1.25vw, 24px);
+}
+
+.logout-modal p {
+    color: #203548;
+    font-size: clamp(14px, 0.885vw, 17px);
+}
+
+.logout-modal .modal-actions {
+    margin-top: 25px;
+}
+
+.logout-modal .cancel-btn {
+    min-width: 100px;
+
+    color: #086574;
+    background: white;
+    border-color: #7c9db2;
+}
+
+.logout-modal .danger-btn {
+    min-width: 135px;
+    background: #bd3042;
+    color: white;
+}
+
+.logout-modal .danger-btn:hover {
+    background: #a42133;
+}
+
+/* ==========================================
+   19. THÔNG BÁO KẾT QUẢ
+========================================== */
+
+.admin-toast {
+    position: fixed;
+    top: 22px;
+    right: 24px;
+    z-index: 500;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: min(380px, calc(100% - 32px));
+    min-height: 54px;
+
+    padding: 12px 15px;
+
+    background: #ecfdf5;
+    color: #086e4b;
+
+    border-radius: 11px;
+    box-shadow: 0 6px 20px #0a213b29;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    animation: modalIn 0.2s ease-out;
+}
+
+.admin-toast > svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.5;
+}
+
+.admin-toast span {
+    flex: 1;
+}
+
+.admin-toast button {
+    display: grid;
+    place-items: center;
+
+    width: 26px;
+    height: 26px;
+
+    border-radius: 6px;
+    background: #d1f6e7;
+    color: #087453;
+}
+
+.admin-toast.is-error {
+    background: #fff0f1;
+    color: #b92839;
+}
+
+.admin-toast.is-error button {
+    background: #ffdce1;
+    color: #b92839;
+}
+
+/* ==========================================
+   20. RESPONSIVE LAPTOP
+========================================== */
+
+@media (max-width: 1450px) {
+
+    .admin-content {
+        gap: 14px;
+        padding: 14px;
+    }
+
+    .profile-layout {
+        gap: 14px;
+    }
+
+    .admin-card {
+        padding: 18px;
+    }
+
+    .card-title {
+        gap: 10px;
+    }
+
+    .card-title h2 {
+        font-size: 22px;
+    }
+
+    .card-title p {
+        font-size: 13px;
+    }
+
+    .card-title > svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    .edit-btn {
+        min-width: 105px;
+        min-height: 36px;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .profile-row {
+        grid-template-columns:
+            42px
+            minmax(105px, 0.8fr)
+            minmax(0, 1.45fr);
+
+        gap: 10px;
+    }
+
+    .profile-value {
+        font-size: 14px;
+    }
+
+    .security-row {
+        gap: 10px;
+    }
+
+    .security-info h3 {
+        font-size: 14px;
+    }
+
+    .security-info p,
+    .verification-info {
+        font-size: 12px;
+    }
+
+    .security-row .outline-btn {
+        width: 154px;
+        min-height: 37px;
+        padding: 8px 6px;
+        font-size: 12px;
+    }
+
+    .verified {
+        padding: 2px 7px;
+        font-size: 10px;
+    }
+}
+
+@media (max-height: 850px) {
+
+    .admin-banner {
+        min-height: clamp(105px, 15vh, 128px);
+    }
+
+    .admin-card {
+        padding: 18px;
+    }
+
+    .profile-summary {
+        min-height: 95px;
+        padding: 15px 18px;
+    }
+
+    .profile-row {
+        min-height: 74px;
+        padding: 10px 0;
+    }
+
+    .security-row {
+        min-height: 69px;
+        padding: 10px 0;
+    }
+
+    .sidebar-brand {
+        min-height: 72px;
+    }
+
+    .sidebar-link {
+        min-height: 38px;
+        max-height: 55px;
+    }
+
+    .sidebar-bottom {
+        min-height: 64px;
+    }
+
+    .security-note {
+        min-height: 43px;
+    }
+}
+
+/* ==========================================
+   21. RESPONSIVE TABLET
+========================================== */
+
+@media (max-width: 1150px) {
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-row {
+        grid-template-columns: 45px 180px minmax(0, 1fr);
+        min-height: 68px;
+    }
+
+    .security-row {
+        min-height: 72px;
+    }
+
+    .profile-summary {
+        padding: 17px;
+    }
+
+    .security-row .outline-btn {
+        width: 175px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 800px) {
+
+    :scope {
+        --sidebar-width: 62px;
+    }
+
+    .sidebar-brand {
+        justify-content: center;
+        min-height: 64px;
+        padding: 12px 5px;
+    }
+
+    .sidebar-brand > div,
+    .sidebar-link span,
+    .account-info,
+    .admin-account > svg {
+        display: none;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+    }
+
+    .sidebar-link svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .admin-account {
+        justify-content: center;
+    }
+
+    .account-menu {
+        width: 200px;
+        right: auto;
+    }
+
+    .admin-banner {
+        min-height: 105px;
+        padding: 20px 16px;
+    }
+
+    .admin-banner h1 {
+        font-size: 24px;
+    }
+
+    .admin-banner p {
+        font-size: 13px;
+    }
+
+    .admin-content {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .admin-card {
+        padding: 15px;
+    }
+
+    .security-note {
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+}
+
+/* ==========================================
+   22. RESPONSIVE ĐIỆN THOẠI
+========================================== */
+
+@media (max-width: 580px) {
+
+    .card-header {
+        flex-wrap: wrap;
+    }
+
+    .card-title {
+        gap: 8px;
+    }
+
+    .card-title > svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .card-title h2 {
+        font-size: 19px;
+    }
+
+    .profile-row {
+        grid-template-columns: 38px 1fr;
+        gap: 5px 10px;
+        padding: 12px 0;
+    }
+
+    .profile-row .icon-box {
+        grid-row: span 2;
+        width: 38px;
+        height: 38px;
+    }
+
+    .profile-value {
+        grid-column: 2;
+        font-size: 13px;
+    }
+
+    .security-row {
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .security-row .outline-btn {
+        width: 100%;
+    }
+
+    .security-row .icon-box {
+        width: 36px;
+        height: 36px;
+    }
+
+    .security-info {
+        min-width: 110px;
+    }
+
+    .modal {
+        padding: 18px;
+    }
+
+    .modal-header h2 {
+        font-size: 19px;
+    }
+
+    .editing-badge {
+        display: none;
+    }
+
+    .locked-row {
+        grid-template-columns: 38px 1fr 16px;
+        gap: 6px 10px;
+    }
+
+    .locked-row .icon-box {
+        grid-row: span 2;
+        width: 38px;
+        height: 38px;
+    }
+
+    .locked-row > div {
+        grid-column: 2;
+    }
+
+    .locked-row > svg {
+        grid-column: 3;
+        grid-row: 1 / 3;
+    }
+
+    .edit-name-area {
+        padding: 12px;
+    }
+
+    .edit-name-label,
+    .text-btn {
+        font-size: 11px;
+    }
+
+    .modal-actions {
+        gap: 8px;
+    }
+
+    .modal-actions button {
+        min-width: 0;
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    .device-title {
+        font-size: 14px;
+    }
+
+    .device-row p,
+    .device-logout {
+        font-size: 12px;
+    }
+
+    .admin-toast {
+        top: 16px;
+        right: 16px;
+    }
+}
+/* ==========================================
+   23. ĐỒNG BỘ KÍCH THƯỚC GIAO DIỆN ADMIN
+========================================== */
+
+@media (min-width: 1151px) {
+
+    :scope {
+        --sidebar-width: 240px;
+    }
+
+    body {
+        font-size: 16px;
+    }
+
+    /* ======================================
+       SIDEBAR
+    ====================================== */
+
+    .admin-sidebar {
+        width: 240px;
+    }
+
+    .sidebar-brand {
+        min-height: 82px;
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .sidebar-brand img {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .brand-name {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    .sidebar-brand small {
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 3px;
+        padding: 8px 10px;
+        overflow-y: auto;
+    }
+
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        gap: 12px;
+        min-height: 49px;
+        height: auto;
+        padding: 12px 10px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.4;
+    }
+
+    .sidebar-link span {
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    .sidebar-link svg {
+        width: 19px;
+        height: 19px;
+        flex-shrink: 0;
+        stroke-width: 1.7;
+    }
+
+    /* ======================================
+       TÀI KHOẢN CUỐI SIDEBAR
+    ====================================== */
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding: 12px;
+    }
+
+    .admin-account {
+        min-height: 52px;
+        padding: 6px;
+        gap: 11px;
+    }
+
+    .admin-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .account-info strong {
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .account-info small {
+        font-size: 13px;
+        margin-top: 3px;
+    }
+
+    .admin-account > svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    /* ======================================
+       KHU VỰC NỘI DUNG
+    ====================================== */
+
+    .admin-main {
+        margin-left: 240px;
+        width: calc(100% - 240px);
+        min-height: 100dvh;
+    }
+
+    /* ======================================
+       BANNER
+    ====================================== */
+
+    .admin-banner {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 136px;
+        height: 136px;
+        flex-shrink: 0;
+        padding: 20px 30px;
+    }
+
+    .admin-banner h1 {
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.7px;
+        margin: 0 0 8px;
+    }
+
+    .admin-banner p {
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    /* ======================================
+       BỐ CỤC HAI KHUNG
+    ====================================== */
+
+    .admin-content {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 20px;
+        flex: 1;
+    }
+
+    .profile-layout {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 20px;
+        flex: 0 0 auto;
+        min-height: auto;
+        height: auto;
+    }
+
+    .admin-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: auto;
+        height: auto;
+        padding: 24px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 1px solid #d5e1e9;
+        box-shadow: 0 2px 5px rgba(24, 52, 73, 0.025);
+    }
+
+    /* ======================================
+       TIÊU ĐỀ KHUNG
+    ====================================== */
+
+    .card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .card-title {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .card-title > svg {
+        width: 28px;
+        height: 28px;
+        margin-top: 2px;
+        stroke-width: 1.8;
+        flex-shrink: 0;
+    }
+
+    .card-title h2 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 650;
+        line-height: 1.3;
+        letter-spacing: -0.4px;
+    }
+
+    .card-title p {
+        margin: 6px 0 0;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    /* ======================================
+       NÚT CHỨC NĂNG
+    ====================================== */
+
+    .outline-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+
+    .outline-btn svg {
+        width: 17px;
+        height: 17px;
+        stroke-width: 1.8;
+    }
+
+    .edit-btn {
+        width: 140px;
+        min-width: 140px;
+        height: 44px;
+        flex-shrink: 0;
+    }
+
+    /* ======================================
+       THÔNG TIN QUẢN TRỊ VIÊN
+    ====================================== */
+
+    .profile-summary {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 10px;
+        height: auto;
+        min-height: 112px;
+        padding: 20px 22px;
+        margin-bottom: 10px;
+        border-radius: 13px;
+    }
+
+    .profile-summary h3 {
+        margin: 0;
+        font-size: 23px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 29px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .role-badge svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* ======================================
+       DANH SÁCH THÔNG TIN HỒ SƠ
+    ====================================== */
+
+    .profile-list {
+        display: grid;
+        grid-template-rows: repeat(4, minmax(96px, 1fr));
+        flex: 1;
+        margin: 0;
+    }
+
+    .profile-row {
+        display: grid;
+        grid-template-columns: 50px minmax(150px, 30%) 1fr;
+        align-items: center;
+        gap: 16px;
+        min-height: 96px;
+        height: auto;
+        padding: 16px 0;
+    }
+
+    .profile-row > span {
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    .profile-row .profile-value {
+        font-size: 17px;
+        font-weight: 400;
+        line-height: 1.5;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* ======================================
+       ICON HỒ SƠ VÀ BẢO MẬT
+    ====================================== */
+
+    .profile-row .icon-box,
+    .security-row .icon-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        padding: 0;
+        flex-shrink: 0;
+        border-radius: 11px;
+    }
+
+    .profile-row .icon-box svg,
+    .security-row .icon-box svg {
+        width: 23px;
+        height: 23px;
+        stroke-width: 1.7;
+    }
+
+    /* ======================================
+       DANH SÁCH BẢO MẬT
+    ====================================== */
+
+    .security-list {
+        display: grid;
+        grid-template-rows: repeat(6, minmax(86px, 1fr));
+        flex: 1;
+        margin: 0;
+    }
+
+    .security-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-height: 86px;
+        height: auto;
+        padding: 17px 0;
+    }
+
+    .security-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .security-info h3 {
+        margin: 0 0 5px;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .security-info p {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .security-row .outline-btn {
+        width: 210px;
+        min-width: 210px;
+        height: 44px;
+        padding: 0 12px;
+        margin-left: auto;
+        flex-shrink: 0;
+        font-size: 15px;
+    }
+
+    /* ======================================
+       TRẠNG THÁI XÁC MINH
+    ====================================== */
+
+    .verification-info {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .verified {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .verified svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    /* ======================================
+       CÔNG TẮC XÁC THỰC HAI BƯỚC
+    ====================================== */
+
+
+    /* ======================================
+       LƯU Ý BẢO MẬT
+    ====================================== */
+
+    .security-note {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 52px;
+        height: auto;
+        margin: 0;
+        padding: 14px 18px;
+        font-size: 15px;
+        line-height: 1.5;
+        border-radius: 12px;
+    }
+
+    .security-note svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    .security-note p {
+        margin: 0;
+        font-size: 15px;
+    }
+}
+
+/* ==========================================
+   24. MÀN HÌNH LAPTOP VÀ DESKTOP NHỎ
+========================================== */
+
+@media (min-width: 1151px) and (max-width: 1500px) {
+
+    :scope {
+        --sidebar-width: 215px;
+    }
+
+    .admin-sidebar {
+        width: 215px;
+    }
+
+    .admin-main {
+        margin-left: 215px;
+        width: calc(100% - 215px);
+    }
+
+    .sidebar-brand {
+        padding: 12px;
+        gap: 7px;
+        min-height: 72px;
+    }
+
+    .sidebar-brand img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .brand-name {
+        font-size: 16px;
+    }
+
+    .sidebar-link {
+        min-height: 44px;
+        padding: 10px 7px;
+        gap: 9px;
+    }
+
+    .sidebar-link span {
+        font-size: 14px;
+    }
+
+    .sidebar-link svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .admin-banner {
+        height: 116px;
+        min-height: 116px;
+        padding: 18px 22px;
+    }
+
+    .admin-banner h1 {
+        font-size: 28px;
+    }
+
+    .admin-banner p {
+        font-size: 14px;
+    }
+
+    .admin-content {
+        padding: 16px;
+        gap: 15px;
+    }
+
+    .profile-layout {
+        gap: 16px;
+    }
+
+    .admin-card {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .card-header {
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .card-title {
+        gap: 10px;
+    }
+
+    .card-title h2 {
+        font-size: 22px;
+    }
+
+    .card-title p {
+        font-size: 14px;
+    }
+
+    .card-title > svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .edit-btn {
+        width: 115px;
+        min-width: 115px;
+        font-size: 14px;
+        min-height: 38px;
+        height: 38px;
+        padding: 0 10px;
+    }
+
+    .profile-summary {
+        min-height: 96px;
+        padding: 16px 18px;
+    }
+
+    .profile-summary h3 {
+        font-size: 20px;
+    }
+
+    .role-badge {
+        font-size: 13px;
+    }
+
+    .profile-list {
+        grid-template-rows: repeat(4, minmax(82px, 1fr));
+    }
+
+    .profile-row {
+        grid-template-columns: 42px minmax(115px, 30%) 1fr;
+        gap: 12px;
+        min-height: 82px;
+        padding: 14px 0;
+    }
+
+    .profile-row > span,
+    .profile-row .profile-value {
+        font-size: 15px;
+    }
+
+    .profile-row .icon-box,
+    .security-row .icon-box {
+        width: 42px;
+        min-width: 42px;
+        height: 42px;
+        border-radius: 9px;
+    }
+
+    .profile-row .icon-box svg,
+    .security-row .icon-box svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .security-list {
+        grid-template-rows: repeat(6, minmax(74px, 1fr));
+    }
+
+    .security-row {
+        gap: 12px;
+        min-height: 74px;
+        padding: 13px 0;
+    }
+
+    .security-info h3 {
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .security-info p,
+    .verification-info {
+        font-size: 13px;
+    }
+
+    .security-row .outline-btn {
+        width: 164px;
+        min-width: 164px;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 8px;
+        font-size: 13px;
+    }
+
+    .verified {
+        font-size: 11px;
+        padding: 3px 7px;
+    }
+
+    .security-note,
+    .security-note p {
+        font-size: 14px;
+    }
+}
+
+/* ==========================================
+   25. MÀN HÌNH CÓ CHIỀU CAO NHỎ
+========================================== */
+
+@media (min-width: 1151px) and (max-height: 850px) {
+
+    .sidebar-nav {
+        gap: 2px;
+    }
+
+    .sidebar-link {
+        min-height: 40px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .admin-banner {
+        min-height: 110px;
+        height: 110px;
+    }
+
+    .admin-content {
+        padding: 15px;
+        gap: 14px;
+    }
+
+    .admin-card {
+        padding: 18px;
+    }
+
+    .card-header {
+        margin-bottom: 14px;
+    }
+
+    .profile-summary {
+        min-height: 90px;
+        padding: 14px 18px;
+    }
+
+    .profile-list {
+        grid-template-rows: repeat(4, minmax(76px, 1fr));
+    }
+
+    .profile-row {
+        min-height: 76px;
+        padding: 12px 0;
+    }
+
+    .security-list {
+        grid-template-rows: repeat(6, minmax(68px, 1fr));
+    }
+
+    .security-row {
+        min-height: 68px;
+        padding: 10px 0;
+    }
+}
+
+/* ==========================================
+   26. FIX CÔNG TẮC XÁC THỰC 2 BƯỚC
+========================================== */
+
+.security-row .toggle-switch {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    height: 27px;
+    min-height: 27px;
+    padding: 0;
+    margin-left: auto;
+    border: none;
+    border-radius: 100px;
+    background: #c5d1d8;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.25s ease;
+}
+
+.security-row .toggle-switch > span {
+    position: absolute;
+    display: block;
+    box-sizing: border-box;
+    width: 21px;
+    height: 21px;
+    min-width: 21px;
+    top: 50%;
+    left: 3px;
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    translate: none;
+    transform: translateY(-50%);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    transition: left 0.25s ease;
+    pointer-events: none;
+}
+
+.security-row .toggle-switch[aria-checked="true"] {
+    background: #087481;
+}
+
+.security-row .toggle-switch[aria-checked="true"] > span {
+    left: 24px;
+    right: auto;
+    translate: none;
+    transform: translateY(-50%);
+}
+
+.security-row .toggle-switch[aria-checked="false"] {
+    background: #c5d1d8;
+}
+
+.security-row .toggle-switch[aria-checked="false"] > span {
+    left: 3px;
+    right: auto;
+    translate: none;
+    transform: translateY(-50%);
+}
+
+.security-row .toggle-switch:focus-visible {
+    outline: 3px solid rgba(8, 116, 129, 0.25);
+    outline-offset: 3px;
+}
+}

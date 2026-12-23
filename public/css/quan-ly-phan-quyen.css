@@ -1,0 +1,202 @@
+/* 01. BỐ CỤC: kế thừa banner, sidebar và font của trang Đánh giá. */
+.permissions-admin .permissions-content {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  padding: 10px clamp(12px, 1vw, 20px);
+  color: var(--heading);
+  min-width: 0;
+}
+
+/* 02. THẺ VAI TRÒ: một màu nền cho cả thẻ, kể cả khi hover. */
+.permission-roles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.permission-role {
+  display: flex;
+  align-items: stretch;
+  min-height: 50px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  transition: background-color .15s, border-color .15s;
+}
+.permission-role:hover, .permission-role:focus-within {
+  background: #f0f8f9;
+  border-color: #91a9bb;
+}
+.permission-role.is-active, .permission-role.is-active:hover, .permission-role.is-active:focus-within {
+  background: var(--primary-light);
+  border-color: #008ba6;
+}
+.role-select, .role-members {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  background: transparent;
+  border-radius: inherit;
+}
+.permission-role .role-select:hover, .permission-role .role-members:hover { background: transparent; }
+.permission-role button:focus-visible { outline-offset: -3px; }
+.role-select { flex: 1; text-align: left; }
+.role-select strong { font-size: var(--small-size); font-weight: 700; white-space: nowrap; }
+.role-members { font-size: clamp(11px, .82vw, 16px); white-space: nowrap; padding-left: 0; }
+.permission-role svg { color: var(--primary); }
+.role-select svg { width: 22px; height: 22px; }
+.role-members svg { width: 14px; height: 14px; }
+
+/* 03. MA TRẬN: tận dụng chiều cao còn lại, không cắt nội dung. */
+.permission-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 12px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.permission-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 3px 8px; }
+.permission-heading h2 { font-size: clamp(18px, 1.15vw, 23px); font-weight: 700; line-height: 1.3; }
+.permission-info { display: grid; place-items: center; color: var(--primary); width: 26px; height: 26px; border-radius: 6px; }
+.permission-info:hover { background: var(--primary-light); }
+.permission-scroll { overflow-x: auto; flex: 1; }
+.permission-table {
+  width: 100%; height: 100%; min-width: 500px;
+  border-collapse: separate; border-spacing: 0; table-layout: fixed;
+  font-size: var(--small-size);
+}
+.permission-table th, .permission-table td {
+  height: clamp(26px, calc((100dvh - clamp(158px, 10.6vw, 204px) - 234px) / 12), 40px);
+  padding: 2px 8px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.permission-table thead th { height: 34px; background: #e7f4f7; font-weight: 600; border: 0; }
+.permission-table th:first-child { width: 32%; text-align: left; padding-left: 14px; }
+.permission-table thead th:first-child { border-radius: 8px 0 0 8px; }
+.permission-table thead th:last-child { border-radius: 0 8px 8px 0; }
+.permission-table tbody th { font-weight: 400; }
+.permission-table tbody tr:hover { background: #f5fbfc; }
+.permission-table input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  display: inline-grid; place-content: center;
+  width: 16px; height: 16px; margin: 0;
+  border: 1px solid var(--input-border); border-radius: 4px;
+  background: #fff; vertical-align: middle; cursor: pointer;
+}
+.permission-table input[type="checkbox"]:checked { background: var(--primary); border-color: var(--primary); }
+.permission-table input[type="checkbox"]:checked::after {
+  content: ""; width: 7px; height: 4px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg);
+}
+.permission-table input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.permission-table input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .5; }
+.permission-table input[type="checkbox"]:disabled:checked { opacity: 1; }
+.permission-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.permission-actions { display: flex; gap: 10px; margin-left: auto; flex-shrink: 0; }
+.permission-actions button { min-width: 108px; min-height: 38px; padding: 6px 14px; font-size: var(--button-size); }
+.permission-actions button:disabled { opacity: .43; }
+#permissionNotice { color: var(--muted); font-size: 12px; }
+
+/* 04. POPUP: dùng nền, bo góc, tiêu đề và nút của Đánh giá. */
+.permissions-admin .permission-confirm { width: min(520px, calc(100vw - 32px)); }
+.permissions-admin .permission-modal { width: min(580px, calc(100vw - 32px)); }
+.permissions-admin .permission-confirm p, .permissions-admin .permission-modal p { line-height: 1.55; }
+.permission-modal-note { color: var(--muted); margin-top: 10px; font-size: var(--small-size); }
+.members-summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: #e7f4f7; border-radius: 8px; }
+.members-summary span { color: var(--muted); font-size: var(--small-size); }
+.permission-modal #membersList { max-height: 42vh; overflow-y: auto; }
+.member-row { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+.member-code { color: var(--primary); min-width: 42px; }
+.member-row strong { flex: 1; font-weight: 500; overflow-wrap: anywhere; }
+.member-status { color: var(--muted); font-size: var(--small-size); white-space: nowrap; }
+.members-empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 30px 10px; }
+.members-empty svg { width: 32px; height: 32px; color: var(--primary); }
+.members-empty p { font-size: var(--small-size); color: var(--muted); }
+
+/* 05. RESPONSIVE: desktop thấp gọn hơn, màn hình nhỏ được cuộn tự nhiên. */
+@media (max-height: 740px) and (min-width: 1101px) {
+  .permissions-admin .permissions-content { padding-block: 8px; gap: 8px; }
+  .permission-role { min-height: 44px; }
+  .permission-panel { padding: 9px 11px; }
+  .permission-heading { margin-bottom: 5px; }
+  .permission-table th, .permission-table td { height: clamp(23px, calc((100dvh - clamp(158px, 10.6vw, 204px) - 205px) / 12), 32px); }
+  .permission-table thead th { height: 30px; }
+  .permission-footer { padding-top: 6px; }
+  .permission-actions button { min-height: 34px; padding-block: 4px; }
+}
+@media (max-width: 1100px) {
+  .permission-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .permission-table th, .permission-table td { height: 34px; }
+}
+@media (max-width: 650px) {
+  .permission-roles { grid-template-columns: 1fr; }
+  .permission-footer { flex-wrap: wrap; }
+  .permission-actions { flex-wrap: wrap; }
+  .permission-actions button { min-width: 95px; }
+  .permission-confirm .modal-actions { flex-wrap: wrap; }
+}
+
+/* Giữ đủ 13 mục sidebar trên laptop có viewport thấp. */
+@media (max-height: 740px) and (min-width: 1151px) {
+  .permissions-admin .sidebar-nav { gap: 2px; padding-block: 5px; }
+  .permissions-admin .sidebar-link { min-height: 34px; padding-block: 5px; }
+}
+body.admin-unified .permissions-admin { --small-size:13px; --button-size:12px; display:flex; flex-direction:column; min-height:0; height:100% }
+body.admin-unified .permissions-admin .permissions-content { padding:8px 12px; min-height:0; gap:8px }
+body.admin-unified .permissions-admin .permission-role { min-height:42px }
+body.admin-unified .permissions-admin .role-select { gap:6px; padding:5px 8px }
+body.admin-unified .permissions-admin .role-members { padding-right:6px; font-size:12px }
+body.admin-unified .permissions-admin .permission-table thead th { font-size:12px }
+body.admin-unified .permissions-admin .permission-table tbody th { font-size:13px }
+body.admin-unified .permissions-admin .permission-actions button { width:150px; min-height:32px; height:32px }
+body.admin-unified .permissions-admin .member-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.member-row select { margin-left:auto; border:1px solid #c8dce6; border-radius:6px; padding:6px; color:#143650 }
+#assignNotice { color:#076b7d; margin-top:8px }
+body.admin-unified .permissions-admin .permission-table thead th:not(:first-child) { text-align:center }
+body.admin-unified .permissions-admin .permission-table tbody th { background:transparent }
+@media(min-width:1100px) and (min-height:640px) {
+  body.admin-unified .permissions-admin { height:100dvh }
+  body.admin-unified .permissions-admin .permission-panel { min-height:0 }
+  body.admin-unified .permissions-admin .permission-table tbody :is(td,th) { height:auto }
+}
+
+/* Keep the actions outside the flexible matrix. */
+@media(min-width:1101px) and (min-height:640px){
+  body.admin-unified .permissions-admin .permissions-content{grid-template-rows:auto minmax(0,1fr);align-content:stretch;flex:1 1 auto}
+  body.admin-unified .permissions-admin .permission-panel{height:100%;max-height:none;align-self:stretch}
+  .permissions-admin .permission-scroll{min-height:0;flex:1 1 0}
+  .permissions-admin .permission-scroll .permission-table{height:100%;max-height:none}
+  .permissions-admin .permission-footer{margin-top:auto;flex:none}
+}
+#membersModal,#savePermissionModal{
+  margin:auto;inset:0;padding:20px 24px;border:1px solid #d7e6ef;border-radius:16px;
+  background:white;color:#122f4a;max-height:90dvh;max-width:calc(100vw - 28px);
+  box-shadow:0 12px 38px #102c461c;font-family:inherit;
+}
+#membersModal{width:680px}
+#savePermissionModal{width:480px}
+#membersModal::backdrop,#savePermissionModal::backdrop{background:rgb(22 45 67 / 34%)}
+:is(#membersModal,#savePermissionModal) .modal-header{display:flex;align-items:center;justify-content:space-between;border:0;padding:0;margin:0 0 12px}
+:is(#membersModal,#savePermissionModal) h2{font-size:20px;font-weight:700;margin:0}
+:is(#membersModal,#savePermissionModal) .close-btn{display:grid;place-items:center;background:#e5f6f8;color:#066e7a;width:30px;height:30px;border-radius:8px}
+#membersRole{display:block;color:#057282;margin-bottom:14px;font-size:15px}
+#membersModal .staff-scroll{overflow:auto;max-height:55dvh}
+#membersModal table{border-spacing:0;border-collapse:separate;width:100%;min-width:495px;table-layout:auto;height:auto;font-size:13px}
+#membersModal :is(th,td){padding:10px;text-align:left;white-space:normal;height:auto;line-height:1.4}
+#membersModal th{position:sticky;top:0;background:#e6f3f7;font-weight:600}
+#membersModal td{border-bottom:1px solid #dfebf2;background:white}
+#membersModal td:first-child{color:#007783;font-weight:600;white-space:nowrap}
+#membersModal td:nth-child(3){overflow-wrap:anywhere;max-width:225px}
+#membersModal :is(td,th):last-child{text-align:center}
+#membersModal td span{display:inline-block;width:122px;padding:5px 6px;border-radius:20px;font-size:12px;font-weight:600}
+#membersModal .staff-active{background:#e1f8ee;color:#047548}
+#membersModal .staff-locked{background:#feeaed;color:#cb1834}
+#savePermissionMessage{font-size:14px;color:#45647b;line-height:1.5;margin:18px 0 24px}
+#savePermissionModal .modal-actions{display:flex;justify-content:flex-end;gap:10px;border:0;margin:0;padding:0}
+#savePermissionModal .modal-actions button{height:38px;min-width:106px;border-radius:8px;font-size:14px}
+#confirmSavePermissions{background:#076f7d;color:white;padding:0 18px}

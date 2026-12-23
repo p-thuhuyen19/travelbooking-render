@@ -1,0 +1,172 @@
+/* ==========================================
+   01. BO CUC RIENG CUA TRANG NHAN VIEN
+   Ke thua mau sac, sidebar, banner va bang cua Danh gia.
+========================================== */
+
+body.admin-unified .staff-admin .staff-summary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 150px;
+  gap:9px;
+}
+body.admin-unified .staff-admin .staff-summary #stats {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%;
+}
+
+.staff-admin #stats button:nth-child(2) svg {
+  color: #076743;
+  background: #dff6ea;
+}
+
+.staff-admin #stats button:nth-child(3) svg {
+  color: #b63243;
+  background: #fff0f0;
+}
+
+body.admin-unified .staff-admin #addStaff {
+  width:100%;
+  height:42px!important;
+  padding:0 14px;
+  font:500 12px Inter,sans-serif;
+}
+
+body.admin-unified .staff-admin #stats button { --ink:#00869a; --tint:#eaf7fa; background:white; border-color:#d6e4ed; color:#19334f }
+body.admin-unified .staff-admin #stats button:nth-child(2) { --ink:#00865b; --tint:#e7f8ef }
+body.admin-unified .staff-admin #stats button:nth-child(3) { --ink:#d92948; --tint:#ffebef }
+body.admin-unified .staff-admin .staff-summary #stats button :is(b,svg) { color:var(--ink)!important }
+body.admin-unified .staff-admin #stats button svg { background:var(--tint) }
+body.admin-unified .staff-admin #stats button:is([aria-pressed=true],:hover) { background:var(--tint); border-color:var(--ink) }
+body.admin-unified .staff-admin #tabs button { width:auto; min-width:132px; padding-inline:14px; white-space:nowrap }
+body.admin-unified .staff-admin .payments td:last-child button { display:inline-grid; place-items:center; padding:0; vertical-align:middle; border:1px solid #d5e4ef; border-radius:5px; width:26px; height:26px }
+body.admin-unified .staff-admin .payments .note { border:1px solid #f6d7aa; border-radius:7px; background:#fff6e7; color:#b65e08 }
+body.admin-unified .staff-admin .payments .note svg { color:inherit }
+
+.staff-admin .payments td:nth-child(3) {
+  font-weight: 500;
+}
+
+.staff-admin .payments td:last-child {
+  min-width: 88px;
+}
+
+.staff-admin .payments td:nth-child(3),
+.staff-admin .payments td:nth-child(4) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   02. POPUP THEM VA SUA NHAN VIEN
+========================================== */
+
+.staff-admin #staffFormModal {
+  width: 550px;
+}
+
+.staff-admin #staffForm {
+  display: grid;
+  gap: 16px;
+}
+
+.staff-admin #staffForm label {
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  font-weight: 500;
+  color: var(--heading);
+}
+
+.staff-admin #staffForm input:not([type="hidden"]),
+.staff-admin #staffForm select {
+  width: 100%;
+  height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  color: var(--text);
+  background: white;
+  font-weight: 400;
+  cursor: auto;
+}
+
+.staff-admin #staffForm input:focus,
+.staff-admin #staffForm select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.staff-admin #formError {
+  padding: 0;
+  color: var(--danger);
+}
+
+.staff-admin #formError:empty {
+  display: none;
+}
+
+/* ==========================================
+   03. CHI TIET VA MENU THAO TAC
+========================================== */
+
+.staff-admin #details dd {
+  color: var(--text);
+}
+
+.staff-admin #details :is(dt, dd):last-of-type {
+  grid-column: auto;
+}
+
+.staff-admin #details dd:last-of-type {
+  background: transparent;
+  padding: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.staff-admin #options {
+  inset: 0;
+  margin: auto;
+  transform: none;
+  width: min(390px, calc(100vw - 32px));
+  padding: 20px;
+}
+
+.staff-admin #options .modal-header button {
+  width: auto;
+  min-height: 30px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--heading);
+}
+
+.staff-admin #options > button {
+  margin-top: 6px;
+  padding: 12px;
+}
+
+.staff-admin #toggleStaff[data-unlock="true"] {
+  color: var(--success);
+  background: #dff6ea;
+}
+
+/* ==========================================
+   04. RESPONSIVE VA IN DANH SACH
+========================================== */
+
+@media (max-width: 710px) {
+  body.admin-unified .staff-admin .staff-summary,
+  body.admin-unified .staff-admin .staff-summary #stats {
+    grid-template-columns: 1fr!important;
+  }
+
+  .staff-admin #details dd:last-of-type {
+    text-align: left;
+  }
+}
+
+@media print {
+  .staff-admin #print td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

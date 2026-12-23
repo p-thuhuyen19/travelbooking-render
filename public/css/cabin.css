@@ -1,0 +1,275 @@
+/* Seat diagrams use the original 1048 x 298 plane artwork. */
+.real-booking .real-leg{display:grid;gap:10px;align-content:start}
+.real-booking .real-leg>*{min-width:0;margin:0}
+.real-booking .real-selection-count{font-size:13px;color:#436278}
+.real-booking .real-map{container-type:inline-size}
+.real-booking .cabin{position:relative;box-sizing:border-box}
+.real-booking .real-vehicle-may-bay.cabin{width:100%;max-width:none;aspect-ratio:1048/298;background:transparent url(../images/chon-ghe/than-may-bay.png) center/100% 100% no-repeat;border:0;padding:0;overflow:visible;border-radius:0}
+.real-booking .cabin.real-vehicle-may-bay .real-seat-grid{position:absolute;inset:16% 19% 20% 16.5%;min-width:0;width:auto;max-width:none;gap:0;grid-template-columns:repeat(var(--rows),minmax(0,1fr)) 4%;grid-template-rows:repeat(3,1fr) 1.8fr repeat(3,1fr);align-items:stretch}
+.cabin .row-no,.cabin .wc{font-size:clamp(10px,1.45cqw,15px);place-self:center;color:#385768}
+.cabin .wc{position:absolute;top:68%;color:white;transform:translate(-50%,-50%)}
+.cabin .aft{left:14%}.cabin .fore{left:86%}
+.cabin .seat-tieu-chuan{--art:url(../images/chon-ghe/ghe-bay-tieu-chuan.svg)}
+.cabin .seat-dac-biet{--art:url(../images/chon-ghe/ghe-bay-dac-biet.svg)}
+.cabin .seat-phia-truoc{--art:url(../images/chon-ghe/ghe-bay-phia-truoc.svg)}
+.real-vehicle-may-bay{--taken:url(../images/chon-ghe/ghe-bay-da-dat.svg);--chosen:url(../images/chon-ghe/ghe-bay-dang-chon.svg)}
+.real-booking .real-vehicle-xe-khach{--art:url(../images/chon-ghe/ghe-xe-trong.svg);--taken:url(../images/chon-ghe/ghe-xe-da-dat.svg);--chosen:url(../images/chon-ghe/ghe-xe-dang-chon.svg);max-width:390px}
+.real-booking .real-vehicle-tau-hoa{--art:url(../images/chon-ghe/ghe-tau-trong.svg);--taken:url(../images/chon-ghe/ghe-tau-da-dat.svg);--chosen:url(../images/chon-ghe/ghe-tau-dang-chon.svg);max-width:760px;border-radius:18px}
+.real-booking .cabin .real-seat-grid .flow-seat>span{border:0;border-radius:4px;min-height:0;height:100%;background:transparent var(--art) center/contain no-repeat;color:#075c72;opacity:1}
+.real-booking .cabin .real-seat-grid .flow-seat input:checked+span{background-image:var(--chosen);color:white}
+.real-booking .cabin .real-seat-grid .flow-seat.is-unavailable>span{background-image:var(--taken);color:#476071}
+.real-booking .cabin .flow-seat{height:40px;min-width:0}
+.real-booking .cabin .flow-seat:hover input:enabled+span{outline:2px solid #09a2b7}
+.real-booking .real-vehicle-may-bay .flow-seat{height:auto;padding:1px 0}
+.real-booking .real-vehicle-may-bay .flow-seat strong{position:absolute;clip-path:inset(100%)}
+.real-booking .real-vehicle-tau-hoa .real-seat-grid{grid-template-columns:repeat(var(--rows),minmax(0,1fr));grid-template-rows:40px 40px 16px 40px 40px;gap:6px}
+.real-booking .real-vehicle-xe-khach .real-seat-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.real-vehicle-front img{width:26px;vertical-align:middle;margin-right:8px}
+.real-booking .real-coach-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.real-booking .real-coach-tabs button{border:0;background:transparent;color:#25495c;flex:1 1 66px;padding:3px;max-width:105px;font-size:13px}
+.real-coach-tabs .coach-art,.real-coach-tabs .engine{display:block;width:100%;max-width:85px;height:40px;flex:0 1 70px}
+.coach-art{background:url(../images/chon-ghe/toa-con-cho.svg) center/contain no-repeat}
+[aria-pressed=true] .coach-art{background-image:url(../images/chon-ghe/toa-dang-xem.svg)}
+.real-coach-tabs .sold .coach-art{background-image:url(../images/chon-ghe/toa-het-cho.svg)}
+.real-booking .real-legend{justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #dbeaf0}
+.real-legend img{width:25px;height:21px}
+.real-booking .cg-duration img{width:100%;max-width:270px;height:21px;object-fit:contain}
+.flight-extras{display:flex;gap:8px;flex-wrap:wrap}
+.flight-extras span{background:#e4f6f8;padding:5px 12px;border-radius:6px;font-size:13px;margin-top:10px}
+.flow-journey .stop{padding-left:26px;background:url(../images/chon-ghe/vi-tri.svg) left 2px/17px no-repeat;font-size:14px;line-height:1.5}
+.flow-journey .travel-time{margin-left:26px;color:#557286}
+.flow-journey h3{margin:5px 0 12px;overflow-wrap:anywhere}
+.real-booking .tt-summary>p:has(strong){display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.real-booking .tt-summary .tt-edit-link{display:block;text-align:center;margin:10px auto}
+.real-booking .tt-summary .real-total{padding:13px;border-radius:10px}
+.real-booking .tt-summary .real-total strong{font-size:22px}
+@container(max-width:640px){
+.real-booking .real-vehicle-may-bay.cabin{aspect-ratio:auto;background:#eaf5f8;border-radius:14px;padding:10px}
+.real-booking .cabin.real-vehicle-may-bay .real-seat-grid{position:static;grid-template-columns:repeat(3,1fr) 32px repeat(3,1fr);grid-template-rows:24px repeat(var(--rows),32px)}
+.real-booking .cabin.real-vehicle-may-bay .real-seat-grid>*{grid-area:var(--mobile)!important}
+.real-booking .cabin .wc{display:none}
+.real-booking .real-vehicle-tau-hoa .real-seat-grid{grid-template-columns:repeat(5,1fr);grid-template-rows:auto}
+.real-booking .real-vehicle-tau-hoa .flow-seat{grid-area:var(--mobile)!important}
+.real-booking .real-legend{justify-content:space-evenly}
+}
+.real-booking.tau-hoa .real-leg .cg-trip.cg-panel{
+    margin:0!important;padding:16px!important;border:1px solid #8ca6b2!important;
+    border-radius:14px!important;width:100%;box-sizing:border-box
+}
+.real-booking .real-coach-tabs .engine{align-self:flex-start;margin-top:3px;object-fit:contain}
+.real-booking .real-leg .cg-trip{margin-bottom:0}
+.real-booking .real-leg .real-selection-count{margin:0}
+
+/* Shared booking panels and legends */
+.real-seat-layout .seat-side{min-width:0;display:grid;gap:16px;align-self:start}
+.real-seat-layout .seat-side .tt-summary{position:static;width:100%;margin:0;min-width:0;padding:19px;box-sizing:border-box}
+.real-seat-layout .seat-side .tt-summary .tt-section-title{font-size:15px}
+.seat-side .flow-journey h3{display:flex;align-items:center;gap:7px;font-size:18px;margin:4px 0 7px}
+.seat-side .flow-journey h3 svg{color:#086d78;flex-shrink:0}
+.seat-side .flow-journey .stop{margin:9px 0;line-height:1.45}
+.seat-side .flow-journey .real-selected-seats{font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+.seat-side .tt-summary>p[hidden]{display:none!important}
+.real-booking .seat-side .tt-summary>p:has(strong){font-size:13px;margin:9px 0}
+.seat-side .real-total{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:16px 0}
+.seat-side .real-total strong{margin-left:auto}
+.seat-side .tt-pay-button:disabled{background:#d4dde1!important;color:#536671!important;opacity:1;cursor:not-allowed}
+.seat-side .tt-summary .tt-form-note{font-size:12px;margin:12px 0 0}
+.real-booking .seat-side .tt-edit-link{margin-bottom:0}
+.seat-help{padding:17px 20px;background:#fff6d9;border-radius:12px;font-size:14px;line-height:1.45}
+.seat-help h3{font-size:17px;margin:0 0 8px}
+.seat-help a{color:#006682}
+.real-booking .real-legs{gap:16px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.real-booking .real-leg{gap:16px}
+.real-booking .real-map{padding:18px;box-sizing:border-box}
+.real-booking .real-leg .cg-trip.cg-panel{padding:15px 18px!important;margin:0!important}
+.trip-heading,.map-title,.carrier,.coach-key,.coach-key span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.trip-heading,.map-title{justify-content:space-between}
+.real-booking .trip-heading h2,.real-booking .map-title h2{font-size:18px;line-height:1.4;margin:0}
+.trip-heading button{font:inherit;font-size:13px;text-decoration:underline;background:none;border:none;cursor:pointer;color:inherit;padding:3px 0}
+.real-booking .leg-tag{display:inline-block;background:#e4f5f7;color:#14354a;font-size:13px;padding:5px 16px;border-radius:8px;vertical-align:middle}
+.map-title span,.map-title small,.bus-hint{font-size:13px;color:#506c80}
+.map-title span{margin-right:auto}
+.bus-hint{margin:8px 0}
+.real-booking .trip-body{margin-top:10px}
+.real-booking .carrier img{width:32px;height:32px}
+.carrier small{display:block;margin-top:3px}
+.real-booking .cg-timeline{margin:6px auto 0}
+.real-booking .cg-duration img{display:block;margin:3px auto 0}
+.flight-extras span{display:flex;gap:8px;align-items:center;min-width:120px}
+.flight-extras img{width:16px;height:16px}
+.real-booking .real-legend{font-size:13px;font-weight:500;flex-wrap:wrap;padding:12px 0;gap:9px}
+.real-booking .real-legs>.real-legend{background:white;padding:14px 18px;border:1px solid #d5e5ed;border-radius:13px;margin:0;box-shadow:0 3px 10px #14344a08}
+.real-booking .real-legend span:not(:first-child){border-left:1px solid #dce9ed;padding-left:9px}
+.real-booking .flow-seat-note{margin:6px 0 0;line-height:1.4}
+.real-booking .seat-choice{display:block;border-top:1px solid #dce9ed;padding-top:12px;font-size:15px}
+.real-booking .cabin .seat-rong-chan{--art:url(../images/chon-ghe/ghe-bay-rong-chan.svg)}
+.real-booking.may-bay .real-legend{margin-top:0;border-top:0}
+.real-booking.may-bay .real-vehicle-may-bay.cabin{margin:8px auto}
+.real-booking.may-bay .trip-heading{padding-bottom:10px;border-bottom:1px solid #dce9ed}
+.real-booking.khu-hoi:is(.may-bay,.tau-hoa) .real-leg{gap:0;border:1px solid #86a5b4;background:white;border-radius:14px;box-shadow:0 4px 18px #15354a0a}
+.real-booking.khu-hoi:is(.may-bay,.tau-hoa) .real-leg :is(.real-map,.cg-trip.cg-panel){border:0!important;box-shadow:none!important}
+.real-booking.khu-hoi:is(.may-bay,.tau-hoa) .real-leg .cg-trip.cg-panel{border-radius:14px 14px 0 0!important;padding-bottom:8px!important}
+.real-booking.khu-hoi .real-map{padding-top:12px}
+.real-booking.khu-hoi .flow-seat-note{font-size:12px}
+@media(min-width:1150px){
+.khu-hoi.may-bay .trip-body{display:grid;grid-template-columns:1fr 2fr;align-items:center}
+.khu-hoi.may-bay .trip-body .cg-timeline{width:100%}
+.khu-hoi.may-bay .carrier{flex-wrap:nowrap;font-size:14px}
+.khu-hoi.may-bay .flight-extras{display:none}
+.khu-hoi .seat-side .flow-journey{padding:5px 0 10px;margin-bottom:8px}
+.khu-hoi .seat-side .flow-journey .stop{font-size:13px;margin:6px 0}
+.khu-hoi .seat-side .flow-journey h3{font-size:16px}
+}
+/* Road and rail */
+.real-booking .cabin.real-vehicle-xe-khach{background:white;max-width:475px;border-radius:32px 32px 16px 16px}
+.real-booking .real-vehicle-xe-khach .real-vehicle-front{text-align:left;padding-left:5%;font-size:0}
+.real-booking .real-vehicle-xe-khach .real-seat-grid{position:relative;background:linear-gradient(#edf6f9,#edf6f9) center top/17% calc(100% - 46px) no-repeat}
+.cabin.real-vehicle-xe-khach:before,.cabin.real-vehicle-xe-khach:after{content:"";position:absolute;top:76px;bottom:20px;left:7px;width:3px;background:repeating-linear-gradient(#d9eaf2 0 28px,transparent 28px 47px)}
+.cabin.real-vehicle-xe-khach:after{left:auto;right:7px}
+.real-booking.xe-khach .real-legend img,.real-booking.tau-hoa .real-legend img{width:40px;height:32px}
+.real-booking.khu-hoi:is(.xe-khach,.tau-hoa) .real-legs>.real-legend{grid-column:1/-1;width:min(100%,650px);justify-self:center;justify-content:space-evenly;box-sizing:border-box}
+@media(min-width:1100px){
+.real-booking.xe-khach.mot-chieu .real-legend{grid-column:2;display:grid;gap:16px;padding:15px;margin:12px 0;border:1px solid #c6e0ea;border-radius:10px;background:#f4fafb}
+.real-booking.xe-khach.mot-chieu .real-legend span{border:0;padding:0}
+}
+.real-booking .real-coach-tabs{margin:16px auto 8px;align-items:flex-start;gap:5px}
+.real-booking .real-coach-tabs button{flex:1 1 57px;border-radius:6px;padding:2px;gap:1px}
+.real-coach-tabs [data-free]{position:absolute;clip-path:inset(100%)}
+.real-booking .real-coach-tabs .coach-art{width:100%;height:43px}
+.real-booking .real-coach-tabs .engine{height:43px;width:80px}
+.real-booking .real-coach-tabs [aria-pressed=true] .coach-art:after{content:"✓";color:white;position:relative;left:20%;top:43%;font-weight:700}
+.coach-key{gap:20px;font-size:12px;color:#466578;margin:8px 0 16px}
+.coach-key span{gap:6px}
+.coach-key span:before{content:"";width:14px;height:14px;border:1px solid #6ab2c0;border-radius:3px;background:#dcf6f8}
+.coach-key span:nth-child(2):before{background:#076d80}
+.coach-key span:last-child:before{background:#e1e9ec;border-color:#a7b9c4}
+.real-coach h3 strong{font-size:17px;color:#173548}
+.real-booking .cabin.real-vehicle-tau-hoa{max-width:none;padding:20px;background:#f9fcfd}
+.real-booking .cabin.real-vehicle-tau-hoa .real-vehicle-front{display:none}
+.rail-aisle{grid-area:3/1/4/-1;text-align:center;background:#e3f1f5;color:#355568;border-radius:10px;font-size:12px;line-height:20px}
+.real-booking .real-vehicle-tau-hoa .flow-seat{border-block:2px solid #d7eaf1}
+@container(max-width:640px){.rail-aisle{display:none}}
+@media(max-width:700px){
+.real-booking .real-map{padding:12px}
+.real-booking .real-legend span:not(:first-child){border:0;padding:0}
+.real-booking .real-legend{justify-content:space-evenly}
+.real-booking .seat-side .tt-summary{padding:14px}
+.real-booking .trip-heading h2,.real-booking .map-title h2{font-size:16px}
+}
+
+.real-booking .real-coach-tabs .engine{order:999}
+.real-booking .seat-side .tt-pay-button:enabled{background:#096b7b;color:#fff;opacity:1;transition:none}
+.real-booking .cabin.real-vehicle-tau-hoa .flow-seat{border:0}
+.real-booking .cabin.real-vehicle-tau-hoa .flow-seat:nth-of-type(4n+1){border-top:2px solid #cbe1e8}
+.real-booking .cabin.real-vehicle-tau-hoa .flow-seat:nth-of-type(4n){border-bottom:2px solid #cbe1e8}
+@media(min-width:1280px){
+.real-booking.xe-khach.khu-hoi .trip-heading{gap:4px;flex-wrap:nowrap}
+.real-booking.xe-khach.khu-hoi .trip-heading h2{font-size:15px}
+.real-booking.xe-khach.khu-hoi .trip-heading button{font-size:11px;white-space:nowrap}
+.real-booking.xe-khach.khu-hoi .real-leg .cg-timeline{display:grid;grid-template-columns:1fr .75fr 1fr;gap:5px}
+.real-booking.xe-khach.khu-hoi .real-leg .cg-timeline>div{grid-row:1;grid-column:auto;order:0;min-width:0}
+.real-booking.xe-khach.khu-hoi .real-leg .cg-timeline strong{font-size:20px}
+.real-booking.xe-khach.khu-hoi .real-leg .cg-timeline span{font-size:12px}
+}
+
+/* Match the centre of the white aisle at y=149.5 on the 1048 x 298 artwork. */
+@container (min-width:641px){
+.real-booking .cabin.real-vehicle-may-bay .real-seat-grid{
+    inset:17.95% 19.2% 17.61% 17.3%;
+    grid-template-rows:repeat(3,minmax(0,1fr)) 20% repeat(3,minmax(0,1fr));
+}
+.real-booking .cabin.real-vehicle-may-bay .flow-seat{
+    box-sizing:border-box;padding:1.5px 1px;height:auto;min-height:0;max-height:none;
+}
+.real-booking .cabin.real-vehicle-may-bay .row-no{line-height:1;margin:0;padding:0}
+.real-booking .cabin.real-vehicle-may-bay .wc{top:70.5%}
+}
+.seat-states,.seat-states span{display:flex;justify-content:center;align-items:center;gap:8px}
+.seat-states{flex-wrap:wrap;justify-content:space-evenly;gap:12px;font-size:13px;margin:12px 0}
+.seat-states img{width:24px}
+.seat-quote{position:fixed;pointer-events:none;z-index:9999;white-space:pre-line;
+    font:14px/1.6 Arial,sans-serif;background:#123649;color:white;max-width:min(310px,96vw);
+    box-shadow:0 5px 15px #0c40522e;padding:10px 15px;border-radius:10px}
+.seat-quote::first-line{font-weight:700;color:#aeeff0}
+.real-booking .seat-side .real-selected-seats{display:block}
+.real-selected-seats>span{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:500}
+.real-selected-seats>span+span{padding-top:6px;margin-top:6px;border-top:1px solid #c3e3e7}
+.real-booking .seat-side .real-selected-seats>span{color:#086780;font-weight:700}
+.real-booking .seat-side .real-selected-seats>span>b{white-space:nowrap;color:inherit;font-weight:inherit}
+.real-booking .tt-summary p:has([data-subtotal]){align-items:center}
+.real-booking .tt-summary [data-subtotal]{margin-left:auto;white-space:nowrap}
+
+
+.cabin .seat-thuong-gia{--art:url(../images/chon-ghe/ghe-bay-thuong-gia.svg)}
+.cabin .seat-pho-thong-db{--art:url(../images/chon-ghe/ghe-bay-pho-thong-db.svg)}
+
+
+/* Mỗi lượt tự chọn kiểu xe. Giá nằm cùng chú giải ở hành trình một chiều. */
+.real-booking.xe-khach .real-map{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:start}
+.real-map .bus-cabins,.bus-key{min-width:0}
+.real-booking.xe-khach .real-map>:not(.bus-cabins,.bus-key){grid-column:1/-1}
+
+.real-booking.xe-khach .bus-key .real-legend{margin:10px 0 8px}
+.real-booking.xe-khach .cabin.real-vehicle-xe-khach{max-width:640px;box-sizing:border-box;margin:10px auto;padding:14px clamp(12px,3cqw,24px);position:relative}
+.real-booking.xe-khach .real-vehicle-front{padding-bottom:6px;margin-bottom:10px}
+.real-booking.xe-khach .real-vehicle-front img{width:28px;height:28px}
+.real-booking.xe-khach .real-seat-grid{gap:clamp(4px,1.2cqw,9px);background:none}
+.real-booking.xe-khach .cabin .flow-seat{height:clamp(32px,9cqw,42px)}
+.real-booking.xe-khach .flow-seat strong{font-size:clamp(11px,3cqw,14px)}
+.real-booking.xe-khach .flow-seat input:focus-visible+span{outline:2px solid #08788b}
+.real-booking.xe-khach [data-bus="Standard"] .real-seat-grid:before,
+.real-booking.xe-khach [data-bus="Limousine"] .real-seat-grid:before{content:"";position:absolute;grid-column:3 / 4;inset:0 5%;background:#edf6f9;border-radius:12px;pointer-events:none}
+.real-booking.xe-khach [data-bus="Standard"] .real-seat-grid:has(>label:nth-of-type(4n+5):last-child):before{bottom:calc(clamp(32px,9cqw,42px) + clamp(4px,1.2cqw,9px))}
+.real-booking.xe-khach [data-bus="Limousine"] .real-seat-grid{grid-template-columns:1fr 1fr .65fr 1fr;gap:12px}
+.real-booking.xe-khach [data-bus="Limousine"] .flow-seat{height:clamp(42px,12cqw,56px)}
+.real-booking.xe-khach [data-bus="Sleeper"] .real-seat-grid{grid-template-columns:repeat(3,minmax(0,1fr));background:none}
+.real-booking.xe-khach [data-bus="Sleeper"] .real-seat-grid:has(.deck-label){grid-template-columns:repeat(3,minmax(0,1fr)) .35fr repeat(3,minmax(0,1fr))}
+.deck-label{grid-area:1/1/2/4;text-align:center;padding:6px 0;border-radius:6px;background:#e6f5f7;color:#075c72;font-size:13px}
+.deck-label+.deck-label{grid-column:5/8}
+.real-booking.xe-khach [data-bus="Sleeper"] .flow-seat{height:clamp(54px,15cqw,74px)}
+.real-booking.xe-khach [data-bus="Sleeper"] .cabin .flow-seat>span{position:relative;box-sizing:border-box;margin:auto;width:min(100%,44px);padding:12px 0 0;background:#e3f6f9;border:1.5px solid #06617b;border-radius:8px}
+.real-booking.xe-khach [data-bus="Sleeper"] .flow-seat>span:before{content:"";position:absolute;inset:4px 12% auto;height:16%;border-radius:4px;border:1px solid currentColor;background:#ffffff70}
+.real-booking.xe-khach [data-bus="Sleeper"] .cabin .flow-seat input:checked+span{background:#087487;color:white}
+.real-booking.xe-khach [data-bus="Sleeper"] .cabin .flow-seat.is-unavailable>span{background:#e3ebed;border-color:#738995;color:#526977}
+@media(min-width:900px){
+ .real-booking.xe-khach.mot-chieu .real-map{grid-template-columns:minmax(0,1fr) minmax(150px,26%);column-gap:16px}
+}
+@media(max-width:899px){
+ .real-booking.xe-khach.mot-chieu .bus-key .real-legend{display:flex;flex-wrap:wrap;justify-content:space-around;gap:10px;padding:10px}
+}
+@media(max-width:1100px){
+ .real-booking.xe-khach.khu-hoi .real-legs{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1101px){
+ .real-booking.xe-khach.khu-hoi .real-legs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .real-booking.xe-khach.khu-hoi .real-leg{grid-row:span 2;grid-template-rows:subgrid}
+}
+
+.berth-symbol{position:relative;display:inline-block;flex:none;width:19px;height:30px;border:1.5px solid #06617b;border-radius:5px;color:#06617b;background:#e3f6f9}
+.berth-symbol:before{content:"";position:absolute;inset:3px 2px auto;height:5px;border:1px solid currentColor;border-radius:2px;background:#ffffff70}
+.berth-symbol.da-dat{color:#526977;border-color:#738995;background:#e3ebed}
+.berth-symbol.dang-chon{color:white;background:#087487}
+
+.real-booking.xe-khach .real-legend img{object-fit:contain}
+.real-booking.xe-khach.khu-hoi .real-legend{flex-wrap:wrap;row-gap:10px}
+.real-booking.xe-khach.mot-chieu .bus-cabins .real-coach{margin-top:0;padding-top:0}
+.real-booking.xe-khach .real-map .bus-cabins .real-vehicle-xe-khach .real-seat-grid{background:none}
+
+.real-booking.xe-khach .bus-cabins .cabin.limo-nine{max-width:440px;padding:22px 24px}
+.limo-nine .real-vehicle-front{display:none}
+.real-booking.xe-khach .cabin.limo-nine .real-seat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3cqw,22px)}
+.real-booking.xe-khach .cabin.limo-nine .real-seat-grid:before{grid-area:2/2/4/3;inset:0 10%}
+.limo-driver{grid-area:1/1;display:grid;place-items:center}
+.limo-driver img{width:34px;height:34px}
+.real-booking.xe-khach .cabin.limo-nine .flow-seat{height:clamp(58px,16cqw,82px)}
+.real-booking.xe-khach .cabin.limo-nine .flow-seat>span{
+ --trim:#07647c;--fabric:#e4f6f9;
+ box-sizing:border-box;position:relative;width:min(84%,76px);margin:auto;
+ background:var(--fabric);border:2px solid var(--trim);border-radius:15px 15px 11px 11px;
+ box-shadow:inset 0 -6px 0 #07647c20;padding:9px 0 0;
+}
+.real-booking.xe-khach .cabin.limo-nine .flow-seat.is-unavailable>span{--trim:#718590;--fabric:#e4ebee}
+.real-booking.xe-khach .cabin.limo-nine .flow-seat input:checked+span{--trim:#03586e;--fabric:#087788;color:white}
+.limo-nine .flow-seat>span:before,.limo-nine .flow-seat>span:after{content:"";position:absolute;border:2px solid var(--trim);background:var(--fabric);border-radius:6px}
+.limo-nine .flow-seat>span:before{inset:-4px 16% auto;height:20%;box-shadow:inset 0 -3px 0 #07647c20}
+.limo-nine .flow-seat>span:after{inset:37% -7px 10%;background:transparent;border-width:0 6px;box-shadow:0 0 0 1px var(--trim);clip-path:polygon(-5% -5%,12% -5%,12% 110%,88% 110%,88% -5%,105% -5%,105% 110%,-5% 110%)}

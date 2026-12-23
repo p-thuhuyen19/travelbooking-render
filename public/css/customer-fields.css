@@ -1,0 +1,70 @@
+/* Only included by customer layouts. Keep buttons, prices and seat labels intact. */
+body :is(input:not([type]),input:is([type=text],[type=tel],[type=email],[type=password],[type=search],[type=number],[type=date],[type=url]),textarea,select,.tb-select-trigger,.tb-select-value,.tb-date-input) {
+    font-weight: 400 !important;
+    color: #20394b;
+}
+body :is(input:not([type]),input:is([type=text],[type=tel],[type=email],[type=password],[type=search],[type=number],[type=date]),textarea,select,.tb-select-trigger,.tb-select-value,.tb-date-input):not(.otp-input):not([autocomplete=one-time-code]) {
+    font-size: 14px !important;
+}
+body :is(input,textarea)::placeholder { color: #718096; opacity: 1; font-weight: 400; }
+body :is(input,textarea,select,.tb-select-trigger):is([aria-invalid=true],.is-invalid),
+body :is(.input-wrapper,.input-box,.form-control-wrapper):has([aria-invalid=true]) {
+    border-color: #c42638 !important;
+    outline-color: #c42638;
+    box-shadow: 0 0 0 1px #c42638 !important;
+}
+body :is(.field-error,.tb-date-error,.tb-select-error,.customer-error),
+body .lk-search small[role=alert] {
+    color: #b42333;
+    font: 400 13px/1.4 Arial,sans-serif;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.customer-error:not([hidden]) { display:block; width:100%; margin-top:4px; }
+.customer-error[hidden] { display:none; }
+body .flow-fields > label:not(.flow-agree) {
+    min-width:0;
+    align-content:start;
+    align-self:start;
+    font-size:14px;
+    font-weight:600;
+    grid-template-rows:auto auto;
+}
+.flow-fields > label:has([required],select) { padding-bottom:22px; }
+.flow-fields > label .customer-error:not([hidden]),
+.flow-fields > label :is(.tb-date-error,.tb-select-error):not([hidden]) {
+    margin: 0 0 -22px;
+    min-height: 22px;
+    padding-top: 2px;
+    box-sizing:border-box;
+}
+.flow-fields > label > .customer-error:not([hidden]) { margin-top:-6px; }
+.flow-fields :is(input:not([type=checkbox]),select,.tb-select-trigger,.tb-date-input) {
+    min-height:42px;
+    box-sizing:border-box;
+    margin-block:0;
+}
+body .flow-fields .tb-date-input { min-height:42px !important; }
+body .flow-fields .tb-date { align-self:start; }
+body .flow-fields .tb-select { align-self:start; }
+body :is(.form-group,.field-group,.form-field):has(.field-error) { align-content:start; }
+body :is(.form-group,.field-group,.form-field) > .field-error:empty {
+    display:block;
+    min-height:1.4em;
+}
+#chatbot form:has(.customer-error:not([hidden])) { flex-wrap:wrap; }
+#chatbot .customer-error { order:3; flex-basis:100%; }
+body .portal-field > label,body .form-field > label,body .form-group > label {
+    font-size:14px;
+    font-weight:600;
+}
+body .portal-itinerary:has(:is(.tb-date-error,.tb-select-error,.customer-error):not([hidden])) {
+    align-items:start;
+}
+body .portal-itinerary:has(:is(.tb-date-error,.tb-select-error,.customer-error):not([hidden])) > :is(.portal-find,.portal-swap) {
+    margin-top:calc(20px + 6 * var(--p));
+}
+@media (max-width:600px) {
+    body .flow-fields > label:has([required],select) { padding-bottom:0; }
+    body .flow-fields > label :is(.customer-error,.tb-date-error,.tb-select-error):not([hidden]) { margin:0; }
+}

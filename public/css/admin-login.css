@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fbfaf6;color:#132f44;font:16px/1.5 Arial,sans-serif;display:grid;place-items:center;min-height:100dvh;padding:24px}
+main{display:grid;grid-template-columns:1.05fr 1fr;width:min(1080px,100%);gap:24px}
+aside,section{border:1px solid #d0e4ed;border-radius:20px;overflow:hidden;background:white;box-shadow:0 8px 32px #183d5010}
+aside{background:#e8f6fa}
+img{display:block;width:100%;height:290px;object-fit:cover}
+aside div{padding:30px 38px}
+strong{color:#087787;letter-spacing:.4px}
+h2{font-size:clamp(24px,3vw,36px);line-height:1.2;margin:12px 0}
+section{padding:clamp(24px,4vw,52px);align-content:center}
+h1{font-size:30px;margin:20px 0 6px}
+p{margin:0 0 24px;color:#526d80}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,button{font:inherit;width:100%;height:48px;border-radius:9px}
+input{padding:0 14px;border:1px solid #91afc2;color:inherit}
+input:focus{outline:3px solid #d3f0f6;border-color:#077e90}
+input[aria-invalid=true]{border-color:#c52c40;outline-color:#ffdde2}
+small,span{color:#bf233c}
+small{display:block;min-height:29px;padding-top:3px;text-align:right;font-size:13px;overflow-wrap:anywhere}
+button{cursor:pointer;border:0;background:#076f80;color:white;font-weight:600}
+button:hover{background:#065569}
+.password{position:relative}
+.password input{padding-right:48px}
+.password button{position:absolute;right:0;width:48px;background:transparent;color:#34576a;display:inline-grid;place-items:center}
+[aria-pressed=false] .slash{display:none}
+@media(max-width:760px){main{grid-template-columns:1fr;max-width:500px}aside{display:none}body{padding:14px}h1{font-size:26px}}

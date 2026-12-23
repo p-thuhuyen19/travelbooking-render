@@ -1,0 +1,259 @@
+.ct-screen { --rt-row-height: 46px; }
+.ct-summary { display: grid; flex: 0 0 48px; grid-template-columns: repeat(5, minmax(0, 1fr)) 140px; gap: 10px; }
+.ct-stat {
+    --color: #00788f; --soft: #e1f4f9;
+    display: flex; align-items: center; gap: 9px; min-width: 0; padding: 6px 10px;
+    border: 1px solid #dce5ef; border-radius: 9px; background: #fff;
+    color: #192f4d; text-align: left; font-size: 12px;
+}
+.ct-stat[data-status='Scheduled'] { --color: #d17a00; --soft: #fff4df; }
+.ct-stat[data-status='Departed'] { --color: #008ac0; --soft: #e6f4fc; }
+.ct-stat[data-status='Completed'] { --color: #008b55; --soft: #e6f8ee; }
+.ct-stat[data-status='Cancelled'] { --color: #d43045; --soft: #fdeaed; }
+.ct-stat.selected { border-color: var(--color); background: var(--soft); }
+.ct-stat:hover { border-color: var(--color); }
+.ct-stat strong { margin-left: auto; color: var(--color); font-size: 23px; font-weight: 650; }
+.ct-stat-icon { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 7px; background: var(--soft); color: var(--color); }
+.ct-stat-icon > span { font-size: 22px; line-height: 1; }
+.ct-screen .ct-filters { grid-template-columns: 1.25fr 1fr .85fr 1fr 150px 150px; }
+.ct-screen .ct-table th { position: sticky; top: 0; z-index: 1; white-space: normal; line-height: 1.25; }
+.ct-screen .ct-table tbody td { font-size: 13px; }
+.ct-table td[data-col='date'], .ct-table td[data-col='times'] { white-space: nowrap; font-size: 12px; }
+.ct-table tbody tr:has(input:checked) { background: #edf8fa; }
+.ct-table .rt-badge { width: 100%; max-width: 126px; background: #fff1dc; color: #aa5700; }
+.ct-table .rt-badge.Departed { background: #e2f3fd; color: #0076a6; }
+.ct-table .rt-badge.Completed { background: #e2f5ea; color: #007d4e; }
+.ct-table .rt-badge.Cancelled { background: #fdeaed; color: #c72b42; }
+#ct-page { display: grid; place-items: center; min-width: 30px; height: 25px; padding: 0 5px; border-radius: 5px; background: #087580; color: #fff; }
+#ct-selected:not(:empty) { padding: 4px 8px; border-radius: 5px; background: #e1f3f6; color: #007f91; font-size: 12px; }
+.ct-editor { width: min(760px, calc(100vw - 28px)); padding: 0; overflow: hidden; }
+.ct-editor form { display: flex; flex-direction: column; max-height: calc(100dvh - 30px); }
+.ct-editor .rt-dialog-heading { margin: 0; padding: 16px 20px; border-bottom: 1px solid #e0eaf2; }
+.ct-editor-body { min-height: 0; padding: 0 20px 14px; overflow: auto; }
+.ct-editor h3 { margin: 14px 0 10px; padding: 7px 10px; border-radius: 5px; background: #e8f3f7; font-size: 14px; }
+.ct-editor .rt-dialog-actions { margin: 0; padding: 12px 20px; border-top: 1px solid #e0eaf2; }
+.ct-editor .rt-note { margin-top: 14px; }
+.ct-editor .ct-checkbox { flex-direction: row; align-items: center; align-self: end; min-height: 34px; gap: 8px; }
+.ct-editor .ct-checkbox input { width: 15px; min-height: 15px; margin: 0; accent-color: #087580; }
+.ct-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 1100px) and (max-width: 1350px) {
+    .ct-summary { gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)) 110px; }
+    .ct-stat { gap: 5px; padding-inline: 6px; font-size: 10px; }
+    .ct-stat-icon { flex-basis: 23px; height: 26px; }
+    .ct-stat strong { font-size: 19px; }
+    .ct-screen .ct-filters { grid-template-columns: 1.2fr 1fr 1fr 1fr 150px 150px; }
+    .ct-screen .ct-table tbody td, .ct-screen .ct-table th { font-size: 11px; }
+    .ct-screen .rt-row-actions { gap: 2px; }
+    .ct-screen .rt-row-actions button { flex-basis: 21px; width: 21px; height: 24px; padding: 2px; }
+}
+@media (max-width: 1099px), (max-height: 649px) {
+    .ct-table { min-width: 1100px; }
+}
+@media (max-width: 1099px) {
+    .ct-summary { flex-basis: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ct-stat { min-height: 45px; }
+    .ct-screen .ct-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .ct-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Đồng bộ kích thước với Quản lý tuyến. */
+.ct-screen .ct-summary {
+    flex: 0 0 48px; min-height: 48px; grid-template-rows: 48px; gap: 10px;
+}
+.ct-screen .ct-stat {
+    height: 48px; min-height: 0; gap: 9px; padding: 6px 10px;
+    font-size: 12px; line-height: 1.3;
+}
+.ct-screen .ct-stat > span:not(.ct-stat-icon) { min-width: 0; }
+.ct-screen .ct-stat-icon {
+    display: grid; place-items: center; flex: 0 0 30px;
+    width: 30px; height: 30px; border-radius: 7px;
+    background: var(--soft); color: var(--color);
+}
+.ct-screen .ct-stat-icon .rt-ui-icon,
+.ct-screen .ct-stat-icon img { display: block; width: 17px; height: 17px; flex-basis: 17px; }
+.ct-screen .ct-stat-icon > span {
+    display: grid; place-items: center; width: 18px; height: 18px;
+    font-size: 18px; font-weight: 400; line-height: 1;
+}
+.ct-screen .ct-stat strong { font-size: 23px; line-height: 1; }
+.ct-screen #ct-add { height: 48px; min-height: 48px; padding: 0 10px; font-size: 13px; }
+.ct-screen .ct-stat.selected { border-color: var(--color); background: var(--soft); }
+.ct-screen .ct-filters {
+    grid-template-columns: 1.25fr 1fr .85fr 1fr 150px 150px;
+    align-items: end; padding: 8px 12px; gap: 10px;
+}
+.ct-screen .ct-filters label { gap: 5px; font-size: 12px; }
+.ct-screen .ct-filters :is(input, select),
+.ct-screen .ct-filters > .rt-button,
+.ct-screen .rt-tools > .rt-button { height: 32px; min-height: 32px; font-size: 12px; }
+.ct-screen .ct-filters > .rt-button,
+.ct-screen .rt-tools > .rt-button { width: 150px; min-width: 150px; padding: 0 10px; gap: 7px; }
+.ct-screen .rt-list-heading { min-height: 40px; gap: 10px; padding-bottom: 8px; }
+.ct-screen .rt-tools { gap: 10px; }
+.ct-screen .ct-table th {
+    height: 34px; padding: 5px 7px; font-size: 12px;
+    line-height: 1.25; white-space: normal;
+}
+.ct-screen .ct-table tbody td { height: var(--rt-row-height, 46px); padding: 3px 7px; font-size: 13px; }
+.ct-screen .ct-table .rt-badge { min-height: 24px; padding: 3px 6px; font-size: 11px; }
+.ct-screen .rt-row-actions { gap: 4px; }
+.ct-screen .rt-row-actions button { flex-basis: 26px; width: 26px; height: 26px; padding: 4px; }
+.ct-screen .rt-row-actions svg { width: 15px; height: 15px; }
+body:has(.ct-screen) .side-link:not(.active) .side-icon img { filter: brightness(0); opacity: .6; }
+body:has(.ct-screen) .side-link.active .side-icon img { filter: brightness(0) invert(1); opacity: 1; }
+
+/* Lịch bộ lọc. */
+.ct-screen .ct-date-button {
+    width: 100%; height: 32px; padding: 0 12px;
+    border: 1px solid #d4e2ed; border-radius: 7px; background: #fbfdff;
+    color: #243d58; font: inherit; font-size: 12px; font-weight: 400; text-align: left;
+}
+.ct-screen .ct-date-button[aria-expanded='true'] {
+    border-color: #009eb4; box-shadow: 0 0 0 2px #e1f3f6;
+}
+.ct-calendar {
+    position: fixed; width: min(340px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px); margin: 0; padding: 16px; border-radius: 12px;
+}
+.ct-calendar-head, .ct-calendar-nav, .ct-calendar-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.ct-calendar-head { margin-bottom: 14px; font-size: 15px; }
+.ct-calendar-nav { margin-bottom: 10px; font-size: 14px; }
+.ct-calendar-nav > button {
+    width: 30px; height: 30px; border: 1px solid #d6e4ed; border-radius: 6px;
+    background: #fff; color: #087580; font-size: 23px; cursor: pointer;
+}
+.ct-calendar-nav > button:disabled { opacity: .35; cursor: default; }
+.ct-calendar-week, .ct-calendar-days {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+}
+.ct-calendar-week { margin-bottom: 5px; color: #75869b; font-size: 12px; text-align: center; }
+.ct-calendar-week > span { padding-block: 5px; }
+.ct-calendar-days > span, .ct-day { height: 34px; }
+.ct-day {
+    position: relative; padding: 0; border: 0; border-radius: 7px;
+    background: #fff; color: #294157; font: inherit; font-size: 13px; cursor: pointer;
+}
+.ct-day:hover, .ct-day:focus-visible { outline: 1px solid #009eb4; background: #eaf7f9; }
+.ct-day.selected { background: #087580; color: #fff; font-weight: 600; }
+.ct-day.today::after {
+    position: absolute; bottom: 3px; left: calc(50% - 2px);
+    width: 4px; height: 4px; border-radius: 50%; background: currentColor; content: '';
+}
+.ct-calendar-footer {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid #e0eaf2; color: #75869b; font-size: 11px;
+}
+@media (min-width: 1100px) and (max-width: 1350px) {
+    .ct-screen .ct-summary { gap: 6px; }
+    .ct-screen .ct-stat { gap: 5px; padding-inline: 6px; font-size: 10px; }
+    .ct-screen .ct-stat-icon { flex-basis: 23px; width: 23px; height: 26px; }
+    .ct-screen .ct-stat strong { font-size: 20px; }
+    .ct-screen #ct-add { font-size: 11px; }
+    .ct-screen .ct-table th, .ct-screen .ct-table tbody td { font-size: 11px; }
+    .ct-screen .rt-row-actions { gap: 2px; }
+    .ct-screen .rt-row-actions button { flex-basis: 21px; width: 21px; height: 24px; padding: 2px; }
+}
+@media (max-width: 1099px) {
+    .ct-screen .ct-summary { flex-basis: auto; grid-template-rows: none; grid-auto-rows: 48px; }
+    .ct-screen .ct-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .ct-screen .ct-filters > .rt-button { width: 100%; min-width: 0; }
+    .ct-screen .rt-tools { width: 100%; }
+    .ct-screen .rt-tools > .rt-button { flex: 1; width: auto; min-width: 0; }
+}
+/* Đồng bộ kích thước và nét icon. */
+.ct-screen .ct-stat-icon {
+    display: grid; place-items: center;
+    flex: 0 0 30px; width: 30px; height: 30px;
+    border-radius: 7px; background: var(--soft); color: var(--color);
+}
+.ct-screen .ct-stat-icon .rt-ui-icon {
+    display: block; flex: 0 0 18px; width: 18px; height: 18px;
+    fill: none; stroke: currentColor; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.ct-screen .rt-tabs .rt-ui-icon {
+    display: block; flex: 0 0 17px; width: 17px; height: 17px;
+    fill: none; stroke: currentColor; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.ct-screen .rt-tabs button { align-items: center; gap: 8px; }
+/* Nền và viền nhẹ, đồng bộ với Quản lý tuyến. */
+.ct-screen .ct-stat[data-status='all'] {
+    --soft: #f2fafb;
+    --ct-hover: #f9fcfd;
+    --ct-border: #a8d5dc;
+}
+.ct-screen .ct-stat[data-status='Scheduled'] {
+    --soft: #fffaf2;
+    --ct-hover: #fffdf8;
+    --ct-border: #e9cda5;
+}
+.ct-screen .ct-stat[data-status='Departed'] {
+    --soft: #f2f9fe;
+    --ct-hover: #fafcfe;
+    --ct-border: #b9dbee;
+}
+.ct-screen .ct-stat[data-status='Completed'] {
+    --soft: #f2faf5;
+    --ct-hover: #f9fdfa;
+    --ct-border: #b9deca;
+}
+.ct-screen .ct-stat[data-status='Cancelled'] {
+    --soft: #fff5f6;
+    --ct-hover: #fffbfc;
+    --ct-border: #ecc8cf;
+}
+.ct-screen .ct-stat { background: #fff; border-color: #d6e4ed; }
+.ct-screen .ct-stat:hover {
+    background: var(--ct-hover);
+    border-color: var(--ct-border);
+}
+.ct-screen .ct-stat.selected,
+.ct-screen .ct-stat[aria-pressed='true'] {
+    background: var(--soft);
+    border-color: var(--ct-border);
+}
+.ct-screen .ct-stat-icon { background: var(--soft); }
+/* Màu trạng thái đồng bộ với Quản lý tuyến. */
+.ct-screen .ct-stat[data-status='all'] {
+    --soft: #eaf7fa;
+    --ct-hover: #f5fbfc;
+    --ct-border: #72b8c5;
+}
+.ct-screen .ct-stat[data-status='Scheduled'] {
+    --soft: #fff6e9;
+    --ct-hover: #fffbf5;
+    --ct-border: #dca156;
+}
+.ct-screen .ct-stat[data-status='Departed'] {
+    --soft: #edf7fe;
+    --ct-hover: #f7fbfe;
+    --ct-border: #80bfdc;
+}
+.ct-screen .ct-stat[data-status='Completed'] {
+    --soft: #eef9f3;
+    --ct-hover: #f7fcf9;
+    --ct-border: #78bfa0;
+}
+.ct-screen .ct-stat[data-status='Cancelled'] {
+    --soft: #fff2f4;
+    --ct-hover: #fff9fa;
+    --ct-border: #df92a0;
+}
+.ct-screen .ct-stat { background-color: #fff; border-color: #d6e4ed; }
+.ct-screen .ct-stat:hover {
+    background-color: var(--ct-hover);
+    border-color: var(--ct-border);
+}
+.ct-screen .ct-stat.selected,
+.ct-screen .ct-stat[aria-pressed='true'] {
+    background-color: var(--soft);
+    border-color: var(--ct-border);
+}
+.ct-screen .ct-stat-icon { background-color: var(--soft); }

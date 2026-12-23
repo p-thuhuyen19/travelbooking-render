@@ -1,0 +1,2108 @@
+/* ==========================================
+   01. QUY CHUẨN TRAVELBOOKING
+========================================== */
+
+:root {
+    --primary: #13798a;
+    --primary-dark: #096378;
+    --heading: #172f40;
+    --text: #1b3443;
+    --muted: #557083;
+
+    --background: #fffcf7;
+    --white: #ffffff;
+
+    --light-blue: #eaf6f8;
+    --light-teal: #e5f5f7;
+
+    --border: #a3bfce;
+    --card-border: #819dac;
+    --input-border: #92acbb;
+    --line: #d9e7ed;
+
+    --danger: #ce3546;
+    --success: #087653;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    font-size: 14px;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Arimo", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a[aria-disabled="true"] {
+    cursor: default;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+input {
+    min-width: 0;
+    color: var(--text);
+}
+
+input::placeholder {
+    color: #72869c;
+    opacity: 1;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px white inset;
+    -webkit-text-fill-color: var(--text);
+}
+
+svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+}
+
+.page-container {
+    width: 76%;
+    max-width: 1440px;
+    margin-inline: auto;
+}
+
+/* ==========================================
+   02. THANH ĐIỀU HƯỚNG
+========================================== */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    background: white;
+    border-bottom: 1px solid #edf2f5;
+    box-shadow: 0 2px 7px rgba(25, 68, 88, 0.04);
+}
+
+.navbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 97%;
+    min-height: 52px;
+    margin: auto;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 5px;
+}
+
+.brand img {
+    display: block;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    max-width: 32px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.brand span {
+    background: linear-gradient(
+        90deg,
+        #00a4a7,
+        #008fc7,
+        #176ce6
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.6px;
+}
+
+.nav-center,
+.nav-right {
+    display: flex;
+    align-items: center;
+}
+
+.nav-center {
+    gap: clamp(30px, 4.5vw, 80px);
+    margin-left: clamp(15px, 3.5vw, 65px);
+}
+
+.nav-right {
+    gap: 14px;
+    margin-left: auto;
+}
+
+.nav-center a,
+.nav-right a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+    color: #151f29;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 0.2s, background 0.2s;
+}
+
+.nav-center a[href]:hover,
+.nav-right a[href]:hover {
+    color: var(--primary);
+}
+
+.nav-right .lookup-link {
+    margin-right: 12px;
+}
+
+.nav-right .support-link {
+    padding: 7px 12px;
+    border-radius: 7px;
+}
+
+.support-link svg {
+    width: 18px;
+    height: 18px;
+    color: var(--heading);
+}
+
+.nav-right .auth-btn {
+    min-width: 95px;
+    min-height: 35px;
+    padding: 7px 16px;
+    border: 1px solid #83a5b8;
+    border-radius: 7px;
+    background: white;
+}
+
+.nav-right .auth-btn[href]:hover {
+    background: var(--light-blue);
+    border-color: var(--primary);
+}
+
+.mobile-menu-btn {
+    display: none;
+}
+
+/* ==========================================
+   03. BANNER
+========================================== */
+
+.page-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 23px 0 20px;
+    background: #e6f5fa;
+}
+
+.page-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: url("../images/banner.png") center 27% / cover no-repeat;
+    opacity: 0.42;
+}
+
+.page-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        90deg,
+        rgba(229, 246, 251, 0.98) 0%,
+        rgba(231, 247, 251, 0.94) 30%,
+        rgba(235, 247, 250, 0.6) 70%,
+        rgba(235, 247, 250, 0.43) 100%
+    );
+}
+
+.back-btn {
+    position: absolute;
+    top: 39px;
+    left: 1.5%;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #9fc7da;
+    border-radius: 7px;
+    background: #f7fcfe;
+    color: #203f53;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.back-btn svg {
+    width: 16px;
+    height: 16px;
+    color: var(--primary-dark);
+}
+
+.back-btn:hover {
+    background: white;
+    border-color: var(--primary);
+}
+
+.banner-title {
+    margin-top: 19px;
+}
+
+.banner-title h1 {
+    color: var(--heading);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.banner-title p {
+    margin-top: 5px;
+    font-size: 14px;
+    color: #1e303a;
+}
+
+/* ==========================================
+   04. THANH TIẾN TRÌNH
+========================================== */
+
+.booking-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 20px;
+    width: 100%;
+    min-height: 60px;
+    padding: 12px 7%;
+    background: white;
+    border: 1.5px solid #91afbf;
+    border-radius: 10px;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #172c37;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.step-number {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #bbdce4;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.step-number svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.3;
+}
+
+.step.completed {
+    color: #087653;
+}
+
+.step.completed .step-number {
+    color: #087653;
+    background: #dbf1e8;
+}
+
+.step.active {
+    color: var(--primary-dark);
+}
+
+.step.active .step-number {
+    color: white;
+    background: var(--primary-dark);
+}
+
+.step-line {
+    width: 12%;
+    max-width: 115px;
+    height: 2px;
+    background: #c0d8e0;
+}
+
+/* ==========================================
+   05. BỐ CỤC TRANG
+========================================== */
+
+.main-content {
+    margin-top: 17px;
+    margin-bottom: 18px;
+}
+
+.booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.95fr) minmax(315px, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.booking-left {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    min-width: 0;
+}
+
+.booking-card,
+.summary-card {
+    min-width: 0;
+    background: white;
+    border: 1.5px solid var(--card-border);
+    border-radius: 13px;
+    box-shadow: 0 4px 13px rgba(22, 55, 72, 0.055);
+}
+
+.booking-card {
+    padding: 17px 19px;
+}
+
+.booking-card h2 {
+    color: var(--heading);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 15px;
+}
+
+.section-title svg {
+    width: 21px;
+    height: 21px;
+    color: var(--primary-dark);
+}
+
+/* ==========================================
+   06. THÔNG TIN CHUYẾN TÀU
+========================================== */
+
+.train-card {
+    padding-top: 13px;
+    padding-bottom: 12px;
+}
+
+.train-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.train-company {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.train-company > svg {
+    width: 23px;
+    height: 23px;
+    color: var(--primary-dark);
+}
+
+.train-company h2 {
+    margin: 0;
+    color: var(--heading);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.policy-link {
+    flex-shrink: 0;
+    color: #263e4d;
+    font-size: 12px;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.policy-link:hover {
+    color: var(--primary);
+}
+
+.train-route {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1fr;
+    align-items: start;
+    gap: 20px;
+    margin-top: 10px;
+    padding: 0 6%;
+}
+
+.train-station {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+}
+
+.train-station > svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--primary-dark);
+}
+
+.train-station > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.train-station h3 {
+    color: var(--heading);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.train-station strong {
+    color: var(--heading);
+    font-size: 21px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.train-station span {
+    color: #354b59;
+    font-size: 12px;
+}
+
+.train-station.destination {
+    justify-content: flex-end;
+}
+
+.train-duration {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding-top: 9px;
+    color: var(--primary-dark);
+}
+
+.train-duration > span {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.train-track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.train-track > span {
+    position: relative;
+    height: 1px;
+    flex: 1;
+    background: #82b9cd;
+}
+
+.train-track > span::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: var(--primary-dark);
+}
+
+.train-track > span:last-child::before {
+    left: auto;
+    right: 0;
+}
+
+.train-track svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* ==========================================
+   07. FORM THÔNG TIN HÀNH KHÁCH
+========================================== */
+
+.passenger-card {
+    padding-top: 19px;
+    padding-bottom: 19px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 16px;
+}
+
+.form-group {
+    min-width: 0;
+    scroll-margin-top: 85px;
+}
+
+.form-group label,
+.promo-area label {
+    display: block;
+    margin-bottom: 5px;
+    color: #1c303e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-group label > span {
+    color: var(--danger);
+}
+
+.input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 41px;
+    padding: 0 12px;
+    border: 1.3px solid var(--input-border);
+    border-radius: 7px;
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(19, 121, 138, 0.09);
+}
+
+.input-box input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.input-box > svg {
+    width: 17px;
+    height: 17px;
+    color: var(--primary-dark);
+}
+
+.form-group.invalid .input-box {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 2px rgba(206, 53, 70, 0.06);
+}
+
+.field-error {
+    display: block;
+    margin-top: 4px;
+    color: var(--danger);
+    font-size: 12px;
+}
+
+/* ==========================================
+   08. DỊCH VỤ BỔ SUNG
+========================================== */
+
+.extras-card {
+    padding-top: 12px;
+    padding-bottom: 15px;
+}
+
+.extras-card h2 {
+    margin-bottom: 11px;
+}
+
+.extras-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.extra-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 61px;
+    padding: 9px 10px;
+    border: 1px solid #89a7ba;
+    border-radius: 7px;
+    background: #f5f9fc;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.extra-item.selected {
+    border-color: var(--primary);
+    background: #e9f7f8;
+}
+
+.extra-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    background: #e1f5fa;
+    color: var(--primary-dark);
+    border-radius: 50%;
+}
+
+.extra-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.extra-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.extra-info h3 {
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.extra-info p {
+    margin-top: 2px;
+    color: #354c59;
+    font-size: 12px;
+}
+
+.extra-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.extra-actions button {
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.extra-actions button:hover {
+    text-decoration: underline;
+}
+
+.extra-actions .remove-extra {
+    color: var(--danger);
+}
+
+/* ==========================================
+   09. KHUNG LƯU Ý MÀU VÀNG
+========================================== */
+
+.train-warning {
+    padding: 14px 19px 16px;
+    background: #fff6d9;
+    border-radius: 12px;
+}
+
+.warning-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.warning-title > svg {
+    width: 21px;
+    height: 21px;
+    color: #ce8614;
+}
+
+.warning-title h2 {
+    color: var(--heading);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.train-warning ul {
+    margin: 9px 0 0 31px;
+    padding-left: 12px;
+    color: #283b45;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.train-warning li::marker {
+    color: #263e4c;
+}
+
+/* ==========================================
+   10. HÀNH TRÌNH CỦA BẠN
+========================================== */
+
+.summary-card {
+    position: sticky;
+    top: 70px;
+    padding: 18px 19px;
+}
+
+.summary-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #355367;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.summary-heading svg {
+    width: 20px;
+    height: 20px;
+    color: var(--primary-dark);
+}
+
+.summary-card h2 {
+    margin-top: 10px;
+    color: var(--heading);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.summary-card h3 {
+    margin-top: 5px;
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.summary-date {
+    margin-top: 3px;
+    color: #374e5e;
+    font-size: 13px;
+}
+
+.summary-divider {
+    height: 1px;
+    margin: 22px 0 16px;
+    background: var(--line);
+}
+
+.seat-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 35px;
+    padding: 8px 12px;
+    color: var(--primary-dark);
+    background: #e5f5f7;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.seat-info svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ==========================================
+   11. CHI TIẾT GIÁ VÉ
+========================================== */
+
+.price-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 18px;
+}
+
+.price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #253b49;
+    font-size: 14px;
+}
+
+.price-row > strong {
+    flex-shrink: 0;
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.discount-row,
+.discount-row > strong {
+    color: var(--success);
+}
+
+.fee-label {
+    color: #253b49;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: help;
+}
+
+/* ==========================================
+   12. CHÚ THÍCH PHÍ DỊCH VỤ
+========================================== */
+
+.tooltip-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.fee-tooltip {
+    position: absolute;
+    z-index: 10;
+    bottom: calc(100% + 9px);
+    left: 0;
+    display: none;
+    width: min(245px, 70vw);
+    padding: 10px 14px;
+    background: white;
+    border: 1px solid #2698aa;
+    border-radius: 7px;
+    box-shadow: 0 4px 12px #143c4f14;
+    color: var(--heading);
+    font-size: 13px;
+}
+
+.fee-tooltip strong {
+    font-size: 14px;
+}
+
+.fee-tooltip ul {
+    margin: 4px 0 0 14px;
+}
+
+.fee-tooltip li::marker {
+    color: var(--primary);
+}
+
+.tooltip-wrapper:hover .fee-tooltip,
+.tooltip-wrapper:focus-within .fee-tooltip {
+    display: block;
+}
+
+/* ==========================================
+   13. MÃ KHUYẾN MÃI
+========================================== */
+
+.promo-area {
+    margin-top: 15px;
+}
+
+.promo-area label {
+    margin-bottom: 6px;
+}
+
+.promo-input {
+    display: flex;
+    gap: 9px;
+}
+
+.promo-input input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 37px;
+    padding: 8px 11px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background: white;
+    outline: none;
+    font-size: 13px;
+}
+
+.promo-input input:focus {
+    border-color: var(--primary);
+}
+
+.promo-input button {
+    min-width: 100px;
+    min-height: 37px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: #e5f5f7;
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.promo-input button:hover {
+    background: #cfedf1;
+}
+
+.promo-message,
+.submit-message {
+    display: block;
+    margin-top: 6px;
+    color: var(--danger);
+    font-size: 12px;
+}
+
+.promo-message.success,
+.submit-message.success {
+    color: var(--success);
+}
+
+/* ==========================================
+   14. TỔNG THANH TOÁN
+========================================== */
+
+.total-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 72px;
+    margin-top: 16px;
+    padding: 11px 13px;
+    background: #eff8f9;
+    border-radius: 9px;
+}
+
+.total-box span {
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.total-box strong {
+    color: var(--primary-dark);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: right;
+}
+
+.continue-btn {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 10px;
+    background: var(--primary-dark);
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    transition: background 0.2s;
+}
+
+.continue-btn:hover {
+    background: #075469;
+}
+
+.continue-btn:disabled {
+    opacity: 0.65;
+}
+
+.ticket-note {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 13px;
+    padding: 0 5px;
+    color: #567487;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.ticket-note svg {
+    width: 16px;
+    height: 16px;
+    color: #587488;
+}
+
+/* ==========================================
+   15. FOOTER
+========================================== */
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 11px 0 23px;
+    border-top: 1px solid #dce6eb;
+    color: #283a44;
+    font-size: 12px;
+}
+
+.footer-links {
+    display: flex;
+    align-items: center;
+    gap: 21px;
+}
+
+.footer-links button {
+    font-size: inherit;
+}
+
+.footer-links a[href]:hover,
+.footer-links button:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* ==========================================
+   16. POPUP CHUNG
+========================================== */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    width: min(490px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #bdd2de;
+    border-radius: 14px;
+    background: white;
+    color: var(--text);
+    box-shadow: 0 12px 34px #16384a30;
+}
+
+.modal::backdrop {
+    background: rgba(25, 52, 65, 0.38);
+}
+
+.modal[open] {
+    animation: openModal 0.16s ease-out;
+}
+
+@keyframes openModal {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.modal-header h2 {
+    color: var(--heading);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.close-modal {
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #f2f7fa;
+    color: #365366;
+}
+
+.close-modal:hover {
+    background: #e0eff3;
+}
+
+.close-modal svg {
+    width: 17px;
+    height: 17px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.cancel-btn,
+.primary-btn {
+    min-height: 38px;
+    padding: 8px 21px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cancel-btn {
+    min-width: 95px;
+    border: 1px solid #83a6ba;
+    background: white;
+    color: var(--primary-dark);
+}
+
+.cancel-btn:hover {
+    background: #edf7f9;
+}
+
+.primary-btn {
+    min-width: 140px;
+    background: var(--primary-dark);
+    color: white;
+}
+
+.primary-btn:hover {
+    background: #075367;
+}
+
+/* ==========================================
+   17. POPUP SUẤT ĂN VÀ BẢO HIỂM
+========================================== */
+
+.modal-train {
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.modal-description {
+    margin-top: 5px;
+    color: var(--primary-dark);
+    font-size: 13px;
+}
+
+.service-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 70px;
+    margin-top: 15px;
+    padding: 12px;
+    background: #f5f9fb;
+    border: 1px solid #86a5b9;
+    border-radius: 8px;
+}
+
+.service-option.selected {
+    background: #e5f5f7;
+    border-color: var(--primary);
+}
+
+.service-option h3 {
+    color: var(--heading);
+    font-size: 14px;
+}
+
+.service-option p {
+    margin-top: 4px;
+    color: var(--primary-dark);
+    font-size: 13px;
+}
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.quantity-control button {
+    width: 34px;
+    height: 34px;
+    background: var(--primary-dark);
+    border: 1px solid var(--primary-dark);
+    border-radius: 6px;
+    color: white;
+    font-size: 18px;
+}
+
+.quantity-control #minusMeal {
+    background: white;
+    color: var(--primary-dark);
+}
+
+.quantity-control button:disabled,
+.quantity-control #minusMeal:disabled {
+    background: #e4edf1;
+    color: #91a6b3;
+    border-color: #d2e0e7;
+}
+
+.quantity-control strong {
+    min-width: 14px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.choose-insurance {
+    min-width: 109px;
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid var(--primary-dark);
+    border-radius: 6px;
+    background: white;
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.choose-insurance[aria-pressed="true"] {
+    background: var(--primary-dark);
+    color: white;
+}
+
+.service-description {
+    margin: 12px 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.modal-price {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 13px;
+    border-top: 1px solid #d1e1e9;
+}
+
+.modal-price > strong {
+    font-size: 14px;
+}
+
+.modal-price > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.modal-price > div strong {
+    color: var(--primary-dark);
+    font-size: 17px;
+}
+
+.modal-price small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ==========================================
+   18. POPUP CHÍNH SÁCH VÉ TÀU
+========================================== */
+
+.policy-modal {
+    width: min(820px, calc(100% - 32px));
+    padding: 25px 28px;
+}
+
+.policy-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.policy-heading h2 {
+    color: var(--heading);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.policy-logo {
+    display: grid;
+    place-items: center;
+    width: 53px;
+    height: 53px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #e5f5f7;
+    color: var(--primary-dark);
+}
+
+.policy-logo svg {
+    width: 29px;
+    height: 29px;
+    stroke-width: 1.7;
+}
+
+.policy-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    color: #41647a;
+    font-size: 13px;
+}
+
+.policy-tags > span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-right: 13px;
+    border-right: 1px solid #d8e7ee;
+}
+
+.policy-tags > span:last-child {
+    border: none;
+}
+
+.policy-tags svg {
+    width: 15px;
+    height: 15px;
+    color: var(--primary);
+}
+
+.policy-modal .close-modal {
+    background: white;
+}
+
+.policy-modal .close-modal:hover {
+    background: var(--light-blue);
+}
+
+.policy-notice {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 15px 0 4px;
+    padding: 13px 16px;
+    border-radius: 8px;
+    background: #eff8f9;
+    color: #325262;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.policy-notice svg {
+    color: var(--primary);
+}
+
+.policy-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 19px 3px;
+    border-bottom: 1px solid #bdd5e1;
+}
+
+.policy-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.policy-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #e5f5f7;
+    color: var(--primary-dark);
+}
+
+.policy-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.policy-row > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.policy-row h3 {
+    margin-bottom: 6px;
+    color: var(--heading);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.policy-row p {
+    color: #2f4b5c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   19. POPUP CHAT HỖ TRỢ
+========================================== */
+
+.chat-window {
+    position: fixed;
+    right: 22px;
+    bottom: 20px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    width: min(360px, calc(100vw - 32px));
+    height: min(500px, calc(100dvh - 90px));
+    overflow: hidden;
+    border: 1px solid #b7d1dd;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 8px 30px #14384e2b;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    background: var(--primary-dark);
+    color: white;
+}
+
+.chat-header > div {
+    flex: 1;
+}
+
+.chat-header h3 {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.chat-header p {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+.chat-header p > span {
+    width: 7px;
+    height: 7px;
+    background: #78e7b8;
+    border-radius: 50%;
+}
+
+.chat-header button {
+    color: white;
+}
+
+.chat-avatar {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background: #e4f5f7;
+    color: var(--primary-dark);
+    border-radius: 50%;
+}
+
+.chat-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 13px;
+    scrollbar-width: thin;
+    scrollbar-color: #bbd6e1 transparent;
+}
+
+.chat-date {
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.chat-message .chat-avatar {
+    width: 30px;
+    height: 30px;
+}
+
+.chat-message .chat-avatar svg {
+    width: 16px;
+    height: 16px;
+}
+
+.chat-message > div {
+    max-width: 82%;
+    min-width: 0;
+}
+
+.chat-message p {
+    padding: 10px 12px;
+    border-radius: 4px 14px 14px 14px;
+    background: #eff8f9;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chat-message small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.chat-message.user {
+    justify-content: flex-end;
+}
+
+.chat-message.user p {
+    background: #def1f4;
+    border-radius: 14px 4px 14px 14px;
+}
+
+.chat-message.user small {
+    text-align: right;
+}
+
+.quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0 15px 35px;
+}
+
+.quick-replies button {
+    padding: 7px 11px;
+    border: 1px solid #87bacd;
+    border-radius: 24px;
+    color: var(--primary-dark);
+    font-size: 12px;
+}
+
+.quick-replies button:hover {
+    background: #e7f6f8;
+}
+
+/* ==========================================
+   20. Ô NHẬP TIN NHẮN
+========================================== */
+
+.chat-input-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.chat-input-area input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 39px;
+    padding: 10px 13px;
+    border: none;
+    border-radius: 24px;
+    outline: none;
+    background: #eff8f9;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.chat-input-area > button {
+    color: var(--primary-dark);
+}
+
+.chat-input-area .send-chat-btn,
+.chat-floating-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primary-dark);
+    color: white;
+}
+
+.chat-input-area .send-chat-btn:hover,
+.chat-floating-btn:hover {
+    background: #075469;
+}
+
+.chat-floating-btn {
+    position: fixed;
+    z-index: 200;
+    right: 22px;
+    bottom: 22px;
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 4px 15px #14384e29;
+}
+
+.chat-floating-btn svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* ==========================================
+   21. RESPONSIVE LAPTOP
+========================================== */
+
+@media (max-width: 1350px) {
+
+    .page-container {
+        width: 80%;
+    }
+
+    .nav-center {
+        gap: 30px;
+        margin-left: 15px;
+    }
+
+    .nav-right {
+        gap: 10px;
+    }
+
+    .booking-layout {
+        gap: 16px;
+    }
+
+    .booking-card,
+    .summary-card {
+        padding: 15px;
+    }
+
+    .train-route {
+        gap: 14px;
+        padding: 0 3%;
+    }
+
+    .extra-item {
+        gap: 7px;
+    }
+
+    .extra-icon {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+@media (max-width: 1150px) {
+
+    .page-container {
+        width: 90%;
+    }
+
+    .navbar-inner {
+        gap: 15px;
+    }
+
+    .nav-center {
+        gap: 20px;
+        margin-left: 0;
+    }
+
+    .nav-right .auth-btn {
+        min-width: 75px;
+        padding: 7px 10px;
+    }
+
+    .back-btn {
+        position: static;
+        margin: 0 0 12px 5%;
+    }
+
+    .page-banner {
+        padding-top: 14px;
+    }
+
+    .train-route {
+        padding: 0;
+    }
+
+    .train-station h3 {
+        font-size: 14px;
+    }
+
+    .extras-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   22. RESPONSIVE TABLET
+========================================== */
+
+@media (max-width: 950px) {
+
+    .navbar-inner {
+        width: 94%;
+        min-height: 52px;
+        flex-wrap: wrap;
+        padding: 9px 0;
+    }
+
+    .mobile-menu-btn {
+        display: inline-flex;
+        margin-left: auto;
+        color: var(--primary-dark);
+    }
+
+    .mobile-menu-btn svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .nav-center,
+    .nav-right {
+        display: none;
+        width: 100%;
+        margin: 0;
+    }
+
+    .navbar.menu-open .nav-center,
+    .navbar.menu-open .nav-right {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding-bottom: 8px;
+    }
+
+    .booking-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+        position: static;
+    }
+
+    .train-route {
+        padding: 0 4%;
+    }
+
+    .extras-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer {
+        flex-wrap: wrap;
+    }
+}
+
+/* ==========================================
+   23. RESPONSIVE ĐIỆN THOẠI
+========================================== */
+
+@media (max-width: 650px) {
+
+    .page-container {
+        width: 93%;
+    }
+
+    .brand span {
+        font-size: 18px;
+    }
+
+    .brand img {
+        width: 29px;
+        height: 29px;
+        min-width: 29px;
+    }
+
+    .back-btn {
+        margin-left: 3.5%;
+    }
+
+    .booking-steps {
+        gap: 6px;
+        padding: 12px 8px;
+    }
+
+    .step {
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+    }
+
+    .step-number {
+        width: 24px;
+        height: 24px;
+    }
+
+    .step-line {
+        width: 9%;
+    }
+
+    .banner-title {
+        margin-top: 15px;
+    }
+
+    .banner-title h1 {
+        font-size: 23px;
+    }
+
+    .banner-title p {
+        font-size: 13px;
+    }
+
+    .booking-left {
+        gap: 13px;
+    }
+
+    .booking-card h2 {
+        font-size: 17px;
+    }
+
+    .form-grid,
+    .extras-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .train-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .train-company {
+        gap: 8px;
+    }
+
+    .train-company h2 {
+        font-size: 16px;
+    }
+
+    .policy-link {
+        margin-left: 30px;
+    }
+
+    .train-route {
+        grid-template-columns: 1fr 0.9fr 1fr;
+        gap: 8px;
+        margin-top: 15px;
+        padding: 0;
+    }
+
+    .train-station {
+        gap: 4px;
+    }
+
+    .train-station > svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .train-station h3 {
+        font-size: 12px;
+    }
+
+    .train-station strong {
+        font-size: 18px;
+    }
+
+    .train-station span {
+        font-size: 11px;
+    }
+
+    .train-duration > span {
+        font-size: 11px;
+    }
+
+    .train-track {
+        gap: 4px;
+    }
+
+    .train-track svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .train-warning {
+        padding: 14px;
+    }
+
+    .train-warning ul {
+        margin-left: 17px;
+    }
+
+    .footer {
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+    }
+
+    .footer-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 13px;
+    }
+
+    .modal {
+        padding: 16px;
+    }
+
+    .modal-header h2 {
+        font-size: 18px;
+    }
+
+    .service-option {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .quantity-control {
+        gap: 10px;
+    }
+
+    .quantity-control button {
+        width: 29px;
+        height: 29px;
+    }
+
+    .choose-insurance {
+        min-width: 90px;
+        padding: 7px 10px;
+    }
+
+    .policy-heading {
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .policy-heading h2 {
+        font-size: 18px;
+    }
+
+    .policy-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .policy-logo svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .policy-tags {
+        gap: 7px;
+        font-size: 12px;
+    }
+
+    .policy-row {
+        gap: 10px;
+        padding: 15px 0;
+    }
+
+    .policy-row h3 {
+        font-size: 15px;
+    }
+
+    .policy-row p {
+        font-size: 13px;
+    }
+
+    .policy-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .policy-icon svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .policy-notice {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .chat-window {
+        right: 16px;
+        bottom: 16px;
+    }
+}
