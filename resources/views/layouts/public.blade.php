@@ -15,6 +15,8 @@
     @stack('styles')
 @include('partials.site-selects')
     <link rel="stylesheet" href="{{ asset('css/customer-navigation.css') }}?v={{ filemtime(public_path('css/customer-navigation.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/customer-details.css') }}?v={{ filemtime(public_path('css/customer-details.css')) }}">
+<script defer src="{{ asset('js/customer-details.js') }}?v={{ filemtime(public_path('js/customer-details.js')) }}"></script>
 </head>
 <body>
 

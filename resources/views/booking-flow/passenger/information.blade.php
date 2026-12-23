@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thông tin hành khách · TravelBooking</title>
+<title>{{ $type === 'xe-khach' ? 'Thông tin liên hệ' : 'Thông tin hành khách' }} · TravelBooking</title>
 @foreach(['thong-tin-hanh-khach-'.$type,'booking-ui','customer-fields','passenger-live','customer-navigation'] as $sheet)
 <link rel="stylesheet" href="{{ asset('css/'.$sheet.'.css') }}?v={{ filemtime(public_path('css/'.$sheet.'.css')) }}">
 @endforeach
@@ -13,6 +13,7 @@
 @endforeach
 <link rel="stylesheet" href="{{ asset('css/services-passenger.css') }}">
 <script defer src="{{ asset('js/services-passenger.js') }}"></script>
+<link rel="stylesheet" href="{{ asset('css/customer-details.css') }}?v={{ filemtime(public_path('css/customer-details.css')) }}">
 </head>
 <body class="passenger-live">
 @include('components.booking-header')
@@ -38,7 +39,7 @@
 </div>
 </div>
 <div class="banner-title">
-<h1>Thông tin hành khách</h1>
+<h1>{{ $type === 'xe-khach' ? 'Thông tin liên hệ' : 'Thông tin hành khách' }}</h1>
 <p> Vui lòng kiểm tra và hoàn tất thông tin trước khi thanh toán </p>
 </div>
 </div>

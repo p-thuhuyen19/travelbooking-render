@@ -132,7 +132,7 @@
             <button type="button" class="pub-modal-close" data-close aria-label="Đóng"><x-icon name="x" :size="16" /></button>
         </div>
         <div class="dd-detail-body" id="detailBody"></div>
-        <div class="pub-modal-foot"><a id="ddOrderLink" class="dd-btn dd-btn-primary">Mở trang đơn đặt</a></div>
+        <div class="pub-modal-foot"><div>Tổng thanh toán<strong id="ddTotal"></strong></div><a id="ddOrderLink" class="dd-btn dd-btn-primary">Mở trang đơn đặt</a></div>
     </div>
 </div>
 

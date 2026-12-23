@@ -10,7 +10,7 @@
     $description = $success ? 'Bạn có thể lưu mã đặt chỗ bên dưới để tra cứu đơn.' : ($pending ? 'Hệ thống đang chờ ngân hàng xác nhận giao dịch của bạn.' : 'Đơn chưa được thanh toán. Hãy thử lại bằng thẻ ngân hàng hoặc chuyển khoản.');
     $statusLabel = $success ? 'Đã thanh toán' : ($pending ? 'Chờ xác nhận' : 'Thất bại');
 @endphp
-@include('components.booking-back', ['backUrl' => route('thanh-toan.tra-cuu'), 'backClass' => 'tt-back tt-result-back'])
+@include('components.booking-back', ['backUrl' => $success ? route('home') : route('thanh-toan.tra-cuu'), 'backClass' => 'tt-back tt-result-back'])
 <main class="tt-result-main">
     @if(session('error'))<div class="tt-alert" role="alert">{{ session('error') }} <a href="{{ route('thanh-toan.index', $dichVu) }}">Kiểm tra lựa chọn hiện tại</a></div>@endif
     <div class="tt-result-icon {{ $state }}"><x-payment-icon :name="$state"/></div>

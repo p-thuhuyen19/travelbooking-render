@@ -86,8 +86,9 @@
 
         if (o.ly_do_huy) html += '<div class="dd-note-bad">Lý do hủy: ' + esc(o.ly_do_huy) + '</div>';
 
+        html += '<div class="compact-legs">';
         o.chang.forEach(leg => {
-            html += '<section class="dd-leg">' +
+            html += '<section class="dd-leg" data-leg-name="' + esc(leg.chieu) + '">' +
                 '<div class="dd-leg-top"><b>' + esc(leg.chieu) + '</b><span>' + esc(leg.ngay) + '</span></div>' +
                 '<div class="dd-leg-route">' +
                     '<div><strong>' + esc(leg.gio_di) + '</strong><small>' + esc(leg.diem_di) + '</small></div>' +
@@ -100,7 +101,7 @@
                 html += '<table class="dd-pax"><thead><tr><th>Hành khách</th><th>Ghế</th><th>Mã vé</th></tr></thead><tbody>' +
                     leg.khach.map(k =>
                         '<tr><td>' + esc(k.ten) + '<small>' + esc(k.loai) + '</small></td>' +
-                        '<td>' + esc(k.ghe) + '<small>' + esc(k.hang) + '</small></td>' +
+                        '<td>' + (k.hang ? (o.loai_label.includes('Tàu') ? 'Toa ' : 'Khoang ') + esc(k.hang) + ' · ' : '') + esc(k.ghe) + '</td>' +
                         '<td>' + (k.ve ? esc(k.ve) : '<span class="muted">Chưa xuất vé</span>') + '</td></tr>'
                     ).join('') + '</tbody></table>';
             }
@@ -113,23 +114,25 @@
             html += '</section>';
         });
 
-        html += '<section class="dd-box"><h4>Liên hệ</h4>' +
+        html += '</div><section class="dd-box"><h4>Liên hệ</h4>' +
             row('Họ tên', esc(o.lien_he.ten)) + row('Email', esc(o.lien_he.email)) + row('Điện thoại', esc(o.lien_he.sdt)) +
             row('Ngày đặt', esc(o.ngay_dat)) + '</section>';
 
         html += '<section class="dd-box"><h4>Thanh toán</h4>' +
-            o.gia.map(g => row(g[0], esc(g[1]))).join('') +
-            '<div class="dd-row dd-row-total"><span>Tổng thanh toán</span><b>' + esc(o.tong) + '</b></div>';
+            o.gia.filter(g => /[1-9]/.test(g[1])).map(g => row(g[0], esc(g[1]))).join('');
         if (o.thanh_toan) {
-            html += row('Phương thức', esc(o.thanh_toan.phuong_thuc) + ' · ' + esc(o.thanh_toan.cong)) +
-                row('Trạng thái', esc(o.thanh_toan.trang_thai)) +
+            const methods = {Card:'Thẻ ngân hàng',BankTransfer:'Chuyển khoản ngân hàng',EWallet:'Ví điện tử'};
+            html += row('Phương thức', esc(methods[o.thanh_toan.phuong_thuc] || o.thanh_toan.phuong_thuc)) +
+                row('Trạng thái', esc(o.thanh_toan.trang_thai === 'Expired' ? 'Hết hạn' : o.thanh_toan.trang_thai)) +
                 (o.thanh_toan.ngay ? row('Thanh toán lúc', esc(o.thanh_toan.ngay)) : '');
         } else {
             html += row('Trạng thái', 'Chưa có giao dịch');
         }
         html += '</section>';
 
+        $('#ddTotal').textContent = o.tong;
         detailBody.innerHTML = html;
+        detailBody.querySelector('.compact-legs').dispatchEvent(new Event('order-summary-ready', {bubbles:true}));
         detailBody.scrollTop = 0;
         openModal(detailModal);
     }
