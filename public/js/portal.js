@@ -3,12 +3,13 @@ jQuery(function ($) {
     'use strict';
     const placeLabel = text => String(text ?? '').replace(/(?:Thành phố|TP\.?)\s+Hồ Chí Minh/giu, 'TP Hồ Chí Minh');
     const $booking = $('#portal-booking');
+    // Mục đầu là mặc định, giống khi đổi tab ở trang chọn chuyến: không lọc loại ghế.
     const seatOptions = {
-        flight: ['Phổ thông', 'Phổ thông đặc biệt', 'Thương gia'],
-        bus: ['Ghế ngồi', 'Giường nằm', 'Limousine'],
-        train: ['Ghế mềm', 'Giường nằm khoang 4', 'Giường nằm khoang 6']
+        flight: ['Tất cả hạng', 'Phổ thông', 'Phổ thông đặc biệt', 'Thương gia'],
+        bus: ['Tất cả loại xe', 'Ghế ngồi', 'Giường nằm', 'Limousine'],
+        train: ['Tất cả loại chỗ', 'Ghế mềm', 'Giường nằm khoang 4', 'Giường nằm khoang 6']
     };
-    const searchLabels = {flight:'Tìm chuyến bay',bus:'Tìm chuyến xe',train:'Tìm chuyến tàu'};
+    const searchLabels = {flight:'Tìm chuyến bay',bus:'Tìm xe khách',train:'Tìm tàu hỏa'};
     const cities = $booking.data('cities') || {flight:[],bus:[],train:[]};
     if ($booking.length) {
         
@@ -29,8 +30,8 @@ jQuery(function ($) {
             if (!Object.hasOwn(seatOptions,key)) return;
             $booking.find('[name=service]').val(key);
             $booking.find('[data-service]').each(function () { $(this).attr('aria-pressed',String($(this).data('service') === key)); });
-            $('#trip-label').text(key==='flight'?'Loại chuyến bay':'Loại chuyến');
-            $('#seat-label').text(key==='flight'?'Hạng ghế':'Loại chỗ');
+            $('#trip-label').text({flight:'Loại chuyến bay',bus:'Loại chuyến xe',train:'Loại chuyến tàu'}[key]);
+            $('#seat-label').text({flight:'Hạng ghế',bus:'Loại xe',train:'Loại chỗ'}[key]);
             const previousSeat=$('#seat').val();
             $('#seat').empty(); seatOptions[key].forEach(s=>$('#seat').append(new Option(s,s)));
             if(seatOptions[key].includes(previousSeat)) $('#seat').val(previousSeat);
@@ -72,8 +73,6 @@ jQuery(function ($) {
             if(cities[service].includes(to)) $to.val(to);
             if(cities[service].includes(from)) $from.val(from);
             if($from.val()===$to.val()) $from.val(cities[service].find(city=>city!==to));
-            if(restore && seatOptions[service].includes(saved.seat)) $('#seat').val(saved.seat);
-            else if(service==='bus' && pair && [pair.origin,pair.destination].includes('Nha Trang')) $('#seat').val('Giường nằm');
             checkBooking();
         }
         chooseRoute(key, selected, !selected && saved.service===key);
@@ -113,10 +112,15 @@ jQuery(function ($) {
         $suggestions.on('click','[data-suggestion]',function(){$input.val($(this).data('suggestion'));filter($input.val());$suggestions.prop('hidden',true);});
         $('#portal-offer-search').on('submit',function(e){e.preventDefault();filter($input.val());$suggestions.prop('hidden',true);});
         $(document).on('click',function(e){if(!$(e.target).closest('#portal-offer-search').length)$suggestions.prop('hidden',true);});
+        // Bộ nhớ tạm chỉ giữ một mã, nên chỉ mã vừa chép được đánh dấu; mã nào cũng chép lại được.
+        let copiedCode='',copiedTimer;
+        function paintCopied(label){$('.portal-copy,.offer-popup-copy').each(function(){const mine=String($(this).attr('data-copy'))===copiedCode;$(this).toggleClass('is-copied',mine).text(mine?label:'Chép mã');});}
+        window.offerCopied=function(code){copiedCode=String(code);clearTimeout(copiedTimer);paintCopied('Đã chép ✓');copiedTimer=setTimeout(()=>paintCopied('Chép lại'),2000);};
+        $(document).on('catalog:updated',function(){if(copiedCode)paintCopied('Chép lại');});
         $offers.on('click','.portal-copy',async function(){const $btn=$(this),code=String($btn.data('copy'));try{
             if(navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(code);
             else {const $tmp=$('<textarea>').val(code).css({position:'fixed',left:'-9999px'}).appendTo('body');$tmp[0].select();const ok=document.execCommand('copy');$tmp.remove();if(!ok)throw new Error('copy');}
-            $btn.addClass('is-copied').text('Đã chép').prop('disabled',true);$('#portal-copy-status').text('Đã chép mã '+code+'.');
+            window.offerCopied(code);$('#portal-copy-status').text('Đã chép mã '+code+'.');
         }catch(e){$('#portal-copy-status').text('Không chép được tự động. Mã: '+code);}});
         $offers.on('click','.portal-detail',function(){const $c=$cards.filter((_,el)=>$(el).data('code')===$(this).data('code'));$('#offer-dialog .portal-dialog-content').text($c.find('h3').text()+'\n'+$c.find('.portal-coupon-info p').text()+'\nMã: '+$c.data('code'));document.getElementById('offer-dialog').showModal();});
         $(document).on('catalog:updated', function () { $cards=$offers.find('.portal-coupon'); filter($input.val()); });

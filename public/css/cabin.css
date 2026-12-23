@@ -43,7 +43,7 @@
 .real-booking .tt-summary .tt-edit-link{display:block;text-align:center;margin:10px auto}
 .real-booking .tt-summary .real-total{padding:13px;border-radius:10px}
 .real-booking .tt-summary .real-total strong{font-size:22px}
-@container(max-width:640px){
+@container(max-width:500px){
 .real-booking .real-vehicle-may-bay.cabin{aspect-ratio:auto;background:#eaf5f8;border-radius:14px;padding:10px}
 .real-booking .cabin.real-vehicle-may-bay .real-seat-grid{position:static;grid-template-columns:repeat(3,1fr) 32px repeat(3,1fr);grid-template-rows:24px repeat(var(--rows),32px)}
 .real-booking .cabin.real-vehicle-may-bay .real-seat-grid>*{grid-area:var(--mobile)!important}
@@ -148,7 +148,7 @@
 .real-booking .cabin.real-vehicle-tau-hoa .real-vehicle-front{display:none}
 .rail-aisle{grid-area:3/1/4/-1;text-align:center;background:#e3f1f5;color:#355568;border-radius:10px;font-size:12px;line-height:20px}
 .real-booking .real-vehicle-tau-hoa .flow-seat{border-block:2px solid #d7eaf1}
-@container(max-width:640px){.rail-aisle{display:none}}
+@container(max-width:500px){.rail-aisle{display:none}}
 @media(max-width:700px){
 .real-booking .real-map{padding:12px}
 .real-booking .real-legend span:not(:first-child){border:0;padding:0}
@@ -173,7 +173,7 @@
 }
 
 /* Match the centre of the white aisle at y=149.5 on the 1048 x 298 artwork. */
-@container (min-width:641px){
+@container (min-width:501px){
 .real-booking .cabin.real-vehicle-may-bay .real-seat-grid{
     inset:17.95% 19.2% 17.61% 17.3%;
     grid-template-rows:repeat(3,minmax(0,1fr)) 20% repeat(3,minmax(0,1fr));
@@ -273,3 +273,10 @@
 .limo-nine .flow-seat>span:before,.limo-nine .flow-seat>span:after{content:"";position:absolute;border:2px solid var(--trim);background:var(--fabric);border-radius:6px}
 .limo-nine .flow-seat>span:before{inset:-4px 16% auto;height:20%;box-shadow:inset 0 -3px 0 #07647c20}
 .limo-nine .flow-seat>span:after{inset:37% -7px 10%;background:transparent;border-width:0 6px;box-shadow:0 0 0 1px var(--trim);clip-path:polygon(-5% -5%,12% -5%,12% 110%,88% 110%,88% -5%,105% -5%,105% 110%,-5% 110%)}
+
+/* Toa giường nằm vẽ giường, không vẽ ghế. */
+.real-booking .cabin.real-vehicle-tau-hoa.has-berths .flow-seat>span{position:relative;box-sizing:border-box;margin:auto;width:min(100%,74px);height:34px;padding:0 0 0 14px;background:#e3f6f9;border:1.5px solid #06617b;border-radius:7px}
+.real-booking .cabin.real-vehicle-tau-hoa.has-berths .flow-seat>span:before{content:"";position:absolute;inset:5px auto 5px 4px;width:9px;border:1px solid currentColor;border-radius:3px;background:#ffffff70}
+.real-booking .cabin.real-vehicle-tau-hoa.has-berths .flow-seat input:checked+span{background:#087487;color:white}
+.real-booking .cabin.real-vehicle-tau-hoa.has-berths .flow-seat.is-unavailable>span{background:#e3ebed;border-color:#738995;color:#526977}
+.real-booking.tau-hoa .real-legend>span{display:inline-flex;align-items:center;gap:8px}

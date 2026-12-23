@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     hideToast();
     document.getElementById(id).showModal();
   }
-  $$("[data-open]").forEach((button) => {
+  $$("[data-open]:not([data-open=columns])").forEach((button) => {
     button.addEventListener("click", () => {
       openModal(button.dataset.open);
     });
@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const labels = [
     "Mã đánh giá",
     "Khách hàng / Nhà cung cấp",
-    "Loại dịch vụ",
+    "Phương tiện",
     "Đánh giá",
     "Nội dung đánh giá",
     "Ngày gửi",
@@ -161,18 +161,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   options("#service", services);
   options("#method", ["Tất cả", "5,0 ★", "4,0 ★", "3,0 ★", "2,0 ★"]);
-  $("#choices").innerHTML = labels
-    .map(
-      (v, i) =>
-        '<label><input type="checkbox" checked ' +
-        (i === 1 ? 'id="booking"' : "disabled") +
-        ">" +
-        v +
-        ([0, 7].includes(i) ? " <small>Cố định</small>" : "") +
-        "</label>",
-    )
-    .join("");
-  const visible = (i) => i !== 1 || $("#booking").checked;
+  const hiddenFields = new Set();
+  const visible = i => !hiddenFields.has(String(i));
+  window.adminColumns('reviews', $('[data-open="columns"]'), labels.slice(0, -1), hiddenFields, draw);
   const btn = (id, value, label, on) =>
     "<button data-" +
     id +
@@ -192,10 +183,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function draw() {
     $("#options").hidden = true;
-    $("#visible").textContent =
-      "Hiển thị " +
-      labels.slice(0, 7).filter((_, i) => visible(i)).length +
-      "/7 cột";
     $("#tabs").innerHTML = services
       .map((v, i) => btn("tab", i, v, i === $("#service").selectedIndex))
       .join("");
@@ -209,7 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
             '"></i>' +
             v +
             "<b>" +
-            rows.filter((r) => !i || group(r) === i).length +
+            rows.filter((r) => (!$("#service").selectedIndex || $("#service").value === r[2].replace("lửa", "hỏa")) && (!i || group(r) === i)).length +
             "</b>",
           i === state,
         ),
@@ -254,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
             r
               .map((v, i) =>
                 visible(i)
-                  ? "<td>" +
+                  ? `<td data-field="${i}">` +
                     (i === 6
                       ? '<span class="badge g' + group(r) + '">' + v + "</span>"
                       : i === 3
@@ -290,9 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
       '" ' +
       (page === 1 ? "disabled" : "") +
       ">‹</button>" +
-      Array.from({ length: max }, (_, i) =>
-        btn("page", i + 1, i + 1, page === i + 1),
-      ).join("") +
+      window.AdminPagination.buttons(page, max, btn) +
       '<button data-page="' +
       (page + 1) +
       '" ' +
@@ -434,11 +419,6 @@ document.addEventListener("DOMContentLoaded", () => {
     state = 0;
     setTimeout(() => filter(), 0);
   };
-  $("#booking").onchange = draw;
-  $("#restore").onclick = () => {
-    $("#booking").checked = true;
-    draw();
-  };
   $("#tabs").onclick = (e) => {
     const b = e.target.closest("button");
     if (b) {
@@ -459,6 +439,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const menu = $("#options");
+  // Mở ngay dưới nút ba chấm; hết chỗ thì mở lên trên, không tràn khỏi màn hình.
+  function placeMenu(button) {
+    const r = button.getBoundingClientRect();
+    const below = r.bottom + 4;
+    const fits = below + menu.offsetHeight <= innerHeight - 8;
+    menu.style.top = (fits ? below : Math.max(8, r.top - menu.offsetHeight - 4)) + "px";
+    menu.style.left = Math.max(8, Math.min(r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!e.target.closest("#options,[data-more]")) menu.hidden = true;
@@ -493,7 +481,10 @@ document.addEventListener("DOMContentLoaded", () => {
         menu.querySelector('[data-action="approve"]').hidden = group(r) === 2;
         menu.querySelector('[data-action="hide"]').hidden = group(r) === 3;
         menu.hidden = wasOpen;
-        if(!wasOpen) menu.querySelector('button:not([hidden])')?.focus({preventScroll:true});
+        if (!wasOpen) {
+          placeMenu(b);
+          menu.querySelector('button:not([hidden])')?.focus({preventScroll:true});
+        }
       }
     }
   });

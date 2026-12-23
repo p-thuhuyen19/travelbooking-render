@@ -43,6 +43,13 @@
         if (target.hasAttribute('data-bd-qr')) {
             if (!dialog.open) {
                 qrTrigger = target;
+                // Trang đơn thật có thể có nhiều vé: đưa đúng mã vừa bấm vào khung phóng to.
+                const slot = dialog.querySelector('[data-bd-dialog-qr]');
+                if (slot) {
+                    slot.innerHTML = target.querySelector('svg')?.outerHTML || '';
+                    dialog.querySelector('[data-bd-dialog-code]').textContent = target.dataset.code;
+                    dialog.querySelector('[data-bd-dialog-name]').textContent = target.dataset.name;
+                }
                 dialog.showModal();
             }
         } else if (target.hasAttribute('data-bd-copy')) {

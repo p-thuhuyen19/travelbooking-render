@@ -26,13 +26,13 @@ Script tạo khóa và mật khẩu riêng nếu chưa có .env. Giữ lại .en
 | Chăm sóc khách hàng | cskh@gmail.com | cskh123@ |
 | Kế toán | ketoan@gmail.com | ketoan123@ |
 
-Thanh toán dùng chế độ mô phỏng. Giữ email và SMS ở chế độ ghi log để tránh gửi tới địa chỉ mẫu. Google và Facebook cần khóa OAuth riêng và địa chỉ callback đúng cổng. Không công khai máy chủ có các tài khoản mẫu.
+Khi chưa điền khóa MoMo, VNPay trong .env, thanh toán chạy ở chế độ mô phỏng. Email và SMS mặc định chỉ ghi log để tránh gửi tới địa chỉ mẫu; muốn gửi vé điện tử thật, điền các dòng MAIL_ trong .env. Google và Facebook cần khóa OAuth riêng và địa chỉ callback đúng cổng. Không công khai máy chủ có các tài khoản mẫu.
 
 ## Dữ liệu trình diễn
 
-Khi volume MySQL trống, Docker nhập `database/presentation.sql`. Sau đó setup chạy `PresentationAccountsSeeder` để tạo lịch bảy ngày và dữ liệu mẫu trong `web_dulich_compact`. Chọn ngày đi theo `TRAVEL_DEMO_DATE` trong .env. Ngày mặc định là 25/12/2026 hoặc ngày mai nếu cài muộn hơn.
+Khi volume MySQL trống, Docker nhập `database/presentation.sql`. Sau đó setup chạy các migration trong `database/migrations` và `PresentationAccountsSeeder` để tạo lịch bảy ngày và dữ liệu mẫu trong `web_dulich_compact`. Chọn ngày đi theo `TRAVEL_DEMO_DATE` trong .env. Ngày mặc định là 25/12/2026 hoặc ngày mai nếu cài muộn hơn.
 
-Với bản cài mới, mục tiêu là 25 khách hàng, 8 nhân viên, 60 đơn và 20 đánh giá. Đơn chưa thanh toán có thời hạn giữ ghế 15 phút. Số liệu Dashboard phụ thuộc khoảng ngày lọc. Dữ liệu được tạo tại máy người cài, không kèm phiên đăng nhập hoặc bản sao database cá nhân.
+Với bản cài mới, mục tiêu là 25 khách hàng, 8 nhân viên, 60 đơn và 20 đánh giá. Ghế được khóa 5 phút khi chọn, 10 phút khi điền thông tin và 15 phút khi thanh toán, tối đa 30 phút nếu mở mã MoMo hoặc VNPay. Số liệu Dashboard phụ thuộc khoảng ngày lọc. Dữ liệu được tạo tại máy người cài, không kèm phiên đăng nhập hoặc bản sao database cá nhân.
 
 Để bổ sung dữ liệu trên bản demo đã cài đúng schema, sao lưu trước rồi chạy lệnh sau khi app và db đang hoạt động.
 

@@ -166,9 +166,7 @@ body:has(.offer-detail-dialog[open]) { overflow: hidden; }
     background: #094d5c;
 }
 .portal-page .offer-detail-dialog .offer-popup-copy.is-copied {
-    background: #879ca5;
-    opacity: 1;
-    cursor: default;
+    background: #08794b;
 }
 .portal-page .offer-popup-status {
     color: #466175;

@@ -119,12 +119,12 @@ final class PresentationAccountsSeeder extends Seeder
         $email = $login.'@gmail.com';
         $password = $login.'123@';
         $row = DB::table('TAIKHOAN')->where('Email', $email)->lockForUpdate()->first();
+        $staff = [
+            'operations' => ['Trần Tuấn Minh', 'Điều hành', '0900000196'],
+            'support' => ['Lê Thủy An', 'Chăm sóc khách hàng', '0900000197'],
+            'accounting' => ['Vũ Ngọc Hà', 'Kế toán', '0900000198'],
+        ];
         if (! $row) {
-            $staff = [
-                'operations' => ['Trần Tuấn Minh', 'Điều hành', '0900000196'],
-                'support' => ['Lê Thủy An', 'Chăm sóc khách hàng', '0900000197'],
-                'accounting' => ['Vũ Ngọc Hà', 'Kế toán', '0900000198'],
-            ];
             if ($staffRole) {
                 [$name,$label,$phone] = $staff[$staffRole];
             }
@@ -152,6 +152,11 @@ final class PresentationAccountsSeeder extends Seeder
             ->where('n.account_id', $row->MaTaiKhoan)->where('n.Email', $email)->where('n.TrangThai', 'Active')
             ->where('r.role_code', $staffRole)->exists()) {
             throw new RuntimeException("Unexpected staff role: $login");
+        }
+        // Bản seed cũ lưu tên và chức vụ mất dấu ("Tr?n Tu?n Minh"). Chỉ sửa khi còn đúng lỗi đó.
+        if ($staffRole && str_contains($row->HoTen, '?')) {
+            DB::table('TAIKHOAN')->where('MaTaiKhoan', $row->MaTaiKhoan)->update(['HoTen' => $staff[$staffRole][0]]);
+            DB::table('NHANVIEN')->where('account_id', $row->MaTaiKhoan)->update(['HoTen' => $staff[$staffRole][0], 'VaiTro' => $staff[$staffRole][1]]);
         }
         if (! Hash::check($password, $row->MatKhauHash)) {
             throw new RuntimeException("Existing account, password left unchanged: $login");

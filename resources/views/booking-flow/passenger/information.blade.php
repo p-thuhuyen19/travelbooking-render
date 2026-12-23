@@ -143,6 +143,7 @@
 <div class="promo-input"><input id="coupon" name="coupon" maxlength="30" value="{{ $value('coupon') }}" placeholder="Không bắt buộc"></div>
 <small>Ưu đãi được kiểm tra khi tạo đơn.</small></div>
 <div class="total-box" aria-live="polite"><span>Tạm tính</span><strong data-base-fare="{{ $fare+$extra }}">{{ $money($fare+$extra) }}</strong></div>
+@if($hold !== null)<p class="seat-hold" data-seat-hold="{{ $hold }}" data-late="Đã hết giờ giữ ghế. Bạn vẫn tiếp tục được nếu chưa ai chọn ghế này." role="timer">Giữ ghế cho bạn còn <b></b></p>@endif
 <button type="submit" class="continue-btn tt-pay-button">Tiếp tục thanh toán</button>
 <button type="submit" class="edit-seats" name="intent" value="edit-seats" formnovalidate>Đổi ghế</button>
 </aside>

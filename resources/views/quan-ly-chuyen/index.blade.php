@@ -37,7 +37,7 @@
     <header class="rt-header">
         <div><h1>Quản lý chuyến</h1><p>@if(request('next24'))Dashboard · Lịch chuyến trong 24 giờ · <a href="{{ route('transport-trips.index') }}">Xem tất cả</a>@else Quản lý lịch trình, trạng thái và thông tin vận hành của từng chuyến đi.@endif</p></div>
         <img class="rt-plane" src="{{ asset('images/dashboard/plane.png') }}" alt="">
-        <nav class="rt-tabs" aria-label="Loại phương tiện">
+        <nav class="rt-tabs" aria-label="Phương tiện">
             @foreach(['all' => ['grid', 'Tất cả'], 'Bus' => ['bus', 'Xe khách'], 'Train' => ['train', 'Tàu hỏa'], 'Flight' => ['plane', 'Máy bay']] as $value => [$name, $label])
                 <button type="button" data-service="{{ $value }}" class="{{ $value === 'all' ? 'selected' : '' }}" aria-pressed="{{ $value === 'all' ? 'true' : 'false' }}">{{ $icon($name) }}{{ $label }}</button>
             @endforeach
@@ -61,10 +61,10 @@
                 <span>{{ $label }}</span><strong data-count="{{ $value }}">0</strong>
             </button>
         @endforeach
-        <button class="rt-button rt-primary" type="button" id="ct-add">+ Thêm chuyến</button>
+        <button class="rt-button rt-primary" type="button" id="ct-add"><svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M2 8h12"/></svg> Thêm chuyến</button>
     </section>
     <form class="rt-filters ct-filters" id="ct-filters">
-        <label>Tìm chuyến<input id="ct-search" type="search" placeholder="Mã chuyến, hành trình, nhà cung cấp…" maxlength="120"></label>
+        <label>Tìm chuyến<span class="au-filter-search"><x-icon name="search" :size="16" /><input id="ct-search" type="search" placeholder="Mã chuyến, hành trình, nhà cung cấp…" maxlength="120"></span></label>
         <label>Tuyến<select id="ct-route-filter"><option value="">Tất cả</option></select></label>
         <label>Ngày khởi hành<input id="ct-date-filter" type="date"></label>
         <label>Nhà cung cấp<select id="ct-supplier-filter"><option value="">Tất cả</option></select></label>
@@ -75,6 +75,7 @@
         <div class="rt-list-heading">
             <div class="rt-result"><strong id="ct-result">0 chuyến phù hợp</strong><span id="ct-selected"></span><button class="rt-text-button" type="button" id="ct-clear" hidden>Bỏ chọn</button></div>
             <div class="rt-tools">
+                <button class="rt-button" type="button" data-import-open><svg class="rt-ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>Nhập từ Excel</button>
                 <button class="rt-button" type="button" id="ct-export">{{ $icon('download') }}Xuất danh sách</button>
                 <button class="rt-button" type="button" id="ct-columns">{{ $icon('columns') }}Cột hiển thị</button>
             </div>
@@ -106,11 +107,10 @@
         </header>
         <div class="ct-editor-body">
             <h3>Tuyến *</h3><label class="ct-sr" for="ct-route">Tuyến</label><select id="ct-route" required></select>
-            <h3>Dịch vụ &amp; nhà cung cấp</h3>
-            <div class="rt-form-grid"><label>Loại dịch vụ<input id="ct-service" readonly></label><label>Nhà cung cấp<input id="ct-supplier" readonly></label></div>
+            <h3>Phương tiện &amp; nhà cung cấp</h3>
+            <div class="rt-form-grid"><label>Phương tiện<input id="ct-service" readonly></label><label>Nhà cung cấp<input id="ct-supplier" readonly></label><label>Biển số / Số hiệu *<input id="ct-plate" required maxlength="30"></label></div>
             <h3>Lịch trình</h3>
             <div class="rt-form-grid">
-                <label>Biển số / Số hiệu *<input id="ct-plate" required maxlength="30"></label>
                 <label>Ngày khởi hành *<input id="ct-date" type="date" required></label>
                 <label>Giờ đi *<input id="ct-depart" type="time" required></label>
                 <label>Ngày đến *<input id="ct-arrival-date" type="date" required></label>
@@ -139,11 +139,7 @@
     <p id="ct-confirm-text"></p>
     <footer class="rt-dialog-actions"><button class="rt-button" type="button" data-close>Quay lại</button><button class="rt-button rt-danger" id="ct-confirm-save" type="button">Xác nhận</button></footer>
 </dialog>
-<dialog class="rt-dialog rt-column-dialog" id="ct-column-dialog" aria-labelledby="ct-column-title">
-    <header class="rt-dialog-heading"><h2 id="ct-column-title">Cột hiển thị</h2><button class="rt-close" type="button" data-close aria-label="Đóng">×</button></header>
-    <div class="rt-column-options" id="ct-column-options"></div>
-    <footer class="rt-dialog-actions"><button class="rt-button rt-primary" type="button" data-close>Xong</button></footer>
-</dialog>
+
 <div class="rt-toast" id="ct-toast" role="status" hidden></div>
 <script>
 window.baoLoiTrangChuyen = function (message) {
@@ -172,4 +168,5 @@ window.chayTrangChuyen = function () {
 };
 </script>
 <script src="{{ asset('js/quan-ly-chuyen.js') }}?v={{ filemtime(public_path('js/quan-ly-chuyen.js')) }}" defer onload="chayTrangChuyen()" onerror="baoLoiTrangChuyen('Không tải được public/js/quan-ly-chuyen.js. Kiểm tra tên file và thư mục public/js.')"></script>
+@include('partials.import', ['module' => 'transport-trips', 'noun' => 'chuyến'])
 @endsection

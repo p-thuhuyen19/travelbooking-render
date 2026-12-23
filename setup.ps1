@@ -24,6 +24,9 @@ function Invoke-TravelCompose {
 Invoke-TravelCompose build app
 Invoke-TravelCompose up -d --wait db
 Invoke-TravelCompose run --rm --no-deps app composer install --prefer-dist --no-interaction --no-progress
+# Bo sung cac bang moi hon file presentation.sql. Chay lai nhieu lan khong sao.
+$migrations = Get-ChildItem database/migrations/2026_12_*.php | Sort-Object Name | ForEach-Object { "--path=database/migrations/$($_.Name)" }
+Invoke-TravelCompose run --rm --no-deps app php artisan migrate --force @migrations
 Invoke-TravelCompose run --rm --no-deps app php artisan db:seed --class=PresentationAccountsSeeder --no-interaction
 Invoke-TravelCompose up -d app scheduler
 Invoke-TravelCompose port app 8000

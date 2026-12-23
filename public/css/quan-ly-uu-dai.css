@@ -21,7 +21,7 @@ body.admin-unified .offer-management .stat-card:is([aria-current],:hover) {
 #offerTable [data-column=period] { width:14% }
 #offerTable [data-column=status] { width:12%; text-align:center }
 #offerTable :is([data-column=discount],[data-column=minimum],[data-column=period]) { white-space:normal; line-height:1.25 }
-#offerTable .icon-button { display:inline-flex; vertical-align:middle }
+#offerTable .icon-button { display:inline-flex; align-items:center; justify-content:center; vertical-align:middle }
 .offer-dialog { margin:auto; width:min(640px,94vw); max-height:90vh; border:0; border-radius:15px; padding:0; color:#173650 }
 .offer-dialog::backdrop { background:#09223966 }
 .offer-dialog h2 { font-size:19px; overflow-wrap:anywhere }

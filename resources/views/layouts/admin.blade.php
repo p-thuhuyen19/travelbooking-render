@@ -8,6 +8,8 @@
     <title>@yield('title', 'Dashboard') · TravelBooking</title>
     <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin-columns.css') }}?v={{ filemtime(public_path('css/admin-columns.css')) }}">
+    <script src="{{ asset('js/admin-columns.js') }}?v={{ filemtime(public_path('js/admin-columns.js')) }}"></script>
     <script>window.TravelCalendarToday = @json(now('Asia/Ho_Chi_Minh')->toDateString());</script>
     <link rel="stylesheet" href="{{ asset('css/admin-site-selects.css') }}?v={{ filemtime(public_path('css/admin-site-selects.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-site-dates.css') }}?v={{ filemtime(public_path('css/admin-site-dates.css')) }}">
@@ -20,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin-components.css') }}?v={{ filemtime(public_path('css/admin-components.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-account.css') }}?v={{ filemtime(public_path('css/admin-account.css')) }}">
 </head>
-<body class="admin-unified" data-plane="{{ asset('images/dashboard/plane.png') }}">
+<body class="admin-unified" data-column-account="{{ auth('travel')->id() }}"  data-plane="{{ asset('images/dashboard/plane.png') }}">
 @php
     $img = asset('images/dashboard');
     $menu = [
@@ -28,6 +30,7 @@
         ['nav-route', 'Quản lý tuyến', 'transport-routes.index', request()->routeIs('transport-routes.*')],
         ['nav-trips', 'Quản lý chuyến', 'transport-trips.index', request()->routeIs('transport-trips.*')],
         ['nav-orders', 'Quản lý đặt dịch vụ', 'admin.orders.index', request()->routeIs('admin.orders.*')],
+        ['nav-ticket', 'Quản lý vé', 'admin.ve.index', request()->routeIs('admin.ve.*')],
         ['nav-supplier', 'Quản lý nhà cung cấp', 'admin.nha-cung-cap.index', request()->routeIs('admin.nha-cung-cap.*')],
         ['nav-users', 'Quản lý khách hàng', 'admin.khach-hang.index', request()->routeIs('admin.khach-hang.*')],
         ['nav-payment', 'Quản lý thanh toán', 'admin.payments.index', request()->routeIs('admin.payments.*')],

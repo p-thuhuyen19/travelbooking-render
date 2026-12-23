@@ -88,7 +88,7 @@
     function validate() {
         let valid = true;
         if (expired()) { toast('Phiên thanh toán đã hết hạn. Tải lại trang để kiểm tra lại đơn.'); return false; }
-        if (method.value === 'card') {
+        if (method.value === 'card' && $('card-number')) {
             const number = $('card-number').value.replace(/\s/g, '');
             valid = error($('card-number'), number === '4242424242424242' ? '' : 'Sử dụng số thẻ thử nghiệm 4242 4242 4242 4242.') && valid;
             valid = error($('card-name'), $('card-name').value.trim() ? '' : 'Vui lòng nhập tên chủ thẻ thử nghiệm.') && valid;
@@ -113,14 +113,17 @@
         selectMethod(method.value);
         all('[data-method]').forEach(button => button.addEventListener('click', () => { if (!submitting) selectMethod(button.dataset.method); }));
         all('[id^="card-"]').filter(input => input.tagName === 'INPUT').forEach(input => input.addEventListener('input', () => error(input, '')));
-        $('card-number').addEventListener('input', event => {
+        $('card-number')?.addEventListener('input', event => {
             event.target.value = event.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
         });
         $('agree').addEventListener('change', () => { if ($('agree').checked) $('agreement-error').hidden = true; });
         form.addEventListener('submit', event => {
             if (submitting) { event.preventDefault(); return; }
             if (!validate()) { event.preventDefault(); return; }
-            if (confirmed) {
+            // Cổng thật: gửi thẳng lên server, không mở QR mô phỏng.
+            const real = (method.value === 'card' && form.dataset.vnpay === '1') || (method.value === 'bank' && form.dataset.bank === '1') || (method.value === 'wallet'
+                && form.dataset[form.querySelector('[name="vi_demo"]:checked')?.value] === '1');
+            if (confirmed || real) {
                 submitting = true;
                 clearInterval(timer);
                 payButton.disabled = true;
@@ -185,8 +188,9 @@
             clearInterval(expiryTimer);
             const refreshExpiry = () => {
                 const remaining = Math.max(0, Math.ceil((Number(form.dataset.expires) * 1000 - Date.now()) / 1000));
-                $('payment-expiry').textContent = remaining ? 'Phiên thanh toán còn ' + Math.ceil(remaining / 60) + ' phút.' : 'Phiên đã hết hạn. Tải lại trang để kiểm tra và tiếp tục.';
+                $('payment-expiry').textContent = remaining ? 'Giữ ghế cho bạn còn ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0') : 'Phiên đã hết hạn. Tải lại trang để kiểm tra và tiếp tục.';
                 $('payment-renew').hidden = remaining > 0;
+                if (remaining === 60) window.seatWarn?.('Còn 1 phút giữ ghế. Bấm thanh toán ngay để ghế được giữ thêm.');
                 if (!remaining) {
                     clearInterval(timer); clearInterval(resendTimer);
                     all('.tt-auth-dialog[open]').forEach(dialog => dialog.close());

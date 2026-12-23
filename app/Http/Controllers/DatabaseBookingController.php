@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\BookingService;
+use App\Services\SeatHold;
 use App\Services\Catalog;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -68,11 +69,32 @@ class DatabaseBookingController extends Controller
             'outbound' => (int)$out->MaChuyen, 'return_trip' => $back ? (int)$back->MaChuyen : null,
             'count' => $count, 'class' => $class, 'selected' => [],
         ];
+        // Mỗi khách chỉ giữ ghế cho một lượt chọn: đổi chuyến thì nhả ghế cũ.
+        if (($old = $request->session()->get('database_booking.key')) && $old !== $flow['key']) SeatHold::release($old);
         $flow['searchUrl'] = $this->searchUrl($out, $count, $back, $class);
         $flow['seatUrl'] = route('chon-ghe.index', $type).'?'.http_build_query(['outbound'=>$flow['outbound'],'return_trip'=>$flow['return_trip'],'passengers'=>$count,'seat'=>$class]);
         $request->session()->put('database_booking', $flow);
         $legs = $this->legs($flow, $catalog);
-        return view('booking-flow.seats', compact('flow', 'legs', 'type'));
+        $hold = SeatHold::remaining($flow['key']);
+        return view('booking-flow.seats', compact('flow', 'legs', 'type', 'hold'));
+    }
+
+    /** Khách bấm chọn hoặc bỏ chọn một ghế trên sơ đồ. */
+    public function hold(Request $request)
+    {
+        $data = $request->validate(['flow_key' => 'required|string', 'trip' => 'required|integer', 'seat' => 'required|integer', 'on' => 'required|boolean']);
+        $flow = $request->session()->get('database_booking');
+        abort_unless($flow && hash_equals($flow['key'], $data['flow_key']) && in_array((int)$data['trip'], [$flow['outbound'], $flow['return_trip']], true), 419);
+        abort_if($request->session()->has('database_booking_orders.'.$flow['key']), 409);
+        if ($data['on']) SeatHold::take($flow['key'], [(int)$data['trip'] => [(int)$data['seat']]], $flow['count']);
+        else SeatHold::release($flow['key'], (int)$data['trip'], (int)$data['seat']);
+        return response()->json(['remaining' => SeatHold::remaining($flow['key'])]);
+    }
+
+    private function selection(array $flow, array $selected): array
+    {
+        return array_filter([$flow['outbound'] => array_map('intval', $selected['seats'] ?? [])]
+            + ($flow['return_trip'] ? [$flow['return_trip'] => array_map('intval', $selected['return_seats'] ?? [])] : []));
     }
 
     private function legs(array $flow, Catalog $catalog): array
@@ -80,11 +102,12 @@ class DatabaseBookingController extends Controller
         $legs = [];
         foreach (array_filter([$flow['outbound'], $flow['return_trip']]) as $index => $id) {
             $trip = $this->trip($id, $catalog);
-            $seats = $catalog->seats($id);
+            $seats = $catalog->seats($id, $flow['key']);
             if ($flow['class'] !== '') $seats = $seats->where('LoaiGhe', $flow['class']);
             $className = $seats->pluck('LoaiGhe')->unique()
                 ->map(fn($value) => \App\Support\SeatClassLabels::label($value))->join(', ');
-            $legs[] = ['trip' => $trip, 'seats' => $seats, 'className' => $className, 'label' => $index ? 'Lượt về' : 'Lượt đi', 'field' => $index ? 'return_seats' : 'seats'];
+            $legs[] = ['trip' => $trip, 'seats' => $seats, 'className' => $className, 'label' => $index ? 'Lượt về' : 'Lượt đi', 'field' => $index ? 'return_seats' : 'seats',
+                'mine' => SeatHold::ready() ? SeatHold::mine($flow['key'], $id) : null];
         }
         return $legs;
     }
@@ -105,6 +128,13 @@ class DatabaseBookingController extends Controller
         $flow = $this->context($request, $type);
         $selected = $request->validate(['seats'=>'required|array|max:9','seats.*'=>'required|integer|distinct','return_seats'=>'nullable|array|max:9','return_seats.*'=>'integer|distinct']);
         $this->validateSeats($flow, $selected, $catalog);
+        $seats = $this->selection($flow, $selected);
+        foreach ($seats as $trip => $ids) SeatHold::release($flow['key'], $trip, null, $ids);
+        // Đi tới đi lui giữa hai trang trong cùng một lượt giữ không được thêm giờ.
+        $continued = !empty($flow['form_started']) && SeatHold::remaining($flow['key']) > 0;
+        SeatHold::take($flow['key'], $seats, $flow['count']);
+        if (!$continued) SeatHold::restart($flow['key']);
+        $flow['form_started'] = true;
         $flow['selected'] = $selected;
         $request->session()->put('database_booking', $flow);
         return redirect()->route('dien-thong-tin.index', ['phuongTien'=>$type,'flow'=>$flow['key']]);
@@ -115,7 +145,12 @@ class DatabaseBookingController extends Controller
         $flow = $this->context($request, $type);
         if ($id = $request->session()->get('database_booking_orders.'.$flow['key'])) return redirect()->route('booking.payment', compact('id'));
         if (empty($flow['selected'])) return redirect($flow['seatUrl']);
-        $this->validateSeats($flow, $flow['selected'], $catalog);
+        try {
+            $this->validateSeats($flow, $flow['selected'], $catalog);
+        } catch (ValidationException $error) {
+            // Ghế đã mất thì về sơ đồ chọn lại; quay lại chính trang này sẽ lặp vô tận.
+            return redirect($flow['seatUrl'])->withErrors($error->errors());
+        }
         $legs = $this->legs($flow, $catalog);
         $draft=$request->session()->get('booking_drafts.'.$flow['key'],[]);
         if (($draft['saved_at']??0)<time()-1800) $draft=[];
@@ -131,7 +166,8 @@ class DatabaseBookingController extends Controller
             ->whereIn('t.MaTuyen', collect($legs)->pluck('trip.MaTuyen'))
             ->pluck('d.ChinhSach', 't.MaTuyen');
 
-        return view('thong-tin-hanh-khach-'.$type, compact('flow','legs','type','draft','policies'));
+        $hold = SeatHold::ready() ? SeatHold::remaining($flow['key']) : null;
+        return view('thong-tin-hanh-khach-'.$type, compact('flow','legs','type','draft','policies','hold'));
     }
 
     public function store(Request $request, string $type, Catalog $catalog, BookingService $bookings)
@@ -192,9 +228,15 @@ class DatabaseBookingController extends Controller
             'contact_name.regex'=>'Họ tên liên hệ không hợp lệ.',
             'passengers.*.nationality.regex'=>'Quốc tịch không hợp lệ.',
         ]);
-        $this->validateSeats($flow, $flow['selected'], $catalog);
         try {
-            $id = $bookings->create($data + ['outbound'=>$flow['outbound'],'return_trip'=>$flow['return_trip']] + $flow['selected'], $request->user()?->getKey());
+            $this->validateSeats($flow, $flow['selected'], $catalog);
+        } catch (ValidationException $error) {
+            // Giữ lại thông tin đã điền để khách chỉ phải chọn ghế khác.
+            $request->session()->put('booking_drafts.'.$flow['key'], $request->only(['contact_name','contact_email','contact_phone','coupon','extras','passengers'])+['saved_at'=>time()]);
+            return redirect($flow['seatUrl'])->withErrors($error->errors());
+        }
+        try {
+            $id = $bookings->create($data + ['outbound'=>$flow['outbound'],'return_trip'=>$flow['return_trip'],'hold_key'=>$flow['key']] + $flow['selected'], $request->user()?->getKey());
         } catch (\Illuminate\Database\QueryException $error) {
             if (in_array($error->errorInfo[1] ?? 0, [1062,1644], true)) $this->fail('Chuyến hoặc ghế vừa thay đổi. Vui lòng kiểm tra lại lựa chọn.');
             throw $error;
@@ -213,13 +255,41 @@ class DatabaseBookingController extends Controller
         return $order;
     }
 
+    private static function duration(int $minutes): string
+    {
+        return trim(intdiv($minutes,60).' giờ '.($minutes%60 ? ($minutes%60).' phút' : ''));
+    }
+
+    /** Các lượt đi/về để in trên thẻ hành trình. */
+    private function ticketLegs(iterable $journeys): array
+    {
+        $legs=[];
+        foreach($journeys as $journey){
+            $trip=$journey->trip;
+            $seats=DB::table('CHITIETDATVE as d')->join('GHE as g','g.MaGhe','=','d.MaGhe')->where('d.MaHanhTrinh',$journey->MaHanhTrinh)->get(['g.KyHieuGhe','g.KhoangToa','g.LoaiGhe']);
+            $start=CarbonImmutable::parse($trip->ThoiGianKhoiHanh,'UTC')->setTimezone('Asia/Ho_Chi_Minh');$end=CarbonImmutable::parse($trip->ThoiGianDen,'UTC')->setTimezone('Asia/Ho_Chi_Minh');
+            $legs[]=['ten'=>$trip->TenNhaCungCap,'soHieu'=>$trip->KyHieuChuyen,'nhan'=>$journey->ChieuDi==='Outbound'?'Lượt đi':'Lượt về','tu'=>$trip->NoiDi,'den'=>$trip->NoiDen,
+                'ngayHienThi'=>$start->format('d/m/Y'),'gioDi'=>$start->format('H:i'),'gioDen'=>$end->format('H:i'),'thoiLuong'=>self::duration((int)$start->diffInMinutes($end)),'hang'=>$seats->pluck('LoaiGhe')->unique()->map(fn($class)=>\App\Support\SeatClassLabels::label($class))->join(', '),
+                'thongTinGhe'=>$seats->map(fn($s)=>(!empty($s->KhoangToa)?'Toa '.$s->KhoangToa.' · ':'').'Ghế '.$s->KyHieuGhe)->join(', ')];
+        }
+        return $legs;
+    }
+
     public function payment(Request $request, int $id, BookingService $bookings, Catalog $catalog)
     {
         $this->order($request, $id);
         $bookings->expire();
         $order = $this->order($request, $id);
         if ($order->TrangThai !== 'PendingConfirmation') return redirect()->route('booking.result', compact('id'));
-        [$journeys, $expires, $ve, $dichVu] = $this->ticketData($order, $catalog);
+        $journeys = DB::table('HANHTRINH')->where('MaDon',$id)->orderBy('MaHanhTrinh')->get();
+        foreach ($journeys as $journey) $journey->trip = $catalog->tripQuery()->where('c.MaChuyen',$journey->MaChuyen)->first();
+        $expires = DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->min('HetHanGiuGhe');
+        $dichVu = self::TYPES[$order->LoaiPhuongTien];
+        $names=['may-bay'=>['Máy bay','plane'],'xe-khach'=>['Xe khách','bus'],'tau-hoa'=>['Tàu hỏa','train']];
+        $legs=$this->ticketLegs($journeys);
+        $ve=['tieuDe'=>'Thanh toán vé '.mb_strtolower($names[$dichVu][0]),'icon'=>$names[$dichVu][1],'chinhSach'=>'Điều kiện đặt vé','luot'=>$legs,
+            'chiTietGia'=>['Tiền vé'=>(int)$order->TienVe,'Thuế'=>(int)$order->Thue,...\App\Support\PassengerExtras::breakdown($order),'Ưu đãi'=>-(int)$order->TienGiam],
+            'tongTien'=>(int)$order->TongTien,'chonUrl'=>route('booking.show',$id)];
         $expiresAt=$expires?CarbonImmutable::parse($expires,'UTC')->timestamp:time();$maDatCho=$order->MaTraCuu;$token=(string)$id;
         return view('booking-flow.payment', compact('order','journeys','expires','ve','dichVu','expiresAt','maDatCho','token'));
     }
@@ -229,56 +299,35 @@ class DatabaseBookingController extends Controller
         $this->order($request, $id);
         $request->merge(['method'=>$request->input('method')??(['card'=>'Card','wallet'=>'EWallet','bank'=>'BankTransfer'][$request->input('phuong_thuc','')]??null),'agree'=>$request->input('agree',$request->input('dong_y'))]);
         $rules=['method'=>'required|in:Card,BankTransfer,EWallet','agree'=>'accepted'];
-        if($request->input('phuong_thuc')==='card')$rules['otp_demo']='required|in:123456';
+        // Có VNPay thì thẻ nhập ở trang VNPay, web không nhận số thẻ hay OTP.
+        if($request->input('phuong_thuc')==='card' && !config('services.vnpay.hash_secret'))$rules['otp_demo']='required|in:123456';
         $data = $request->validate($rules);
+        // Có khóa trong .env thì dùng cổng thật; chưa có thì vẫn thanh toán mô phỏng.
+        if ($data['method'] === 'BankTransfer' && config('services.sepay.key')) return redirect()->route('sepay.qr', $id);
+        if ($data['method'] === 'EWallet' && $request->input('vi_demo') === 'momo' && config('services.momo.secret_key')) return MomoController::start($id, $bookings);
+        if (config('services.vnpay.hash_secret')) {
+            if ($data['method'] === 'Card') return VnpayController::start($request, $id, $bookings, $request->input('loai_the') === 'quoc-te' ? 'INTCARD' : 'VNBANK');
+            if ($data['method'] === 'EWallet' && $request->input('vi_demo') === 'vnpay') return VnpayController::start($request, $id, $bookings);
+            // Chưa bật SePay thì chuyển khoản đi qua trang ngân hàng của VNPay.
+            if ($data['method'] === 'BankTransfer') return VnpayController::start($request, $id, $bookings, 'VNBANK');
+        }
         $bookings->payLocal($id, $data['method']);
         return redirect()->route('booking.result', compact('id'));
-    }
-
-    private function ticketData(object $order, Catalog $catalog): array
-    {
-        $id = $order->MaDon;
-        $journeys = DB::table('HANHTRINH')->where('MaDon',$id)->orderBy('MaHanhTrinh')->get();
-        foreach ($journeys as $journey) $journey->trip = $catalog->tripQuery()->where('c.MaChuyen',$journey->MaChuyen)->first();
-        $expires = DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->min('HetHanGiuGhe');
-        $dichVu = self::TYPES[$order->LoaiPhuongTien];
-        $names=['may-bay'=>['Máy bay','plane'],'xe-khach'=>['Xe khách','bus'],'tau-hoa'=>['Tàu hỏa','train']];
-        $legs=[];
-        foreach($journeys as $journey){
-            $trip=$journey->trip;
-            $seats=DB::table('CHITIETDATVE as d')->join('GHE as g','g.MaGhe','=','d.MaGhe')->where('d.MaHanhTrinh',$journey->MaHanhTrinh)->get(['g.KyHieuGhe','g.KhoangToa','g.LoaiGhe']);
-            $start=CarbonImmutable::parse($trip->ThoiGianKhoiHanh,'UTC')->setTimezone('Asia/Ho_Chi_Minh');$end=CarbonImmutable::parse($trip->ThoiGianDen,'UTC')->setTimezone('Asia/Ho_Chi_Minh');
-            $minutes = (int) $start->diffInMinutes($end);
-            $legs[]=['thoiLuong'=>trim(($minutes >= 60 ? intdiv($minutes,60).' giờ ' : '').($minutes % 60 ? ($minutes % 60).' phút' : '')), 'ten'=>$trip->TenNhaCungCap,'soHieu'=>$trip->KyHieuChuyen,'nhan'=>$journey->ChieuDi==='Outbound'?'Lượt đi':'Lượt về','tu'=>$trip->NoiDi,'den'=>$trip->NoiDen,
-                'ngayHienThi'=>$start->format('d/m/Y'),'gioDi'=>$start->format('H:i'),'gioDen'=>$end->format('H:i'),'hang'=>$seats->pluck('LoaiGhe')->unique()->map(fn($class)=>\App\Support\SeatClassLabels::label($class))->join(', '),
-                'thongTinGhe'=>$seats->map(fn($s)=>(!empty($s->KhoangToa)?'Toa '.$s->KhoangToa.' · ':'').'Ghế '.$s->KyHieuGhe)->join(', ')];
-        }
-        $ve=['tieuDe'=>'Thanh toán vé '.mb_strtolower($names[$dichVu][0]),'icon'=>$names[$dichVu][1],'chinhSach'=>'Điều kiện đặt vé','luot'=>$legs,
-            'chiTietGia'=>['Tiền vé'=>(int)$order->TienVe,'Thuế'=>(int)$order->Thue,...\App\Support\PassengerExtras::breakdown($order),'Ưu đãi'=>-(int)$order->TienGiam],
-            'tongTien'=>(int)$order->TongTien,'chonUrl'=>route('booking.show',$id)];
-        return [$journeys, $expires, $ve, $dichVu];
     }
 
     public function result(Request $request, int $id, Catalog $catalog)
     {
         $order = $this->order($request, $id);
-        [, , $ve, $dichVu] = $this->ticketData($order, $catalog);
-        $ve['tenChuyen'] = collect($ve['luot'])->map(fn ($leg) => $leg['ten'].' · '.$leg['soHieu'])->unique()->join(' / ');
-        $ve['hanhKhach'] = DB::table('HANHKHACH')->where('MaDon', $id)->count().' khách';
-        $payment = DB::table('THANHTOAN')->where('MaDon', $id)->orderByDesc('MaThanhToan')->first();
-        [$maPhuongThuc, $phuongThuc] = match ($payment?->PhuongThuc) {
-            'Card' => ['card', 'Thẻ ngân hàng'],
-            'BankTransfer' => ['bank', 'Chuyển khoản'],
-            'EWallet' => ['wallet', 'Ví điện tử'],
-            default => [null, 'Chưa chọn phương thức'],
-        };
-        $statusLabel = match ($payment?->TrangThai) {
-            'Success' => 'Đã thanh toán',
-            'Refunded' => 'Đã hoàn tiền',
-            'Processing' => 'Đang xử lý',
-            'Failed' => 'Thanh toán thất bại',
-            default => 'Chưa thanh toán',
-        };
-        return view('booking-flow.result', compact('order', 've', 'dichVu', 'maPhuongThuc', 'phuongThuc', 'statusLabel'));
+        $journeys = DB::table('HANHTRINH')->where('MaDon',$id)->orderBy('MaHanhTrinh')->get();
+        foreach ($journeys as $journey) $journey->trip = $catalog->tripQuery()->where('c.MaChuyen',$journey->MaChuyen)->first();
+        $legs = $this->ticketLegs($journeys);
+        $dichVu = self::TYPES[$order->LoaiPhuongTien];
+        $names = DB::table('HANHKHACH')->where('MaDon',$id)->orderBy('MaHanhKhach')->pluck('HoTen');
+        $ve = ['luot'=>$legs,'tongTien'=>(int)$order->TongTien,
+            'tenChuyen'=>$legs[0]['ten'].($dichVu === 'xe-khach' ? '' : ' · '.$legs[0]['soHieu']),
+            'hanhKhach'=>$names->count() === 1 ? $names->first() : $names->count().' hành khách'];
+        $payment = \App\Support\PaymentLabels::latest($id);
+
+        return view('booking-flow.result', compact('order','ve','dichVu','payment'));
     }
 }

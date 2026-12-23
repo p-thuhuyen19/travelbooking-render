@@ -25,7 +25,7 @@
         ['code', 'Mã NCC', true],
         ['name', 'Tên nhà cung cấp', false],
         ['phone', 'Liên hệ', false],
-        ['service', 'Loại dịch vụ', false],
+        ['service', 'Phương tiện', false],
         ['location', 'Tỉnh / Thành phố', false],
         ['status', 'Trạng thái', false],
         ['action', 'Thao tác', true],
@@ -85,7 +85,7 @@
     </div>
 
     {{-- TÌM KIẾM VÀ LỌC --}}
-    <form method="GET" action="{{ route('admin.nha-cung-cap.index') }}" class="filter-panel">
+    <form method="GET" action="{{ route('admin.nha-cung-cap.index') }}" class="filter-panel" style="--admin-filter-fields:2">
         @if($hasStatus)
             <input type="hidden" name="status" value="{{ $statusFilter }}">
         @endif
@@ -98,15 +98,7 @@
             </div>
         </div>
 
-        <div class="filter-field">
-            <label for="filterService">Loại dịch vụ</label>
-            <select name="service" id="filterService">
-                <option value="">Tất cả</option>
-                @foreach($serviceNames as $key => $name)
-                    <option value="{{ $key }}" @selected(request('service') == $key)>{{ $name }}</option>
-                @endforeach
-            </select>
-        </div>
+        <input type="hidden" name="service" value="{{ request('service') }}">
 
         <div class="filter-field">
             <label for="filterLocation">Tỉnh / Thành phố</label>
@@ -133,6 +125,7 @@
             <strong>{{ $suppliers->total() }} nhà cung cấp phù hợp</strong>
 
             <div class="table-tools">
+                <div class="popover-wrapper"><button type="button" class="btn-light" data-import-open><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg> Nhập từ Excel</button></div>
 
                 {{-- XUẤT DANH SÁCH --}}
                 <div class="popover-wrapper">
@@ -187,11 +180,11 @@
 
                 {{-- CỘT HIỂN THỊ --}}
                 <div class="popover-wrapper">
-                    <button type="button" class="btn-light" onclick="toggleMenuPanel('columnMenu')">
+                    <button type="button" class="btn-light" data-column-page="suppliers">
                         <x-icon name="columns" :size="13" /> Cột hiển thị
                     </button>
 
-                    <div class="popover popover-columns" id="columnMenu">
+                    <div class="popover popover-columns" id="columnMenu" hidden>
                         <div class="popover-title">
                             <strong>Cột hiển thị</strong>
                             <button type="button" class="mini-close" onclick="closeAllMenus()" aria-label="Đóng">
@@ -231,7 +224,7 @@
                         <th data-column="code">Mã NCC</th>
                         <th data-column="name">Tên nhà cung cấp</th>
                         <th data-column="phone">Liên hệ</th>
-                        <th data-column="service">Loại dịch vụ</th>
+                        <th data-column="service">Phương tiện</th>
                         <th data-column="location">Tỉnh / Thành phố</th>
                         <th data-column="status">Trạng thái</th>
                         <th data-column="action">Thao tác</th>
@@ -313,9 +306,7 @@
                     <a href="{{ $suppliers->previousPageUrl() }}" class="page-btn"><x-icon name="chevron-left" :size="13" /></a>
                 @endif
 
-                @foreach($suppliers->getUrlRange(1, $suppliers->lastPage()) as $page => $url)
-                    <a href="{{ $url }}" class="page-btn {{ $suppliers->currentPage() == $page ? 'current' : '' }}">{{ $page }}</a>
-                @endforeach
+                @include('partials.admin-page-links', ['paginator' => $suppliers]) 
 
                 @if($suppliers->hasMorePages())
                     <a href="{{ $suppliers->nextPageUrl() }}" class="page-btn"><x-icon name="chevron-right" :size="13" /></a>
@@ -384,14 +375,14 @@
                         @error('SoDienThoai')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
 
-                    <div class="form-section-title create-only">Dịch vụ &amp; khu vực hoạt động</div>
+                    <div class="form-section-title create-only">Phương tiện &amp; khu vực hoạt động</div>
 
                     <div class="form-group f-service">
-                        <label>Loại dịch vụ <span class="req">*</span></label>
+                        <label>Phương tiện <span class="req">*</span></label>
 
                         <div class="multi-select" id="serviceSelect">
                             <button type="button" class="multi-trigger" onclick="toggleServicePanel()">
-                                <span id="serviceSummary" class="placeholder">Chọn loại dịch vụ</span>
+                                <span id="serviceSummary" class="placeholder">Chọn phương tiện</span>
                                 <x-icon name="chevron-down" :size="14" />
                             </button>
 
@@ -458,7 +449,7 @@
             <div class="detail-content">
                 <div class="detail-row"><span>Tên nhà cung cấp</span><strong id="detailName"></strong></div>
                 <div class="detail-row"><span>Liên hệ</span><strong id="detailPhone"></strong></div>
-                <div class="detail-row"><span>Loại dịch vụ</span><div id="detailService" class="detail-badges"></div></div>
+                <div class="detail-row"><span>Phương tiện</span><div id="detailService" class="detail-badges"></div></div>
                 <div class="detail-row"><span>Tỉnh / Thành phố</span><strong id="detailLocation"></strong></div>
                 <div class="detail-row"><span>Trạng thái</span><div id="detailStatus"></div></div>
             </div>
@@ -547,4 +538,5 @@
 </script>
 @endpush
 
+@include('partials.import', ['module' => 'admin.nha-cung-cap', 'noun' => 'nhà cung cấp'])
 @endsection

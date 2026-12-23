@@ -40,6 +40,9 @@ class ConnectedBookingTest extends TestCase
         $bad = $data;
         $bad['passengers'][0]['document'] = 'BAD123';
         $this->post(route('dien-thong-tin.store',$slug),$bad)->assertSessionHasErrors('passengers.0.document');
+        $young = $data;
+        $young['passengers'][0]['birth_date'] = now()->subYears(13)->toDateString();
+        $this->post(route('dien-thong-tin.store',$slug),$young)->assertSessionHasErrors('passengers.0.birth_date');
         $bad['passengers'][0]['document'] = $bad['passengers'][1]['document'];
         $this->post(route('dien-thong-tin.store',$slug),$bad)->assertSessionHasErrors('passengers.1.document');
         $this->post(route('dien-thong-tin.store',$slug),$data)->assertSessionHasNoErrors();
@@ -76,7 +79,7 @@ class ConnectedBookingTest extends TestCase
         $flow=session('database_booking');$this->assertSame($f['trips'][0],$flow['outbound']);
         $selection=['flow_key'=>$flow['key'],'seats'=>$f['seats']];if($round)$selection['return_seats']=$f['seats'];
         $this->post(route('chon-ghe.tiep-tuc',$slug),$selection)->assertSessionHasNoErrors()->assertRedirect(route('dien-thong-tin.index',['phuongTien'=>$slug,'flow'=>$flow['key']]));
-        $this->get(route('dien-thong-tin.index',['phuongTien'=>$slug,'flow'=>$flow['key']]))->assertOk()->assertSee('Hành khách 2');
+        $this->get(route('dien-thong-tin.index',['phuongTien'=>$slug,'flow'=>$flow['key']]))->assertOk()->assertSee($enum==='Bus'?'Thông tin liên hệ':'Hành khách 2');
         $passenger=['name'=>'Hành khách kiểm thử','birth_date'=>'2000-01-01','nationality'=>'Việt Nam','document_type'=>'CCCD','document'=>'000000000001'];
         if ($slug === 'may-bay') {
             unset($passenger['name']);
@@ -86,6 +89,10 @@ class ConnectedBookingTest extends TestCase
         $this->post(route('dien-thong-tin.store',$slug),$data)->assertSessionHasNoErrors();
         $id=session('database_booking_orders.'.$flow['key']);$this->assertNotNull($id);
         $this->assertEquals(1040000*($round?2:1),DB::table('DONDATVE')->where('MaDon',$id)->value('TongTien'));
+        $documents=DB::table('HANHKHACH')->where('MaDon',$id)->orderBy('MaHanhKhach')->pluck('GiayToMaHoa');
+        $this->assertCount(2,$documents);
+        if ($enum==='Bus') $this->assertNull($documents[0]);
+        else $this->assertSame('000000000001',\Illuminate\Support\Facades\Crypt::decryptString($documents[0]));
         $this->get(route('booking.payment',$id))->assertOk()->assertSee('Kiểm tra đơn đặt vé');
         $this->post(route('dien-thong-tin.store',$slug),$data)->assertRedirect(route('booking.payment',$id));
         $this->assertEquals(1,DB::table('DONDATVE')->where('EmailLienHe','flow@example.test')->count());
@@ -118,14 +125,14 @@ class ConnectedBookingTest extends TestCase
 
     public function test_editing_seats_preserves_passenger_draft_without_creating_an_order(): void
     {
-        $f=$this->travelFixture();
-        $this->get(route('chon-ghe.index',['phuongTien'=>'xe-khach','outbound'=>$f['trips'][0],'passengers'=>1]));
+        $f=$this->fixture('Train');
+        $this->get(route('chon-ghe.index',['phuongTien'=>'tau-hoa','outbound'=>$f['trips'][0],'passengers'=>1]));
         $flow=session('database_booking');
-        $this->post(route('chon-ghe.tiep-tuc','xe-khach'),['flow_key'=>$flow['key'],'seats'=>[$f['seats'][0]]]);
-        $this->post(route('dien-thong-tin.store','xe-khach'),['flow_key'=>$flow['key'],'intent'=>'edit-seats','contact_name'=>'Liên hệ chưa hoàn tất','passengers'=>[['name'=>'Tên hành khách đã nhập','document_type'=>'Passport']]])->assertRedirect($flow['seatUrl']);
+        $this->post(route('chon-ghe.tiep-tuc','tau-hoa'),['flow_key'=>$flow['key'],'seats'=>[$f['seats'][0]]]);
+        $this->post(route('dien-thong-tin.store','tau-hoa'),['flow_key'=>$flow['key'],'intent'=>'edit-seats','contact_name'=>'Liên hệ chưa hoàn tất','passengers'=>[['name'=>'Tên hành khách đã nhập','document_type'=>'Passport']]])->assertRedirect($flow['seatUrl']);
         $this->assertNull(session('database_booking_orders.'.$flow['key']));
-        $this->get(route('dien-thong-tin.index',['phuongTien'=>'xe-khach','flow'=>$flow['key']]))->assertOk()->assertSee('Tên hành khách đã nhập')->assertSee('Liên hệ chưa hoàn tất');
-        $this->get('/thanh-toan/xe-khach')->assertRedirect(route('dien-thong-tin.index',['phuongTien'=>'xe-khach','flow'=>$flow['key']]));
+        $this->get(route('dien-thong-tin.index',['phuongTien'=>'tau-hoa','flow'=>$flow['key']]))->assertOk()->assertSee('Tên hành khách đã nhập')->assertSee('Liên hệ chưa hoàn tất');
+        $this->get('/thanh-toan/tau-hoa')->assertRedirect(route('dien-thong-tin.index',['phuongTien'=>'tau-hoa','flow'=>$flow['key']]));
     }
 
     public function test_legacy_booking_entry_redirects_to_the_same_seat_flow(): void
@@ -153,7 +160,7 @@ class ConnectedBookingTest extends TestCase
 
     public function test_transport_saves_persist_to_database_and_reject_stale_snapshots(): void
     {
-        $f=$this->travelFixture();$admin=$this->accountFixture();$admin->forceFill(['VaiTro'=>'Admin'])->save();$this->actingAs($admin);
+        $f=$this->travelFixture();$admin=$this->accountFixture();$admin->forceFill(['VaiTro'=>'Admin'])->save();$this->actingAs($admin, 'travel');
         $page=$this->get('/quan-ly-tuyen')->assertOk();$boot=$page->viewData('transportBoot');
         $routeId=DB::table('CHUYEN')->where('MaChuyen',$f['trips'][0])->value('MaTuyen');
         $row=collect($boot['rows'])->firstWhere('id',(string)$routeId);$row['status']='Paused';$row['note']='Ghi chú tích hợp';

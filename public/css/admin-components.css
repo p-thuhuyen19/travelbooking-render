@@ -113,7 +113,7 @@ body.admin-unified :is(.rt-filters,.rt-tools,.filter-buttons,.table-tools,#filte
  min-width:var(--admin-action-width)!important;max-width:var(--admin-action-width)!important;
  height:var(--admin-action-height)!important;min-height:var(--admin-action-height)!important;
  margin:0;padding:0 12px!important;gap:7px;border-radius:7px;white-space:nowrap;text-decoration:none;
- font:400 12px/1.4 Inter,'Segoe UI',Arial,sans-serif!important;
+ font:var(--tool-weight,400) var(--tool-size,12px)/1.4 Inter,'Segoe UI',Arial,sans-serif!important;
 }
 body.admin-unified .au-management-action svg{width:15px!important;height:15px!important;flex-shrink:0}
 /* Both action rows end at the same content edge and use the same column gap. */
@@ -150,7 +150,7 @@ body.admin-unified :is(.input-icon,.rt-search-field) > input:not([type=hidden]) 
 body.admin-unified .input-box:has(input) {align-items:center;gap:9px}
 
 /* Keep module-specific layout and status colors. */
-body.admin-unified .admin-page-body :is(.rt-list,.table-panel,.payments,.permissions-content) :is(th,td),
+body.admin-unified .admin-page-body :is(.permissions-content) :is(th,td),
 body.admin-unified .admin-page-body :is(.rt-filters,.filter-panel,#filters) label,
 body.admin-unified .admin-page-body :is(.rt-filters,.filter-panel,#filters) :is(input,select,.tb-select-trigger,.tb-date-input,button) {
     font-size:clamp(13px,1vw,15px)!important;
@@ -168,3 +168,227 @@ body.admin-unified :is(.form-error,.rt-form-error,.field-error,.tb-select-error,
     font:400 13px/1.4 Inter,'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere;
 }
 body.admin-unified :is(input,textarea,select,.tb-select-trigger)[aria-invalid=true]{border-color:#bd2335!important}
+
+
+/* Status filters only. Keep the selected tint visible while hovering. */
+body.admin-unified :where(.stats-grid > .stat-card, :is(.payment-management,.review-management,.staff-admin) #stats > button) {
+    --filter-tint: #eaf7fa;
+    --filter-edge: #72b8c5;
+}
+body.admin-unified :is(.stats-grid > :is(.stat-active,.order-confirmed,.offer-active), :is(.payment-management,.review-management) #stats > button:nth-child(3), .staff-admin #stats > button:nth-child(2)) {
+    --filter-tint: #eef9f3;
+    --filter-edge: #78bfa0;
+}
+body.admin-unified :is(.stats-grid > :is(.stat-inactive,.order-pending,.offer-paused), :is(.payment-management,.review-management) #stats > button:nth-child(2)) {
+    --filter-tint: #fff6e8;
+    --filter-edge: #e8b565;
+}
+body.admin-unified :is(.stats-grid > :is(.stat-danger,.order-cancelled,.offer-expired), :is(.payment-management,.review-management) #stats > button:nth-child(4), .staff-admin #stats > button:nth-child(3)) {
+    --filter-tint: #fff1f3;
+    --filter-edge: #df8fa0;
+}
+body.admin-unified .ticket-management .stats-grid > .stat-card.stat-issued {
+    --filter-tint: #edf5ff;
+    --filter-edge: #83afe4;
+}
+body.admin-unified :is(.stats-grid > .stat-card, :is(.payment-management,.review-management,.staff-admin) #stats > button):hover {
+    background-color: color-mix(in srgb, var(--filter-tint) 45%, white) !important;
+    border-color: var(--filter-edge) !important;
+}
+body.admin-unified :is(.stats-grid > .stat-card, :is(.payment-management,.review-management,.staff-admin) #stats > button):is(.is-selected,[aria-current="true"],[aria-pressed="true"]) {
+    background-color: var(--filter-tint) !important;
+    border-color: var(--filter-edge) !important;
+}
+
+/* Common management list controls */
+body.admin-unified :is(.rt-stat strong,.ct-stat strong,.stat-card strong,#stats button b) {
+ font-size:var(--admin-count-size,22px)!important;
+ font-variant-numeric:tabular-nums;
+}
+body.admin-unified :is(.rt-list,.table-panel,.payments>.panel) tbody td:last-child :is(button.icon-button,button[data-eye],button[data-more],button[data-edit],button[data-view],button[aria-label]:not([role=menuitem])):not(.dropdown-menu *, .action-menu *, .popover *) {
+ box-sizing:border-box; width:28px!important; min-width:28px!important; height:28px!important;
+ border:1px solid #dbe6ee!important; border-radius:6px!important; background:white;
+ display:inline-flex; align-items:center; justify-content:center; padding:0!important; vertical-align:middle;
+}
+body.admin-unified .payments tbody td:last-child button[data-more] {margin-left:4px}
+body.admin-unified :is(.rt-list,.table-panel,.payments>.panel) tbody td:last-child button:not(:disabled):hover {background-color:#eaf7fa}
+body.admin-unified .page-container .table-panel .table-footer {
+ margin-top:0!important; padding-top:7px!important; min-height:37px!important; height:auto!important; box-sizing:border-box;
+}
+body.admin-unified :is(.pagination,#pages,.au-page-numbers) {align-items:center; gap:5px}
+body.admin-unified :is(#rt-add,#ct-add,#newOffer,#addStaff,.stats-grid>.add-button) {
+ height:42px!important; min-height:42px!important; box-sizing:border-box; width:100%!important;
+ display:flex; align-items:center; justify-content:center; border-radius:8px; white-space:nowrap;
+ gap:8px!important; padding-inline:6px!important; font-size:14px!important; font-weight:600!important;
+}
+body.admin-unified :is(#rt-add,#ct-add,#newOffer,#addStaff,.stats-grid>.add-button) svg {
+ width:16px!important; height:16px!important; flex:none; margin:0!important;
+}
+@media(min-width:1100px){
+ body.admin-unified :is(.rt-screen .rt-summary,.page-container>.stats-grid:has(.add-button),.staff-admin .staff-summary) {
+  display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr)) 180px!important; gap:10px!important;
+ }
+ body.admin-unified .staff-admin .staff-summary #stats {display:contents!important}
+ body.admin-unified .page-container.offer-management>.stats-grid:has(#newOffer) {gap:10px!important; grid-template-columns:repeat(4,minmax(0,1fr)) 180px!important}
+ body.admin-unified .ct-screen .ct-summary {gap:10px!important; grid-template-columns:repeat(5,minmax(0,1fr)) 180px!important}
+ body.admin-unified .ct-screen .ct-stat {min-width:0; gap:6px!important; padding-inline:8px!important}
+}
+@media(min-width:1100px) and (max-width:1450px){
+ body.admin-unified .ct-screen .ct-summary .ct-stat {font-size:12px!important; padding-inline:5px!important; gap:4px!important; white-space:normal}
+}
+
+
+
+/* Compact management editors and long booking references */
+@media (min-width: 900px) {
+ body.admin-unified :is(#rt-editor,#ct-editor,#supplierModalBox,#customerModal .modal-form,#offerDialog,#staffFormModal) {
+  box-sizing:border-box; max-height:calc(100dvh - 72px); max-width:calc(100vw - 80px);
+  font-size:13px;
+ }
+ #rt-editor {width:760px}
+ #rt-editor .rt-form-grid:has(input[name=origin]) {grid-template-columns: .7fr 1.6fr 1fr 1fr}
+ #rt-editor .rt-form-grid label {min-width:0}
+ #rt-editor .rt-form-grid input {width:100%;min-width:0}
+ body.admin-unified #offerTable td[data-column=name] {white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+ body.admin-unified #ticketTable th[data-column=order] {width:13%!important}
+ body.admin-unified #ticketTable th[data-column=code] {width:15%!important}
+ #ct-editor {width:780px}
+ #supplierModalBox {width:720px}
+ #customerModal .modal-form {width:620px}
+ #offerDialog {width:760px}
+ body.admin-unified :is(#rt-editor,#ct-editor) form {max-height:calc(100dvh - 74px)}
+ body.admin-unified :is(#rt-editor,#ct-editor,#supplierModalBox,#customerModal,#offerDialog,#staffFormModal) {
+  & h2 {font-size:19px;line-height:1.2}
+  & :is(.rt-dialog-heading,.modal-header) {padding:11px 18px 9px; margin:0}
+  & :is(.rt-dialog-actions,.modal-footer) {padding:9px 18px;margin:0}
+  & :is(input:not([type=checkbox],[type=hidden],[type=radio]),select,.tb-select,.multi-trigger) {
+   min-height:34px!important;height:34px!important;box-sizing:border-box;font-size:13px!important;padding-block:0!important
+  }
+  & :is(label,.rt-dialog-heading p,.form-note) {font-size:12px;line-height:1.3}
+  & :is(.rt-form-grid,.offer-fields,.supplier-grid) {gap:8px 14px}
+  & :is(.rt-dialog-body,.ct-editor-body) {padding:0 18px 9px}
+  & h3 {margin:8px 0 6px;padding:4px 9px;font-size:14px;line-height:1.2}
+  & :is(.rt-note,.rt-note-field) {margin-top:7px}
+  & textarea {min-height:36px;height:38px;font-size:13px;padding-block:5px}
+ }
+ #ct-editor .rt-form-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ct-editor .rt-form-grid:last-of-type {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ct-editor .ct-checkbox {grid-column:auto}
+ #offerDialog .offer-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #supplierModalBox .form-section-title {padding-block:4px;font-size:14px}
+ #staffFormModal #staffForm {gap:10px}
+}
+body.admin-unified #orderTable :is(td,th) {padding-inline:clamp(6px,.6vw,10px)}
+body.admin-unified #orderTable :is(td,th):first-child {padding-inline:5px;text-align:center}
+body.admin-unified #orderTable [data-column=code] {width:14%}
+body.admin-unified #orderTable [data-column=name] {width:14%}
+body.admin-unified #orderTable :is([data-column=date],[data-column=service]) {width:10%}
+body.admin-unified #orderTable [data-column=amount] {width:11%;padding-right:14px}
+body.admin-unified #orderTable [data-column=status] {width:13%}
+body.admin-unified #orderTable th:last-child {width:96px}
+body.admin-unified #orderTable td:is([data-column=route],[data-column=name]) {white-space:normal;line-height:1.2}
+body.admin-unified .staff-admin .payments tr[data-id] td:last-child {min-width:104px;padding-inline:4px}
+body.admin-unified .staff-admin .staff-row-actions {display:flex;gap:4px;justify-content:center}
+body.admin-unified .staff-admin .staff-row-actions button {margin:0!important;flex:none}
+body.admin-unified :is(#orderTable td[data-column=code],#ticketTable td[data-column=order],#ticketTable td[data-column=code],.payment-management .payments tbody td[data-field="1"],.ct-table tbody td[data-col=code]),
+body.admin-unified :is(#orderTable td[data-column=code],#ticketTable td[data-column=order],#ticketTable td[data-column=code],.payment-management .payments tbody td[data-field="1"],.ct-table tbody td[data-col=code]) a {
+ white-space:normal!important;overflow-wrap:anywhere;line-height:1.2;font-size:12px!important
+}
+body.admin-unified .ct-table col:nth-child(2){width:11%!important}
+body.admin-unified .ct-table col:nth-child(3){width:13%!important}
+
+/* Management list typography, independent of viewport and column visibility. */
+body.admin-unified :is(.rt-list,.table-panel,.payments>.panel) {
+ & thead th {font-size:12px!important;font-weight:600!important;color:#24465f!important}
+ & tbody td {font-size:13px!important;font-weight:400!important;color:#34495d}
+ & tbody :is(td[data-column=code],td[data-column=order],td[data-col=code],td[data-field="0"],td[data-field=id],.rt-code,#ticketTable td[data-column=code],#ticketTable td[data-column=order],#orderTable td[data-column=code],#offerTable td[data-column=code]) {
+  &, & a, & .rt-cell-text {font-size:12px!important;font-weight:650!important;color:#007e91!important}
+ }
+ & tbody td[data-column=amount] {font-weight:500!important}
+ & tbody td :is(.badge,.status-badge,.order-badge,.offer-badge,.rt-badge) {font-size:11px!important;font-weight:500!important}
+ & :is(.rt-list-heading,.table-heading,.table-header,.tools) :is(strong,h2,#total) {font-size:14px!important;font-weight:600!important;color:#19334f!important}
+ & :is(.rt-tools,.table-tools,.tools) .au-management-action {
+  --tool-size:13px; --tool-weight:500; color:#24465f
+ }
+ & :is(.rt-pagination,.table-footer,footer) {color:#34495d;font-size:12px!important;font-weight:400!important}
+ & :is(.rt-pagination,.table-footer,footer,#pages,.pagination,.au-page-numbers) :is([aria-current=page],.active,.is-active,.current) {font-weight:600!important}
+}
+body.admin-unified .payment-management .payments tbody td[data-field="1"] {font-size:12px!important;font-weight:650!important;color:#007e91}
+body.admin-unified .payment-management .payments tbody td[data-field="5"] {font-weight:500!important}
+
+/* Customer management reference: filter captions and row controls. */
+body.admin-unified .admin-page-body #filters label,
+body.admin-unified :is(#rt-filters,#ct-filters,.rt-filters,.filter-panel) label {
+ font-size:12px!important; font-weight:500!important; color:#33424e!important;
+}
+body.admin-unified :is(.rt-list,.table-panel,.payments>.panel) {
+ & :is(th,td):last-child {text-align:left!important;padding-inline:6px!important}
+ & td:last-child :is(.rt-row-actions,.action-buttons,.staff-row-actions) {
+  justify-content:flex-start!important;gap:6px!important;
+ }
+ & td:last-child :is(button.icon-button,button[data-eye],button[data-more],button[data-edit],button[data-view],.staff-row-actions>button,.rt-row-actions>button):not(.action-menu *, .dropdown-menu *, .popover *) {
+  color:#2d3b46!important; margin:0!important; flex:0 0 28px;
+  & svg {width:14px!important;height:14px!important;color:inherit!important}
+ }
+ & td:last-child:has(>button.icon-button) {font-size:0!important}
+ & td:last-child>button+button:is(.icon-button,[data-more],[data-edit]):not(.dropdown-menu *, .action-menu *, .popover *) {margin-left:6px!important}
+ & .rt-row-actions button svg {min-width:14px!important;max-width:14px!important;min-height:14px!important;max-height:14px!important}
+}
+body.admin-unified :is(.modal-close,.rt-close,.modal-header>button[data-close],.close-btn[data-close],#adminColumnDialog .ac-close,#adminLogoutClose) {
+ display:inline-grid!important;place-items:center;flex:none;box-sizing:border-box;
+ width:26px!important;min-width:26px!important;height:26px!important;min-height:26px!important;
+ background:#e3f3f4!important;color:#0b747c!important;border:0!important;border-radius:6px!important;
+ font:400 16px/1 Arial,sans-serif!important;padding:0!important;cursor:pointer;
+ & svg {width:14px;height:14px}
+ &:hover {background:#0b747c!important;color:white!important}
+}
+body.admin-unified :is(.modal-header,.rt-dialog-heading) h2 {
+ font-size:18px!important;font-weight:700!important;color:#172b4d!important;line-height:1.3;
+}
+body.admin-unified :is(.rt-detail-dialog,.pay#details,:is(.modal-box,.offer-dialog):has(.detail-row)) {
+ --detail-x:clamp(16px,3vw,28px);
+ border-radius:14px;
+ & :is(.rt-detail-row,.detail-row) {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:10px 0;border-bottom:1px solid #edf0f2;font-size:12px;
+ }
+ & :is(.rt-detail-row dt,.detail-row>span:first-child,dl>dt) {color:#71808c;font-size:12px;font-weight:400}
+ & :is(.rt-detail-row dd,.detail-row>strong,dl>dd) {margin:0;text-align:right;color:#1f3347;font-size:12px;font-weight:500;overflow-wrap:anywhere}
+}
+body.admin-unified :is(.rt-detail-dialog,.pay#details) {
+ padding:22px var(--detail-x) 24px;
+ & :is(.rt-dialog-heading,.modal-header) {padding:0;margin:0 0 16px}
+}
+body.admin-unified .pay#details dl {
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;padding:0;margin:0;
+ & > :is(dt,dd) {padding:10px 0;border-bottom:1px solid #edf0f2;align-self:stretch}
+ & > dt {padding-right:14px}
+}
+body.admin-unified :is(.modal-box,.offer-dialog):has(.detail-row) {
+ & .modal-header {padding:22px var(--detail-x) 12px}
+ & .modal-body {padding:4px var(--detail-x) 8px}
+ & .modal-footer {padding:12px var(--detail-x) 24px}
+}
+
+
+/* Match the customer filter controls without changing the filter grid. */
+body.admin-unified .admin-page-body #filters,
+body.admin-unified :is(#rt-filters,#ct-filters,.rt-filters) {
+ & :is(input,select,.tb-select-trigger,.tb-date-input,button) {
+  font-size:12px!important;
+  font-weight:400!important;
+ }
+ & input[type=search] {color:#33424e}
+ & input[type=search]::placeholder {color:#8d99a3;opacity:1}
+ & .au-filter-search {position:relative;display:block;min-width:0}
+ & :is(.au-filter-search,.rt-search-field) > svg {
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:#7d8a94;pointer-events:none;
+ }
+ & :is(.au-filter-search,.rt-search-field) > input[type=search] {
+  display:block;width:100%;padding-left:37px!important;
+ }
+ & button.tb-date-arrow svg {width:18px!important;height:18px!important}
+ & :is(button[type=reset],#ct-reset,#rt-reset):not(:hover) {color:#2d3b46!important}
+ & button svg {color:inherit}
+}

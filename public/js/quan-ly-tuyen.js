@@ -565,32 +565,7 @@
         if(await save(routes.filter(row => row.id !== activeId), 'Đã xóa tuyến khỏi dữ liệu hệ thống.')) $('rt-confirm').close();
     });
 
-    Object.entries(columnNames).forEach(([key, label]) => {
-        const wrapper = document.createElement('label');
-        const input = document.createElement('input');
-
-        input.type = 'checkbox';
-        input.checked = true;
-        input.value = key;
-
-        input.addEventListener('change', () => {
-            if (!input.checked && hiddenColumns.size === Object.keys(columnNames).length - 1) {
-                input.checked = true;
-                notify('Cần hiển thị ít nhất một cột dữ liệu.');
-                return;
-            }
-
-            if (input.checked) hiddenColumns.delete(key);
-            else hiddenColumns.add(key);
-
-            render();
-        });
-
-        wrapper.append(input, document.createTextNode(label));
-        $('rt-column-options').append(wrapper);
-    });
-
-    $('rt-columns').addEventListener('click', () => openDialog('rt-column-dialog'));
+    window.adminColumns('routes', $('rt-columns'), columnNames, hiddenColumns, render);
 
     $('rt-export').addEventListener('click', () => {
         const rows = selected.size ? currentRows.filter(row => selected.has(row.id)) : currentRows;

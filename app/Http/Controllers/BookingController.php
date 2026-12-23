@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\BookingService;
 use App\Services\Catalog;
+use App\Services\SeatHold;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,11 +31,13 @@ class BookingController extends Controller
         return redirect()->route('chon-ghe.index', ['phuongTien'=>DatabaseBookingController::TYPES[$outbound->LoaiPhuongTien], 'outbound'=>$trip, 'return_trip'=>$back?->MaChuyen, 'passengers'=>(int)($data['passengers']??1), 'seat'=>$data['seat']??'']);
     }
 
-    public function seats(int $trip, Catalog $catalog)
+    public function seats(Request $request, int $trip, Catalog $catalog)
     {
         $row = DB::table('CHUYEN')->where('MaChuyen',$trip)->first();
         abort_unless($row,404);
-        return response()->json(['trip'=>$row,'seats'=>$catalog->seats($trip)])->header('Cache-Control','no-store');
+        $key = $request->session()->get('database_booking.key');
+        return response()->json(['trip'=>$row,'seats'=>$catalog->seats($trip,$key),
+            'mine'=>SeatHold::ready() ? SeatHold::mine($key,$trip) : null,'remaining'=>SeatHold::remaining($key)])->header('Cache-Control','no-store');
     }
 
     public function create(Request $request, BookingService $bookings)
@@ -68,11 +71,20 @@ class BookingController extends Controller
         $order = DB::table('DONDATVE')->where('MaDon',$id)->first();
         abort_unless($order,404);
         $journeys = DB::table('HANHTRINH')->where('MaDon',$id)->orderBy('MaHanhTrinh')->get();
-        foreach ($journeys as $journey) $journey->trip = $catalog->tripQuery()->where('c.MaChuyen',$journey->MaChuyen)->first();
+        foreach ($journeys as $journey) {
+            $journey->trip = $catalog->tripQuery()->where('c.MaChuyen',$journey->MaChuyen)->first();
+            // Xe giường nằm chia đôi tầng dưới/tầng trên theo thứ tự ghế, giống sơ đồ chọn ghế.
+            $beds = $order->LoaiPhuongTien === 'Bus' ? $catalog->seats($journey->MaChuyen)->where('LoaiGhe','Sleeper') : collect();
+            $journey->lower = $beds->isNotEmpty() && $beds->pluck('KhoangToa')->unique()->count() === 1
+                ? $beds->sortBy('KyHieuGhe',SORT_NATURAL)->take((int)ceil($beds->count()/2))->pluck('MaGhe')->all() : null;
+        }
+        $transaction = \App\Support\PaymentLabels::latest($id);
         $details = DB::table('CHITIETDATVE as c')->join('GHE as g','g.MaGhe','=','c.MaGhe')->join('HANHKHACH as p','p.MaHanhKhach','=','c.MaHanhKhach')
             ->leftJoin('VE as v','v.MaChiTiet','=','c.MaChiTiet')->where('c.MaDon',$id)
-            ->select('c.*','g.KyHieuGhe','g.KhoangToa','g.LoaiGhe','p.HoTen','p.NgaySinh','p.QuocTich','v.KyHieuVe','v.TrangThai as VeTrangThai')->get();
-        return compact('order','journeys','details');
+            ->when(\App\Services\TicketGate::ready(), fn($q)=>$q->leftJoin('SOATVE as sv','sv.MaVe','=','v.MaVe'))
+            ->select('c.*','g.KyHieuGhe','g.KhoangToa','g.LoaiGhe','p.HoTen','p.NgaySinh','p.QuocTich','p.GioiTinh','v.KyHieuVe')
+            ->selectRaw(\App\Services\TicketGate::ready() ? "CASE WHEN sv.MaVe IS NOT NULL THEN 'Used' ELSE v.TrangThai END as VeTrangThai, sv.ThoiGianSoat" : 'v.TrangThai as VeTrangThai, NULL as ThoiGianSoat')->get();
+        return compact('order','journeys','details','transaction');
     }
 
     public function show(Request $request, int $id, Catalog $catalog, BookingService $service)

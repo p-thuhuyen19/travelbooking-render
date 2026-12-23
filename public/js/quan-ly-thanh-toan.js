@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     hideToast();
     document.getElementById(id).showModal();
   }
-  $$("[data-open]").forEach((button) => {
+  $$("[data-open]:not([data-open=columns])").forEach((button) => {
     button.addEventListener("click", () => {
       openModal(button.dataset.open);
     });
@@ -123,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "Mã giao dịch",
     "Mã đặt vé",
     "Khách hàng",
-    "Dịch vụ",
+    "Phương tiện",
     "Phương thức",
     "Số tiền",
     "Thời gian thanh toán",
@@ -157,7 +157,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/[\u0300-\u036f]/g, "")
       .replaceAll("đ", "d")
       .trim();
-  const date = (r) => (r[6] === "—" ? "Chưa thanh toán" : r[6].split(" ")[0]);
   function options(id, values) {
     $(id).replaceChildren(
       ...Array.from(new Set(values), (v) => new Option(v, v)),
@@ -170,24 +169,9 @@ document.addEventListener("DOMContentLoaded", () => {
     "Tàu hỏa",
   ]);
   options("#method", ["Tất cả", ...rows.map((r) => r[4])]);
-  function dates() {
-    const prev = $("#date").value;
-    options("#date", ["Tất cả ngày", ...rows.map(date)]);
-    if (prev && rows.some((r) => date(r) === prev)) $("#date").value = prev;
-  }
-  dates();
-  $("#choices").innerHTML = labels
-    .map(
-      (v, i) =>
-        '<label><input type="checkbox" checked ' +
-        (i === 1 ? 'id="booking"' : "disabled") +
-        ">" +
-        v +
-        ([0, 8].includes(i) ? " <small>Cố định</small>" : "") +
-        "</label>",
-    )
-    .join("");
-  const visible = (i) => i !== 1 || $("#booking").checked;
+  const hiddenFields = new Set();
+  const visible = i => !hiddenFields.has(String(i));
+  window.adminColumns('payments', $('[data-open="columns"]'), labels.slice(0, -1), hiddenFields, draw);
   const btn = (id, value, label, on) =>
     "<button data-" +
     id +
@@ -201,10 +185,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const current = () => list.slice((page - 1) * 7, page * 7);
   function draw() {
     $("#options").hidden = true;
-    $("#visible").textContent =
-      "Hiển thị " +
-      labels.slice(0, 8).filter((_, i) => visible(i)).length +
-      "/8 cột";
     $("#tabs").innerHTML = services
       .map((v, i) => btn("tab", i, v, v === $("#service").value))
       .join("");
@@ -218,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
             '"></i></span>' +
             v +
             "<b>" +
-            rows.filter((r) => !i || group(r) === i).length +
+            rows.filter((r) => (!$("#service").selectedIndex || $("#service").value === r[3]) && (!i || group(r) === i)).length +
             "</b>",
           i === state,
         ),
@@ -251,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
             r
               .map((v, i) =>
                 visible(i)
-                  ? "<td>" +
+                  ? `<td data-field="${i}">` +
                     (i === 7
                       ? '<span class="badge g' + group(r) + '">' + escapeContent(v) + "</span>"
                       : escapeContent(v)) +
@@ -261,11 +241,13 @@ document.addEventListener("DOMContentLoaded", () => {
               .join("") +
             '<td><button data-eye aria-label="Xem chi tiết ' +
             r[0] +
-            '"><i data-lucide="eye"></i></button><button data-more aria-label="Thêm tùy chọn ' +
+            '"><i data-lucide="eye"></i></button>' +
+            (actions[r[0]]?.length ? '<button data-more aria-label="Thêm tùy chọn ' +
             r[0] +
             '" ' +
-            (busy || !actions[r[0]]?.length ? "disabled" : "") +
-            '><i data-lucide="ellipsis"></i></button></td></tr>',
+            (busy ? "disabled" : "") +
+            '><i data-lucide="ellipsis"></i></button>' : '') +
+            '</td></tr>',
         )
         .join("") ||
       '<tr><td colspan="10" class="empty"><b>Không có kết quả phù hợp</b><br>Thử thay đổi từ khóa hoặc xóa bộ lọc.</td></tr>';
@@ -283,9 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
       '" ' +
       (page === 1 ? "disabled" : "") +
       ">‹</button>" +
-      Array.from({ length: max }, (_, i) =>
-        btn("page", i + 1, i + 1, page === i + 1),
-      ).join("") +
+      window.AdminPagination.buttons(page, max, btn) +
       '<button data-page="' +
       (page + 1) +
       '" ' +
@@ -400,11 +380,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   function matchingRows() {
     const match = (id, v) => !$(id).selectedIndex || $(id).value === v;
+    const day = $("#date").value.split("-").reverse().join("/");
     return rows.filter(
       (r) =>
         (!state || group(r) === state) &&
         match("#service", r[3]) &&
-        match("#date", date(r)) &&
+        (!day || r[6]?.split(" ")[0] === day) &&
         match("#method", r[4]) &&
         norm(r.slice(0, 3).join(" ")).includes(norm($("#query").value)),
     );
@@ -431,11 +412,6 @@ document.addEventListener("DOMContentLoaded", () => {
     state = 0;
     setTimeout(() => filter(), 0);
   };
-  $("#booking").onchange = draw;
-  $("#restore").onclick = () => {
-    $("#booking").checked = true;
-    draw();
-  };
   host.onchange = (e) => {
     if (e.target.id === "all" || e.target.matches("tbody input")) {
       const ids =
@@ -449,6 +425,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const menu = $("#options");
+  // Mở ngay dưới nút ba chấm; hết chỗ thì mở lên trên, không tràn khỏi màn hình.
+  function placeMenu(button) {
+    const r = button.getBoundingClientRect();
+    const below = r.bottom + 4;
+    const fits = below + menu.offsetHeight <= innerHeight - 8;
+    menu.style.top = (fits ? below : Math.max(8, r.top - menu.offsetHeight - 4)) + "px";
+    menu.style.left = Math.max(8, Math.min(r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!e.target.closest("#options,[data-more]")) menu.hidden = true;
@@ -475,7 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .map(
             (v, i) =>
               "<dt>" +
-              (["Mã đặt dịch vụ", "Khách hàng", "Loại dịch vụ"][i] ||
+              (["Mã đặt dịch vụ", "Khách hàng", "Phương tiện"][i] ||
                 labels[i + 1]) +
               "</dt><dd>" +
               escapeContent(v) +
@@ -488,7 +472,10 @@ document.addEventListener("DOMContentLoaded", () => {
         active = r;
         menu.querySelectorAll("[data-action]").forEach(b=>b.hidden=!actions[r[0]]?.includes(b.dataset.action));
         menu.hidden = wasOpen;
-        if(!wasOpen) menu.querySelector('button:not([hidden])')?.focus({preventScroll:true});
+        if (!wasOpen) {
+          placeMenu(b);
+          menu.querySelector('button:not([hidden])')?.focus({preventScroll:true});
+        }
       }
     }
   });
@@ -525,7 +512,6 @@ document.addEventListener("DOMContentLoaded", () => {
       row[7] = data.status;
       actions[row[0]]=data.actions;
       picked.delete(row[0]);
-      dates();
       showToast(row[0] + " · " + row[7]);
     } catch (error) {
       showToast(error.message || "Không thể cập nhật. Hãy tải lại trang và thử lại.", true);

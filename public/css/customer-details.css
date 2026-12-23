@@ -55,7 +55,7 @@ body .passenger-live dialog.trip-policy:not(.addon-panel),body.passenger-live di
  #ddOrderLink{padding:7px;font-size:13px}
  dialog.journey-popup,.lk dialog#detail{padding:14px}
 }
-.lk #detail [data-ticket] svg{width:86px;height:86px}
+.lk #detail [data-ticket] svg{width:170px;height:170px;margin:auto} /* đủ lớn để máy soát vé đọc */
 @media(min-width:621px){
  #detailModal .dd-box{margin-top:8px;padding-block:7px;row-gap:4px}
  #detailModal .dd-leg{padding-block:6px}
@@ -73,3 +73,9 @@ body .passenger-live dialog.trip-policy:not(.addon-panel),body.passenger-live di
  #detailModal .dd-pax{margin-block:2px}
  #detailModal .dd-detail-body{line-height:1.25}
 }
+
+/* Đồng hồ giữ ghế */
+.seat-hold{margin:12px 0;padding:10px 12px;border-radius:10px;background:#e7f6f8;color:#075d72;text-align:center;font-size:14px;line-height:1.45}
+.seat-hold b{font-variant-numeric:tabular-nums}
+.seat-hold.is-low{background:#fff2df;color:#8a4b00}
+.seat-warn{position:fixed;z-index:1000;top:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:12px;background:#8a4b00;color:#fff;font-size:15px;line-height:1.45;box-shadow:0 8px 24px #10273a40}

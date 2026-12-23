@@ -55,16 +55,12 @@ jQuery(function ($) {
         const status = dialog.querySelector('.offer-popup-status');
 
         copyButton.addEventListener('click', async function () {
-            if (copyButton.disabled) return;
             const code = copyButton.getAttribute('data-copy');
-            copyButton.disabled = true;
             try {
                 await copyCode(code, dialog);
-                copyButton.textContent = 'Đã chép';
-                copyButton.classList.add('is-copied');
+                window.offerCopied(code);
                 status.textContent = 'Đã chép mã ' + code + '.';
             } catch (_) {
-                copyButton.disabled = false;
                 status.textContent = 'Không chép tự động được. Bạn có thể chọn và sao chép mã ' + code + '.';
                 copyButton.focus();
             }

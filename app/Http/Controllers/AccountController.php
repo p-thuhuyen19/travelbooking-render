@@ -56,7 +56,7 @@ class AccountController extends Controller
             $column => $identity,
             'password' => $data['password'],
             fn ($query) => $query->whereNotNull('MatKhauHash'),
-        ])) {
+        ], $request->boolean('remember'))) {
             $request->session()->regenerate();
             $request->session()->forget('url.intended');
             return redirect()->route('dashboard');

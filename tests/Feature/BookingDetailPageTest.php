@@ -5,21 +5,20 @@ use Tests\Concerns\TravelFixture;
 use App\Services\BookingService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
 
 class BookingDetailPageTest extends TestCase
 {
     use DatabaseTransactions, TravelFixture;
-    public function test_booking_holds_seat_calculates_price_and_encrypts_document(): void
+    public function test_bus_booking_holds_seat_calculates_price_and_keeps_contact_only(): void
     {
         $f=$this->travelFixture();$account=$this->accountFixture();$service=app(BookingService::class);
         $data=$this->bookingData($f);$data['TienVe']=1;
         $id=$service->create($data,$account->getKey());
         $this->assertEquals(520000,DB::table('DONDATVE')->where('MaDon',$id)->value('TongTien'));
         $passenger=DB::table('HANHKHACH')->where('MaDon',$id)->first();
-        $this->assertNotSame('TESTONLY123',$passenger->GiayToMaHoa);
-        $this->assertSame('TESTONLY123',Crypt::decryptString($passenger->GiayToMaHoa));
+        $this->assertSame($data['contact_name'],$passenger->HoTen);
+        $this->assertNull($passenger->GiayToMaHoa);
         $this->actingAs($account)->get('/don-dat-ve/'.$id)->assertOk()->assertSee('Đang giữ ghế');
         session()->forget('password_hash_web');
         $this->actingAs($this->accountFixture())->get('/don-dat-ve/'.$id)->assertNotFound();
@@ -97,5 +96,17 @@ class BookingDetailPageTest extends TestCase
         $this->assertSame('Expired',DB::table('DONDATVE')->where('MaDon',$id)->value('TrangThai'));
         $this->assertSame('Released',DB::table('CHITIETDATVE')->where('MaDon',$id)->value('TrangThai'));
         $this->expectException(ValidationException::class);$service->payLocal($id);
+    }
+
+    public function test_designed_pages_show_the_real_order(): void
+    {
+        $f=$this->travelFixture();$service=app(BookingService::class);$data=$this->bookingData($f);
+        $data['return_trip']=$f['trips'][1];$data['return_seats']=$data['seats'];
+        $id=$service->create($data,null);$code=DB::table('DONDATVE')->where('MaDon',$id)->value('MaTraCuu');
+        $this->withSession(['guest_orders'=>[$id]]);
+        $this->get('/don-dat-ve/'.$id)->assertOk()->assertSee('Vé sẽ hiển thị khi đơn được xác nhận')->assertSee('Hủy đơn, trả ghế')->assertDontSee('NGUYEN VAN A');
+        $service->payLocal($id,'EWallet');
+        $this->get('/don-dat-ve/'.$id)->assertOk()->assertSee('Chi tiết đơn đặt xe khách')->assertSee($code)->assertSee('1.040.000 đ')->assertSee('Ví điện tử')->assertSee('Lượt về')->assertDontSee('Dữ liệu minh họa');
+        $this->get('/dat-ve/ket-qua/'.$id)->assertOk()->assertSee('Đặt vé thành công')->assertSee('tt-ticket',false)->assertSee('1.040.000 đ')->assertSee('Đã thanh toán');
     }
 }

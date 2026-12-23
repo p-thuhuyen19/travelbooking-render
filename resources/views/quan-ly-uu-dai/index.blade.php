@@ -19,6 +19,18 @@
         <h1>Quản lý ưu đãi</h1>
         <p>Quản lý chương trình giảm giá, điều kiện áp dụng và thời gian hiệu lực.</p>
     </div>
+    <nav class="service-tabs" aria-label="Phương tiện">
+        @foreach(['all'=>['grid','Tất cả'],'Bus'=>['bus','Xe khách'],'Train'=>['train','Tàu hỏa'],'Flight'=>['plane','Máy bay']] as $mode=>[$icon,$label])
+            @php
+                $selected = (request('service') ?: 'all') === $mode;
+                $value = $mode === 'all' && request('dashboard') !== 'orders' ? null : $mode;
+            @endphp
+            <a class="service-tab {{ $selected ? 'selected' : '' }}" @if($selected) aria-current="page" @endif
+               href="{{ request()->fullUrlWithQuery(['service'=>$value,'page'=>null]) }}">
+                <x-icon :name="$icon" :size="16" /> {{ $label }}
+            </a>
+        @endforeach
+    </nav>
 </div>
 <div class="page-container offer-management">
     <div class="stats-grid stats-grid-4">
@@ -31,20 +43,14 @@
         @endforeach
         <button type="button" class="btn-primary" id="newOffer"><x-icon name="plus" :size="15"/> Thêm ưu đãi</button>
     </div>
-    <form action="{{ $url }}" class="filter-panel">
+    <form action="{{ $url }}" class="filter-panel" style="--admin-filter-fields:2">
         <div class="filter-field">
             <label for="offerSearch">Tìm ưu đãi</label>
             <div class="input-icon"><x-icon name="search" :size="14"/>
                 <input id="offerSearch" type="text" name="search" maxlength="120" value="{{ request('search') }}" placeholder="Mã, tên chương trình…">
             </div>
         </div>
-        <div class="filter-field">
-            <label for="service">Dịch vụ áp dụng</label>
-            <select name="service" id="service">
-                <option value="">Tất cả</option>
-                @foreach($services as $key=>$label)<option value="{{ $key }}" @selected(request('service')===$key)>{{ $label }}</option>@endforeach
-            </select>
-        </div>
+        <input type="hidden" name="service" value="{{ request('service') }}">
         <div class="filter-field">
             <label for="status">Hiệu lực</label>
             <select name="status" id="status">
@@ -61,14 +67,15 @@
         <div class="table-heading">
             <strong>{{ $offers->total() }} ưu đãi phù hợp</strong>
             <div class="table-tools">
+                <div class="popover-wrapper"><button type="button" class="btn-light" data-import-open><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg> Nhập từ Excel</button></div>
                 <div class="popover-wrapper">
                     <button class="btn-light" id="offerExport" data-url="{{ route('admin.offers.index', request()->only('status','search','service') + ['export'=>1]) }}" title="Xuất CSV các dòng đã chọn hoặc toàn bộ kết quả lọc">
                         <x-icon name="download" :size="13"/> Xuất danh sách
                     </button>
                 </div>
                 <div class="popover-wrapper">
-                    <button class="btn-light" onclick="toggleMenuPanel('columnMenu')"><x-icon name="columns" :size="13"/> Cột hiển thị</button>
-                    <div class="popover popover-columns" id="columnMenu">
+                    <button class="btn-light" data-column-page="offers"><x-icon name="columns" :size="13"/> Cột hiển thị</button>
+                    <div class="popover popover-columns" id="columnMenu" hidden>
                         <div class="popover-title"><strong>Cột hiển thị</strong><button class="mini-close" onclick="closeAllMenus()" aria-label="Đóng">×</button></div>
                         @foreach($columns as $key=>$label)
                             <label class="popover-option"><input type="checkbox" checked @disabled($key==='code') data-column="{{ $key }}" onchange="toggleColumn(this)"> {{ $label }}</label>
@@ -101,7 +108,9 @@
                         <td>
                             <button class="icon-button" data-detail="{{ $offer->MaUuDai }}" aria-label="Xem {{ $offer->MaApDung }}"><x-icon name="eye" :size="14"/></button>
                             <button class="icon-button" data-edit="{{ $offer->MaUuDai }}" aria-label="Sửa {{ $offer->MaApDung }}"><x-icon name="pencil" :size="14"/></button>
-                            <button class="icon-button" data-actions="{{ $offer->MaUuDai }}" aria-label="Thao tác với {{ $offer->MaApDung }}"><x-icon name="more" :size="14"/></button>
+                            @if($offer->state !== 'expired' && (request()->user('travel')?->VaiTro === 'Admin' || (request()->attributes->get('moduleGrants', [])['edit'] ?? false)))
+                                <button class="icon-button" data-actions="{{ $offer->MaUuDai }}" aria-label="Thao tác với {{ $offer->MaApDung }}"><x-icon name="more" :size="14"/></button>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -114,9 +123,7 @@
             <span>Hiển thị {{ $offers->firstItem() ?? 0 }}–{{ $offers->lastItem() ?? 0 }} / {{ $offers->total() }} ưu đãi</span>
             <nav class="pagination" aria-label="Phân trang">
                 <a class="page-btn {{ $offers->onFirstPage() ? 'disabled':'' }}" @if($offers->previousPageUrl()) href="{{ $offers->previousPageUrl() }}" @endif aria-label="Trang trước">‹</a>
-                @foreach($offers->getUrlRange(max(1,$offers->currentPage()-2),min($offers->lastPage(),$offers->currentPage()+2)) as $page=>$link)
-                    <a href="{{ $link }}" class="page-btn {{ $offers->currentPage()==$page?'current':'' }}" @if($offers->currentPage()==$page) aria-current="page" @endif>{{ $page }}</a>
-                @endforeach
+                @include('partials.admin-page-links', ['paginator' => $offers]) 
                 <a class="page-btn {{ !$offers->hasMorePages()?'disabled':'' }}" @if($offers->nextPageUrl()) href="{{ $offers->nextPageUrl() }}" @endif aria-label="Trang sau">›</a>
             </nav>
         </div>
@@ -137,7 +144,7 @@
             <div class="offer-fields" data-native-select>
                 <label>Mã ưu đãi<input required maxlength="30" name="MaApDung"></label>
                 <label>Tên chương trình<input required maxlength="150" name="TenUuDai"></label>
-                <label>Dịch vụ áp dụng<select name="LoaiPhuongTien">
+                <label>Phương tiện áp dụng<select name="LoaiPhuongTien">
                     <option value="">Tất cả</option>
                     @foreach($services as $key=>$label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
                 </select></label>
@@ -168,4 +175,5 @@
     window.offerRowsData = {{ Illuminate\Support\Js::from($offers->items()) }};
     window.offerColumns = {{ Illuminate\Support\Js::from($columns) }};
 </script>
+@include('partials.import', ['module' => 'admin.offers', 'noun' => 'ưu đãi'])
 @endsection

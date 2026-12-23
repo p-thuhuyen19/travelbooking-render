@@ -55,12 +55,17 @@ class Catalog
                 'b.TenDiem as DiemDen', 'da.TenDiaPhuong as NoiDi', 'db.TenDiaPhuong as NoiDen');
     }
 
-    public function seats(int $trip)
+    /** $key: phiên đang chọn ghế; ghế do chính phiên này giữ không bị coi là hết chỗ. */
+    public function seats(int $trip, ?string $key = null)
     {
-        return DB::table('GHETHEOCHUYEN as s')->join('GHE as g', 'g.MaGhe', '=', 's.MaGhe')
+        $seats = DB::table('GHETHEOCHUYEN as s')->join('GHE as g', 'g.MaGhe', '=', 's.MaGhe')
             ->where('s.MaChuyen', $trip)->select('s.*', 'g.KyHieuGhe', 'g.LoaiGhe', 'g.KhoangToa', 'g.SoHang', 'g.KyHieuCot')
             ->selectRaw("EXISTS (SELECT 1 FROM CHITIETDATVE ct WHERE ct.MaChuyen=s.MaChuyen AND ct.MaGhe=s.MaGhe AND (ct.TrangThai='Confirmed' OR (ct.TrangThai='Held' AND ct.HetHanGiuGhe>UTC_TIMESTAMP()))) as occupied")
             ->orderBy('g.MaGhe')->get();
+        if (!SeatHold::ready()) return $seats;
+        $held = DB::table('GHETHEOCHUYEN as s')->where('s.MaChuyen', $trip)->whereExists(fn($q) => SeatHold::others($q, 's.MaChuyen', 's.MaGhe', $key))->pluck('s.MaGhe')->flip();
+        foreach ($seats as $seat) if ($held->has($seat->MaGhe)) $seat->occupied = 1;
+        return $seats;
     }
 
     public function search(array $query)

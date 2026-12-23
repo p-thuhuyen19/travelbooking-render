@@ -32,7 +32,7 @@
         <form id="filters">
             <label>
                 Tìm nhân viên
-                <input id="query" type="search" maxlength="150" autocomplete="off" placeholder="Mã, họ tên, email...">
+                <span class="au-filter-search"><x-icon name="search" :size="16" /><input id="query" type="search" maxlength="150" autocomplete="off" placeholder="Mã, họ tên, email..."></span>
             </label>
             <label>
                 Vai trò
@@ -60,6 +60,7 @@
                 <strong id="total"></strong>
                 <span id="count" hidden aria-live="polite"></span>
                 <button type="button" id="clear" hidden>Bỏ chọn</button>
+                <button type="button" data-import-open><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>Nhập từ Excel</button>
                 <button type="button" id="export"><i data-lucide="download"></i>Xuất danh sách</button>
                 <button type="button" data-open="columns"><i data-lucide="columns-3"></i>Cột hiển thị</button>
             </div>
@@ -85,7 +86,6 @@
         <h2>Thao tác nhân viên</h2>
         <button type="button" data-close aria-label="Đóng">×</button>
     </div>
-    <button type="button" id="editStaff"><i data-lucide="pencil"></i>Chỉnh sửa thông tin</button>
     <button type="button" id="toggleStaff"><i data-lucide="lock"></i><span></span></button>
 </dialog>
 
@@ -135,14 +135,7 @@
     </div>
 </dialog>
 
-<dialog class="modal pay" id="columns">
-    <div class="modal-header">
-        <h2>Cột hiển thị</h2>
-        <button type="button" data-close aria-label="Đóng">×</button>
-    </div>
-    <p><span id="visible"></span><button type="button" id="restore">Khôi phục mặc định</button></p>
-    <div id="choices"></div>
-</dialog>
+
 
 <dialog class="modal pay" id="download">
     <div class="modal-header">
@@ -186,4 +179,5 @@
 </div>
 
 </div>
+@include('partials.import', ['module' => 'admin.staff', 'noun' => 'nhân viên'])
 @endsection

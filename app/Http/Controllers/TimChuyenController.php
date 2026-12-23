@@ -184,7 +184,8 @@ class TimChuyenController extends Controller
                                 $h->where('ct.TrangThai', 'Held')->where('ct.HetHanGiuGhe', '>', $now);
                             });
                     });
-            });
+            })
+            ->when(\App\Services\SeatHold::ready(), fn ($q) => $q->whereNotExists(fn ($sq) => \App\Services\SeatHold::others($sq, 'g.MaChuyen', 'g.MaGhe')));
 
         if ($classes) {
             $q->whereIn('ge.LoaiGhe', $classes);

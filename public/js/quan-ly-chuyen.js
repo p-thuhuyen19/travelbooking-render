@@ -367,23 +367,7 @@ window.khoiTaoQuanLyChuyen = function () {
     $('ct-prev').addEventListener('click', () => { page--; render(); });
     $('ct-next').addEventListener('click', () => { page++; render(); });
 
-    Object.entries(columns).forEach(([column, label]) => {
-        const wrapper = document.createElement('label'), checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = true;
-        checkbox.addEventListener('change', () => {
-            if (!checkbox.checked && hidden.size === Object.keys(columns).length - 1) {
-                checkbox.checked = true;
-                return notify('Giữ lại ít nhất một cột dữ liệu.');
-            }
-            if (checkbox.checked) hidden.delete(column);
-            else hidden.add(column);
-            render();
-        });
-        wrapper.append(checkbox, document.createTextNode(label));
-        $('ct-column-options').append(wrapper);
-    });
-    $('ct-columns').addEventListener('click', () => show('ct-column-dialog'));
+    window.adminColumns('trips', $('ct-columns'), columns, hidden, render);
     $('ct-export').addEventListener('click', () => {
         const data = selected.size ? filtered.filter(row => selected.has(row.code)) : filtered;
         if (!data.length) return notify('Không có chuyến để xuất.');

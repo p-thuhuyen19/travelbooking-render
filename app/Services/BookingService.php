@@ -9,6 +9,8 @@ use Illuminate\Validation\ValidationException;
 
 class BookingService
 {
+    public const TOO_LATE = 'Thời gian giữ ghế còn dưới 3 phút, không đủ để thanh toán an toàn. Bấm Quay lại, hủy đơn này rồi đặt lại để có thêm thời gian.';
+
     private function fail(string $message): never
     {
         throw ValidationException::withMessages(['booking'=>$message]);
@@ -16,6 +18,7 @@ class BookingService
 
     public function expire(): void
     {
+        SeatHold::purge();
         $ids = DB::table('DONDATVE as d')->where('d.TrangThai', 'PendingConfirmation')
             ->whereExists(fn($q) => $q->selectRaw('1')->from('CHITIETDATVE as c')->whereColumn('c.MaDon','d.MaDon')
                 ->where('c.TrangThai','Held')->where('c.HetHanGiuGhe','<=',now('UTC')))
@@ -84,6 +87,7 @@ class BookingService
                 foreach ($ids as $seatId) {
                     $s = $seats->get($seatId);
                     if (!$s || !$s->MoBan || DB::table('CHITIETDATVE')->where('MaChuyen',$id)->where('MaGhe',$seatId)->whereIn('TrangThai',['Held','Confirmed'])->exists()) $this->fail('Ghế vừa được người khác giữ hoặc đã đóng bán. Vui lòng chọn lại.');
+                    if (SeatHold::ready() && DB::table('GIUGHETAM')->where(['MaChuyen'=>$id,'MaGhe'=>$seatId])->where('HetHan','>',now('UTC')->toDateTimeString())->where('MaPhien','<>',$data['hold_key'] ?? '')->exists()) $this->fail('Ghế vừa được người khác giữ. Vui lòng chọn lại.');
                     $selected[$id][] = $s;
                     $fare += (int)$trips[$id]->GiaVe; $extra += (int)$s->PhuThu;
                 }
@@ -133,8 +137,39 @@ class BookingService
                     'HanhLyMuaThem'=>isset($baggage[$id][$index]) ? 23 : 0,
                     'PhiHanhLy'=>$baggage[$id][$index] ?? 0]);
             }
+            SeatHold::release($data['hold_key'] ?? null);
             return $order;
         }, 3);
+    }
+
+    /**
+     * Khách mở mã thanh toán: khóa ghế thêm cho đủ 12 phút, còn mã sống tối đa 10 phút.
+     * Tổng cộng không quá 30 phút từ lúc đặt đơn, để không ai giữ ghế mãi.
+     *
+     * @return ?\Carbon\CarbonImmutable hạn của mã; null khi không còn đủ thời gian để trả an toàn
+     */
+    public static function openGateway(int $id): ?\Carbon\CarbonImmutable
+    {
+        $until = 'LEAST(UTC_TIMESTAMP() + INTERVAL 12 MINUTE, d.NgayDat + INTERVAL 30 MINUTE, c.ThoiGianKhoiHanh)';
+        try {
+            DB::update("UPDATE CHITIETDATVE ct JOIN DONDATVE d ON d.MaDon = ct.MaDon JOIN CHUYEN c ON c.MaChuyen = ct.MaChuyen
+                SET ct.HetHanGiuGhe = $until WHERE ct.MaDon = ? AND ct.TrangThai = 'Held' AND d.TrangThai = 'PendingConfirmation'
+                AND ct.HetHanGiuGhe > UTC_TIMESTAMP() AND ct.HetHanGiuGhe < $until", [$id]);
+        } catch (\Illuminate\Database\QueryException $error) {
+            // 1644: database chưa chạy migration cho phép dời giờ; vẫn dùng giờ giữ ban đầu.
+            if (($error->errorInfo[1] ?? 0) !== 1644) throw $error;
+        }
+        $until = self::payUntil($id);
+        return $until ? $until->min(now('UTC')->addMinutes(10)) : null;
+    }
+
+    /** Sớm hơn giờ nhả ghế 2 phút; null khi còn dưới 3 phút. */
+    private static function payUntil(int $id): ?\Carbon\CarbonImmutable
+    {
+        $hold = DB::table('CHITIETDATVE')->where(['MaDon'=>$id,'TrangThai'=>'Held'])->min('HetHanGiuGhe');
+        if (!$hold) return null;
+        $hold = \Carbon\CarbonImmutable::parse($hold,'UTC');
+        return $hold->lt(now('UTC')->addMinutes(3)) ? null : $hold->subMinutes(2);
     }
 
     public function payLocal(int $id, string $method = 'BankTransfer'): void
@@ -159,6 +194,53 @@ class BookingService
             DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->update(['TrangThai'=>'Confirmed']);
             DB::table('DONDATVE')->where('MaDon',$id)->update(['TrangThai'=>'Confirmed']);
             foreach ($details as $detail) DB::table('VE')->insert(['MaChiTiet'=>$detail->MaChiTiet,'KyHieuVe'=>'LOCAL-'.strtoupper(Str::random(18))]);
+            TicketMailer::queue($id);
+        }, 3);
+    }
+
+    /**
+     * Ghi nhận tiền do SePay hoặc MoMo báo về. Gọi lặp lại cùng giao dịch không phát hành vé hai lần.
+     */
+    public function payBank(string $code, int $amount, string $transactionId, string $gateway = 'SePay', string $method = 'BankTransfer'): string
+    {
+        try {
+            return $this->recordBank($code, $amount, $transactionId, $gateway, $method);
+        } catch (\Illuminate\Database\QueryException $error) {
+            // Hết giờ giữ đúng lúc đang ghi: database từ chối, ghi lại lần nữa sẽ vào danh sách chờ hoàn.
+            if (!in_array($error->errorInfo[1] ?? 0, [1062, 1644], true)) throw $error;
+            return $this->recordBank($code, $amount, $transactionId, $gateway, $method);
+        }
+    }
+
+    private function recordBank(string $code, int $amount, string $transactionId, string $gateway, string $method): string
+    {
+        $this->expire();
+
+        return DB::transaction(function () use ($code, $amount, $transactionId, $gateway, $method) {
+            $order = DB::table('DONDATVE')->where('MaTraCuu', $code)->lockForUpdate()->first();
+            if (!$order) return 'không tìm thấy đơn';
+            if (DB::table('THANHTOAN')->where(['CongThanhToan'=>$gateway,'MaGiaoDich'=>$transactionId])->exists()) return 'đã xử lý trước đó';
+
+            $payment = ['MaDon'=>$order->MaDon,'MaLanThu'=>(string)Str::uuid(),'SoTien'=>$amount,'PhuongThuc'=>$method,
+                'CongThanhToan'=>$gateway,'MaGiaoDich'=>$transactionId,'NgayThanhToan'=>now('UTC')];
+            $details = DB::table('CHITIETDATVE')->where('MaDon',$order->MaDon)->where('TrangThai','Held')->lockForUpdate()->get();
+            $busy = DB::table('THANHTOAN')->where('MaDon',$order->MaDon)->whereIn('TrangThai',['Pending','Processing','Success','RefundPending'])->exists();
+            if ($order->TrangThai !== 'PendingConfirmation' || $details->isEmpty() || $busy || $amount !== (int)$order->TongTien
+                || $details->min('HetHanGiuGhe') <= now('UTC')->toDateTimeString()) {
+                // Tiền đã vào nhưng đơn hết hạn, đã trả hoặc sai số tiền: chờ hoàn tiền thủ công.
+                DB::table('THANHTOAN')->insert($payment + ['TrangThai'=>'RefundPending']);
+                return 'chờ hoàn tiền';
+            }
+
+            // Trigger yêu cầu: tạo Pending trước, rồi chuyển Success kèm xác nhận đơn.
+            $id = DB::table('THANHTOAN')->insertGetId(array_diff_key($payment, ['MaGiaoDich'=>1,'NgayThanhToan'=>1]));
+            DB::table('THANHTOAN')->where('MaThanhToan',$id)->update(['TrangThai'=>'Success','DaXacNhanDon'=>1,
+                'NgayThanhToan'=>$payment['NgayThanhToan'],'MaGiaoDich'=>$transactionId]);
+            DB::table('CHITIETDATVE')->where('MaDon',$order->MaDon)->where('TrangThai','Held')->update(['TrangThai'=>'Confirmed']);
+            DB::table('DONDATVE')->where('MaDon',$order->MaDon)->update(['TrangThai'=>'Confirmed']);
+            foreach ($details as $detail) DB::table('VE')->insert(['MaChiTiet'=>$detail->MaChiTiet,'KyHieuVe'=>'TB-'.strtoupper(Str::random(18))]);
+            TicketMailer::queue($order->MaDon);
+            return 'đã xác nhận đơn';
         }, 3);
     }
 

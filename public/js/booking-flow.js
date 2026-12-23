@@ -91,6 +91,7 @@
     form.addEventListener('change', event => {
         const leg = event.target.closest('[data-leg]');
         if (!leg) return;
+        holdSeat(leg, event.target);
         const selected = leg.querySelectorAll('input:checked').length;
         leg.querySelector('[data-seat-message]').textContent = 'Đã chọn '+selected+'/'+count+' '+unit(leg)+'. Bấm lại để bỏ chọn.';
         sync();
@@ -100,15 +101,45 @@
         if (next.disabled) event.preventDefault();
     });
 
+    // Bấm chọn là khóa ghế trên máy chủ ngay; bỏ chọn là nhả ghế.
+    let pending = 0;
+    async function holdSeat(leg, input) {
+        const on = input.checked;
+        const message = leg.querySelector('[data-seat-message]');
+        pending++;
+        try {
+            const response = await fetch(form.dataset.holdUrl, {method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':form.elements._token.value},
+                body:JSON.stringify({flow_key:form.elements.flow_key.value, trip:leg.dataset.trip, seat:input.value, on})});
+            if ([409,419].includes(response.status)) { location.reload(); return; }
+            const data = await response.json();
+            if (response.ok) window.seatHold(data.remaining);
+            else if (on) {
+                input.checked = false;
+                if (response.status === 422) input.closest('[data-seat]').classList.add('is-unavailable');
+                message.textContent = data.errors?.booking?.[0] || 'Chưa giữ được ghế. Vui lòng bấm lại.';
+            }
+        } catch {
+            if (on) input.checked = false;
+            message.textContent = 'Mất kết nối, chưa giữ được ghế. Vui lòng bấm lại.';
+        } finally {
+            pending--;
+            sync();
+        }
+    }
+    document.addEventListener('seat-hold-ended', () => refresh());
+
     let busy = false;
     async function refresh() {
-        if (document.hidden || busy) return;
+        if (document.hidden || busy || pending) return;
         busy = true;
         try {
             for (const leg of legs) {
                 const response = await fetch(leg.dataset.seatEndpoint,{headers:{Accept:'application/json'},cache:'no-store'});
                 if (!response.ok) throw Error();
                 const data = await response.json();
+                if (pending) return;
+                const mine = data.mine && new Set(data.mine.map(String));
+                if (mine) window.seatHold(data.remaining);
                 const rows = new Map(data.seats.map(row => [String(row.MaGhe), row]));
                 const message = leg.querySelector('[data-seat-message]');
                 let lost = false, changed = Number(leg.dataset.fare) !== Number(data.trip.GiaVe);
@@ -118,7 +149,8 @@
                     const row = rows.get(label.dataset.seat);
                     const input = label.querySelector('input');
                     const unavailable = !row || !Number(row.MoBan) || !!Number(row.occupied);
-                    if (unavailable && input.checked) {
+                    if (mine?.has(label.dataset.seat)) input.checked = true;
+                    if (input.checked && (unavailable || (mine && !mine.has(label.dataset.seat)))) {
                         input.checked = false;
                         lost = true;
                     }
@@ -132,7 +164,7 @@
                     if (unavailable !== wasUnavailable) input.setAttribute('aria-label',quote(label));
                 }
                 if (updateRates) { hide(); updateSeatLabels(leg); }
-                if (lost) message.textContent = 'Ghế đã hết chỗ. Vui lòng chọn lại.';
+                if (lost) message.textContent = 'Ghế bạn chọn đã hết giờ giữ hoặc hết chỗ. Vui lòng chọn lại.';
                 else if (changed) message.textContent = 'Giá vé hoặc phụ thu vừa thay đổi. Vui lòng kiểm tra lại tổng tiền.';
                 sync();
             }
@@ -141,6 +173,8 @@
         } finally { busy = false; }
     }
     sync();
-    window.addEventListener('pageshow', sync);
-    setInterval(refresh,10000);
+    window.addEventListener('pageshow', () => { sync(); refresh(); });
+    // Ghế người khác vừa giữ phải xám đi gần như ngay.
+    setInterval(refresh,2000);
+    document.addEventListener('visibilitychange', refresh);
 })();

@@ -1,0 +1,24 @@
+#adminColumnDialog {
+  position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+  width: min(340px, calc(100vw - 28px)); height: fit-content; max-height: 92dvh;
+  padding: 18px; border: 1px solid #d6e4ee; border-radius: 14px;
+  background: white; color: #193652; box-shadow: 0 18px 60px #122b4633;
+  font: 500 13px/1.4 Inter, "Segoe UI", sans-serif;
+}
+#adminColumnDialog::backdrop { background: rgb(18 35 52 / 34%); }
+#adminColumnDialog :is(.ac-heading,.ac-actions,label) { display:flex; align-items:center; gap:10px; }
+#adminColumnDialog .ac-heading { justify-content:space-between; margin-bottom:10px; }
+#adminColumnDialog h2 { margin:0; font:700 18px/1.3 Inter,"Segoe UI",sans-serif; }
+#adminColumnDialog label { padding:6px 4px; cursor:pointer; }
+#adminColumnDialog label:has(:disabled) { cursor:default; }
+#adminColumnDialog input { width:15px; height:15px; margin:0; accent-color:#077884; }
+#adminColumnDialog small { margin-left:auto; color:#607589; font-size:11px; }
+#adminColumnDialog .ac-actions { justify-content:flex-end; margin-top:16px; }
+#adminColumnDialog button { cursor:pointer; border:1px solid #b9d4df; background:white; color:#076a78; border-radius:7px; padding:0 16px; min-width:82px; height:34px; font:inherit; }
+#adminColumnDialog .ac-close { background:#e2f5f7; border:0; min-width:28px; padding:0; height:28px; }
+#adminColumnDialog .ac-apply { background:#087580; border-color:#087580; color:white; }
+#adminColumnDialog button:hover { filter:brightness(.95); }
+body:has(#adminColumnDialog[open]) { overflow:hidden; }
+body.admin-unified table:has([data-col][hidden], [data-column][style*="display: none"]) { width:100%; }
+body.admin-unified table:has([data-col][hidden]) col:not([hidden])[data-col] { width:auto!important; }
+body.admin-unified table:has([data-column][style*="display: none"]) :is(th,td)[data-column]:not([data-column="action"]) { width:auto!important; }

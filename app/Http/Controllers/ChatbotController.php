@@ -7,11 +7,26 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class ChatbotController extends Controller
 {
-    // Kiến thức về website: Gemini dựa vào đây, và đây cũng là câu trả lời dự phòng khi Gemini lỗi.
+    private const CANCEL = 'Đơn chưa thanh toán có thể hủy trong trang chi tiết đơn. Đơn đã thanh toán chưa hỗ trợ hủy hay hoàn tiền.';
+
+    // Số chuyến tối đa gửi cho AI. Gói miễn phí của Groq chỉ nhận khoảng 8.000 token mỗi phút.
+    private const AI_TRIPS = 8;
+
+    // Câu hỏi về chuyến, giá, giờ (không dấu).
+    private const TRIP_ASK = '(co|tim|xem|liet ke) .*(chuyen|xe)\b|chuyen (nao|sap)|gia ve|gia bao nhieu|bao nhieu tien|lich (trinh|chay|bay)|(?<!mat )may gio|khoi hanh|con (ghe|cho|ve)\b|ghe trong|may ghe|het (ve|cho|ghe)';
+
+    // Câu cần tư vấn hoặc viết bằng tiếng Anh: để AI trả lời.
+    private const ADVICE = '\b(nen|goi y|tu van|choi|an gi|mon|du lich|thoi tiet|mua nay|so sanh|khac nhau|kinh nghiem|dac san|how|what|where|when|which|please|ticket|you)\b';
+
+    // Câu hỏi nối tiếp lượt trước.
+    private const FOLLOW_UP = '^(con|the|vay)\b|\bthi sao\b|\b(re|som|muon|tre|nhanh) (hon|nhat)\b|(chuyen|cai|xe|ve) (do|nay|kia|dau tien)\b|vua (roi|nay|hoi)';
+
+    // Kiến thức về website: server tự trả lời câu quen thuộc bằng phần này, AI cũng dựa vào đây.
     // Khóa là mẫu nhận diện câu hỏi, viết không dấu.
     private const FAQ = [
         // Giới thiệu website, chatbot
@@ -21,7 +36,7 @@ class ChatbotController extends Controller
             => "TravelBooking là website đặt vé xe khách, máy bay và tàu hỏa. Các chức năng:\n- Tìm chuyến theo nơi đi, nơi đến, ngày đi; vé một chiều hoặc khứ hồi.\n- Chọn ghế (giữ tối đa 15 phút), nhập thông tin hành khách, dùng mã ưu đãi.\n- Thanh toán thử trong trang chi tiết đơn.\n- Đăng ký, đăng nhập, lấy lại mật khẩu, tra cứu đơn.\n- Đánh giá chuyến đã đi và gửi yêu cầu tới Trung tâm hỗ trợ.",
         // Hủy, hoàn vé
         '\b(huy|hoan)( lai)? (ve|don|tien|chuyen|cho)\b|\btra (lai )?ve\b|\btra lai tien|\b(ve|don)\b.*\bhuy\b|\bhuy\b.*\b(ve|don)\b|\b(hoan|huy) (huy|duoc)\b|chinh sach (huy|hoan)|refund|cancel'
-            => 'Website không có chính sách hoàn, hủy vé. Bạn hãy kiểm tra kỹ chuyến, ngày giờ và thông tin hành khách trước khi thanh toán.',
+            => self::CANCEL,
         // Đổi vé, đổi chuyến, đổi ghế
         '\bdoi (ve|chuyen|ngay|gio)\b'
             => 'Website chưa hỗ trợ đổi vé. Bạn hãy kiểm tra kỹ chuyến, ngày giờ và thông tin hành khách trước khi thanh toán.',
@@ -56,13 +71,15 @@ class ChatbotController extends Controller
 
     private const VEHICLES = ['Bus' => 'Xe khách', 'Flight' => 'Máy bay', 'Train' => 'Tàu hỏa'];
 
-    // Thông tin công khai lấy từ CSDL khi Gemini không chạy: mẫu câu hỏi => mục dữ liệu.
+    // Thông tin công khai lấy từ CSDL: mẫu câu hỏi => mục dữ liệu.
     private const TOPICS = [
         'ben xe|san bay|nha ga|\bga\b|diem (don|tra)|dia chi' => 'points',
         'nha xe|nha cung cap|hang (xe|bay|tau|nao)|doi tac|so dien thoai|hotline|lien he|may sao|diem danh gia' => 'providers',
-        'tuyen|bao xa|mat bao lau|(di|chay|bay) bao lau|may (tieng|gio)|khoang cach|bao nhieu km|di (duoc )?(nhung )?(dau|noi nao|tinh nao)|diem den' => 'routes',
+        'tuyen|bao xa|mat bao lau|(di|chay|bay) bao lau|may tieng|mat may gio|khoang cach|bao nhieu km|di (duoc )?(nhung )?(dau|noi nao|tinh nao)|diem den' => 'routes',
         'loai (ghe|xe|may bay|tau)|hang ghe|ghe (gi|loai)\b' => 'seatTypes',
     ];
+
+    private const HELP = 'Mình có thể giúp tìm chuyến, giá vé, ưu đãi, cách đặt vé, thanh toán, tài khoản và tra cứu đơn.';
 
     private const STATUS = ['PendingConfirmation' => 'chờ xác nhận', 'Confirmed' => 'đã xác nhận',
         'Completed' => 'đã hoàn thành', 'Cancelled' => 'đã hủy', 'Expired' => 'đã hết hạn'];
@@ -87,38 +104,109 @@ class ChatbotController extends Controller
             }
         }
 
+        // Từ đây không dùng số điện thoại, email khách gõ vào: không gửi cho AI, không lưu vào lịch sử.
+        $message = $this->mask($message);
+        $plain = Str::lower(Str::ascii($message));
+        $history = $request->session()->get('chatbot', []);
+        $scope = $this->scope($plain, $history);
+
+        // Câu quen thuộc: server trả lời ngay, không tốn token.
+        if (($reply = $this->local($plain, $scope, (bool) $history)) !== null) {
+            return $this->remember($request, $history, $message, $reply);
+        }
+
         // Gemini bắt buộc có key; dịch vụ kiểu OpenAI chạy trên máy (Ollama) thì không cần.
         $gemini = config('chatbot.provider') === 'gemini';
-        if ($gemini && !config('chatbot.key')) return $this->fallback($plain, 'chưa nạp được GEMINI_API_KEY');
+        if ($gemini && !config('chatbot.key')) {
+            Log::warning('Chatbot: chưa nạp được GEMINI_API_KEY, dùng câu trả lời mẫu.');
+            return response()->json(['reply' => $this->offline($plain, $scope)]);
+        }
 
-        $history = $request->session()->get('chatbot', []);
         $contents = [...$history, ['role' => 'user', 'parts' => [['text' => $message]]]];
         try {
             $system = "Bạn là TravelBooking AI Chatbot của website đặt vé xe khách, máy bay, tàu hỏa. "
-                ."Trả lời ngắn gọn, thân thiện, bằng ngôn ngữ của khách (mặc định tiếng Việt), không dùng markdown. "
+                ."Trả lời ngắn gọn (tối đa khoảng 120 từ), thân thiện, bằng ngôn ngữ của khách (mặc định tiếng Việt), không dùng markdown. "
                 ."Hiểu cả câu không dấu, viết tắt, sai chính tả và câu hỏi nối tiếp. Câu hỏi có nhiều ý thì trả lời đủ từng ý. "
-                ."Được trò chuyện, giải thích khái niệm và tư vấn du lịch chung bằng hiểu biết của bạn. "
+                ."Được trò chuyện, giải thích khái niệm và tư vấn du lịch chung; chỉ nêu điều bạn chắc chắn đúng. "
                 ."Riêng chuyến, giờ, giá, hành lý, ưu đãi, chính sách và chức năng của website thì chỉ dùng thông tin dưới đây, không bịa; "
                 ."không có thì nói chưa có thông tin và hướng khách tới Trung tâm hỗ trợ. "
-                ."Website KHÔNG có chính sách hoàn, hủy vé: không hướng dẫn cách hủy, không hứa hoàn tiền. "
-                ."Số ghế trống trong danh sách chuyến là tại thời điểm hỏi và có thể thay đổi. Bạn không tự đặt, đổi vé hay thanh toán. "
+                ."Chỉ nói là có chuyến khi chuyến đó nằm trong mục CHUYẾN; có tuyến không có nghĩa là đang có chuyến. "
+                ."Về hủy vé chỉ nói đúng chính sách dưới đây, không hứa hoàn tiền. "
+                ."Số ghế trống trong danh sách chuyến là tại thời điểm hỏi và có thể thay đổi. Bạn không tự đặt, đổi, hủy vé hay thanh toán. "
                 ."Không cung cấp thông tin tài khoản, khách hàng, thanh toán, đơn vé của người khác, doanh thu hay dữ liệu nội bộ. "
-                ."Khách muốn tìm chuyến mà chưa rõ nơi đi, nơi đến thì hỏi lại, đồng thời gợi ý chuyến đang có.\n"
-                ."THÔNG TIN WEBSITE:\n".implode("\n", self::FAQ)."\n".$this->context($plain);
-            $reply = $gemini ? $this->askGemini($system, $contents) : $this->askOpenAi($system, $contents);
+                ."Khách muốn tìm chuyến mà chưa rõ nơi đi, nơi đến thì hỏi lại.\n"
+                ."THÔNG TIN WEBSITE:\n".$this->context($plain, $scope);
+            $reply = $this->clean($gemini ? $this->askGemini($system, $contents) : $this->askOpenAi($system, $contents));
         } catch (\Throwable $e) {
             report($e);
-            $reason = $e instanceof \Illuminate\Http\Client\RequestException
-                ? 'HTTP '.$e->response->status().' - '.$e->response->json('error.message')
-                : $e->getMessage();
-            return $this->fallback($plain, $reason);
+            return response()->json(['reply' => $this->offline($plain, $scope)]);
         }
-        if ($reply === '') return $this->fallback($plain, 'AI trả về câu trả lời rỗng');
+        if ($reply === '') {
+            Log::warning('Chatbot: AI trả về câu trả lời rỗng, dùng câu trả lời mẫu.');
+            return response()->json(['reply' => $this->offline($plain, $scope)]);
+        }
 
-        // Giữ 3 lượt gần nhất để hiểu câu hỏi nối tiếp.
-        $request->session()->put('chatbot', array_slice([...$contents, ['role' => 'model', 'parts' => [['text' => $reply]]]], -6));
+        return $this->remember($request, $history, $message, $reply);
+    }
+
+    // Giữ 3 lượt gần nhất để hiểu câu hỏi nối tiếp; câu trả lời dài được cắt bớt cho đỡ tốn token.
+    private function remember(Request $request, array $history, string $message, string $reply)
+    {
+        $request->session()->put('chatbot', array_slice([...$history,
+            ['role' => 'user', 'parts' => [['text' => $message]]],
+            ['role' => 'model', 'parts' => [['text' => Str::limit($reply, 500)]]]], -6));
 
         return response()->json(['reply' => $reply]);
+    }
+
+    private function mask(string $text): string
+    {
+        return preg_replace(['/[^\s@]+@[^\s@]+\.[^\s@]+/u', '/(?<!\d)\+?\d(?:[\s.\-]?\d){8,}/'], ['[email]', '[số đã ẩn]'], $text);
+    }
+
+    // Khung chat hiện chữ thuần nên bỏ ký hiệu markdown.
+    private function clean(string $text): string
+    {
+        return trim(preg_replace(['/\*\*|__|`/', '/^#{1,6}\s+/m', '/^(\s*)\*\s+/m'], ['', '', '$1- '], $text));
+    }
+
+    // Câu hỏi không nhắc địa phương ("giá vé bao nhiêu?") thì hiểu theo địa phương ở lượt trước.
+    private function scope(string $plain, array $history): string
+    {
+        try {
+            if (!$this->cities($plain) && !preg_match('/^(co|xem) (nhung )?chuyen nao\W*$/', $plain)) {
+                foreach (array_reverse($history) as $turn) {
+                    $before = Str::lower(Str::ascii($turn['parts'][0]['text']));
+                    if ($turn['role'] === 'user' && $this->cities($before)) return $plain.' ; '.$before;
+                }
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $plain;
+    }
+
+    // Câu ngắn, chỉ có một ý mà server đã biết; còn lại trả về null để hỏi AI.
+    private function local(string $plain, string $scope, bool $hasHistory): ?string
+    {
+        $words = count(preg_split('/\s+/', trim($plain)));
+        if ($words <= 4 && ($hello = $this->smallTalk($plain))) return $hello;
+        if ($words > 16 || preg_match('/'.self::ADVICE.'/', $plain)
+            || $hasHistory && preg_match('/'.self::FOLLOW_UP.'/', $plain)) return null;
+        // Nhắc địa phương trong câu dài mà không hỏi chuyến ("tàu hay máy bay đi Nha Trang thì tốt?") cũng để AI trả lời.
+        if ($words > 6 && !$this->faq($plain) && !$this->asksCoupons($plain) && !$this->sections($plain)
+            && !preg_match('/'.self::TRIP_ASK.'/', $plain)) return null;
+        $answers = $this->answers($plain, $scope);
+
+        return count($answers) === 1 ? $answers[0] : null;
+    }
+
+    private function smallTalk(string $plain): ?string
+    {
+        if (preg_match('/\b(cam on|thanks|thank you)\b/', $plain)) return 'Không có gì. Chúc bạn có chuyến đi vui vẻ!';
+
+        return preg_match('/^(xin )?(chao|hello|hi|alo)\b/', $plain) ? 'Chào bạn! '.self::HELP : null;
     }
 
     private function askGemini(string $system, array $contents): string
@@ -146,7 +234,9 @@ class ChatbotController extends Controller
             ->post(config('chatbot.url'), [
                 'model' => config('chatbot.model'),
                 'messages' => $messages,
-                'max_tokens' => 2048,
+                'max_tokens' => 900,
+                // gpt-oss suy luận trước khi trả lời, phần đó cũng tính token.
+                ...(str_contains((string) config('chatbot.model'), 'gpt-oss') ? ['reasoning_effort' => 'low'] : []),
             ])->throw();
 
         return trim((string) $response->json('choices.0.message.content'));
@@ -180,60 +270,92 @@ class ChatbotController extends Controller
             .', tổng đơn '.number_format($o->TongTien, 0, ',', '.').' đ')->implode("\n");
     }
 
-    // Câu trả lời dự phòng; khi APP_DEBUG=true thì kèm lý do AI không chạy.
-    private function fallback(string $plain, string $reason)
+    // Trả lời không cần AI (thiếu key, hết lượt, mất mạng).
+    private function offline(string $plain, string $scope): string
     {
+        if ($answers = $this->answers($plain, $scope)) return implode("\n\n", $answers);
 
-        return response()->json(['reply' => $this->offline($plain)]);
+        return $this->smallTalk($plain)
+            ?? 'Mình chưa hiểu rõ câu hỏi. '.self::HELP.' Việc khác bạn hãy gửi yêu cầu ở Trung tâm hỗ trợ.';
     }
 
-    // Trả lời không cần AI (thiếu key, hết lượt, mất mạng).
-    private function offline(string $plain): string
+    // Mỗi phần tử là câu trả lời cho một ý mà server nhận ra trong câu hỏi.
+    private function answers(string $plain, string $scope): array
     {
-        $answers = [];
-        foreach (self::FAQ as $pattern => $answer) {
-            if (preg_match("/{$pattern}/", $plain)) $answers[] = $answer;
-        }
-
+        $answers = $this->faq($plain);
         try {
-            if (preg_match('/uu dai|khuyen mai|giam gia|ma giam|voucher|coupon/', $plain)) {
+            if ($this->asksCoupons($plain)) {
                 $coupons = $this->coupons();
                 $answers[] = $coupons ? "Ưu đãi đang có:\n{$coupons}" : 'Hiện chưa có ưu đãi nào.';
             }
-            $found = false;
-            foreach (self::TOPICS as $pattern => $section) {
-                if (preg_match("/{$pattern}/", $plain) && ($text = $this->{$section}())) {
-                    $answers[] = $text;
-                    $found = true;
-                }
-            }
+            $sections = $this->sections($plain);
+            array_push($answers, ...$sections);
             // Hỏi cách làm, chính sách hoặc thông tin khác thì không kèm danh sách chuyến.
-            if ($this->cities($plain) && !$answers
-                || !$found && preg_match('/(co|tim|xem) .*(chuyen|xe)\b|chuyen (nao|sap)|gia ve|bao nhieu tien|lich (trinh|chay|bay)/', $plain)
-                || preg_match('/con (ghe|cho|ve)\b|ghe trong|may ghe|het (ve|cho|ghe)/', $plain)) {
-                $trips = $this->trips($plain, 5);
+            if (preg_match('/'.self::TRIP_ASK.'/', $plain) && !$sections || !$answers && $this->cities($plain)) {
+                $trips = $this->trips($scope, 5);
                 $answers[] = $trips ? "Một số chuyến sắp tới:\n{$trips}" : 'Hiện chưa có chuyến phù hợp sắp khởi hành.';
             }
         } catch (\Throwable $e) {
             report($e);
         }
 
-        if ($answers) return implode("\n\n", $answers);
-        if (preg_match('/\b(cam on|thanks|thank you)\b/', $plain)) return 'Không có gì. Chúc bạn có chuyến đi vui vẻ!';
-        $help = 'Mình có thể giúp tìm chuyến, giá vé, ưu đãi, cách đặt vé, thanh toán, tài khoản và tra cứu đơn.';
-        if (preg_match('/^(xin )?(chao|hello|hi|alo)\b/', $plain)) return "Chào bạn! {$help}";
-
-        return "Mình chưa hiểu rõ câu hỏi. {$help} Việc khác bạn hãy gửi yêu cầu ở Trung tâm hỗ trợ.";
+        return $answers;
     }
 
-    // Địa phương được nhắc trong câu hỏi.
+    private function faq(string $plain): array
+    {
+        return array_values(array_filter(self::FAQ, fn ($pattern) => preg_match("/{$pattern}/", $plain), ARRAY_FILTER_USE_KEY));
+    }
+
+    private function asksCoupons(string $plain): bool
+    {
+        return (bool) preg_match('/uu dai|khuyen mai|giam gia|ma giam|voucher|coupon/', $plain);
+    }
+
+    private function sections(string $plain): array
+    {
+        $found = [];
+        foreach (self::TOPICS as $pattern => $section) {
+            if (preg_match("/{$pattern}/", $plain) && ($text = $this->{$section}())) $found[] = $text;
+        }
+
+        return $found;
+    }
+
+    private function cityPattern(string $city): string
+    {
+        return '(?:'.preg_quote(Str::lower(Str::ascii($city)), '/').(isset(self::ALIASES[$city]) ? '|'.self::ALIASES[$city] : '').')';
+    }
+
+    // Địa phương được nhắc trong câu hỏi, theo thứ tự xuất hiện.
     private function cities(string $plain): array
     {
-        return collect(DB::select('select TenDiaPhuong from DIAPHUONG'))->pluck('TenDiaPhuong')->filter(function ($city) use ($plain) {
-            $names = preg_quote(Str::lower(Str::ascii($city)), '/');
-            if (isset(self::ALIASES[$city])) $names .= '|'.self::ALIASES[$city];
-            return preg_match("/\\b({$names})\\b/", $plain);
-        })->values()->all();
+        $found = [];
+        foreach (DB::select('select TenDiaPhuong from DIAPHUONG') as $row) {
+            if (preg_match('/\b'.$this->cityPattern($row->TenDiaPhuong).'\b/', $plain, $m, PREG_OFFSET_CAPTURE)) {
+                $found[$row->TenDiaPhuong] = $m[0][1];
+            }
+        }
+        asort($found);
+
+        return array_keys($found);
+    }
+
+    // Ngày đi trong câu hỏi: "25/12", "ngày 25 tháng 12", "ngày 25", "hôm nay", "ngày mai".
+    private function day(string $plain): ?CarbonImmutable
+    {
+        $today = \App\Support\TravelClock::today();
+        if (preg_match('/hom nay|(sang|chieu|toi) nay/', $plain)) return $today;
+        if (preg_match('/(ngay|sang|trua|chieu|toi|dem) mai\b|\bmai (di|co|con)\b/', $plain)) return $today->addDay();
+        if (!preg_match('~(?<![\d/])(?!24/7)(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?![\d/])~', $plain, $m)
+            && !preg_match('/(?<!\d )\bngay (\d{1,2})\b(?! dem)(?: thang (\d{1,2}))?/', $plain, $m)) return null;
+        $month = (int) ($m[2] ?? $today->month);
+        $year = (int) ($m[3] ?? $today->year);
+        if (!checkdate($month, (int) $m[1], $year)) return null;
+        $day = $today->setDate($year, $month, (int) $m[1]);
+        if (!isset($m[3]) && $day < $today) $day = isset($m[2]) ? $day->addYear() : $day->addMonthNoOverflow();
+
+        return $day;
     }
 
     // Mọi truy vấn công khai bên dưới chỉ chọn đúng cột được phép hiển thị. Không đọc TAIKHOAN,
@@ -248,10 +370,24 @@ class ChatbotController extends Controller
             return "{$column} in (".implode(',', array_fill(0, count($values), '?')).')';
         };
 
-        // Nhắc tên địa phương thì chỉ lấy chuyến liên quan; nhắc từ hai nơi thì lấy chuyến nối giữa chúng.
+        // Hai địa phương: lấy đúng chiều đi. Một địa phương: xét chữ "từ", "đi", "đến" đứng trước nó.
         $cities = $this->cities($plain);
-        if (count($cities) > 1) $where .= ' and '.$in('da.TenDiaPhuong', $cities).' and '.$in('db.TenDiaPhuong', $cities);
-        elseif ($cities) $where .= ' and ('.$in('da.TenDiaPhuong', $cities).' or '.$in('db.TenDiaPhuong', $cities).')';
+        if (count($cities) === 2 && !preg_match('/khu hoi|hai chieu|2 chieu/', $plain)) {
+            if (preg_match('/\btu '.$this->cityPattern($cities[1]).'\b/', $plain)) $cities = array_reverse($cities);
+            $where .= ' and '.$in('da.TenDiaPhuong', [$cities[0]]).' and '.$in('db.TenDiaPhuong', [$cities[1]]);
+        } elseif (count($cities) > 1) {
+            $where .= ' and '.$in('da.TenDiaPhuong', $cities).' and '.$in('db.TenDiaPhuong', $cities);
+        } elseif ($cities) {
+            $city = $this->cityPattern($cities[0]);
+            if (preg_match("/\\btu {$city}\\b/", $plain)) $where .= ' and '.$in('da.TenDiaPhuong', $cities);
+            elseif (preg_match("/\\b(di|den|toi|ra|vao|ve) {$city}\\b/", $plain)) $where .= ' and '.$in('db.TenDiaPhuong', $cities);
+            else $where .= ' and ('.$in('da.TenDiaPhuong', $cities).' or '.$in('db.TenDiaPhuong', $cities).')';
+        }
+        if ($day = $this->day($plain)) {
+            $where .= ' and c.ThoiGianKhoiHanh >= ? and c.ThoiGianKhoiHanh < ?';
+            array_push($bindings, $day->utc()->format('Y-m-d H:i:s'), $day->addDay()->utc()->format('Y-m-d H:i:s'));
+        }
+        $order = preg_match('/\bre (hon|nhat)\b|gia re/', $plain) ? 'c.GiaVe, c.ThoiGianKhoiHanh' : 'c.ThoiGianKhoiHanh';
 
         $types = array_keys(array_filter([
             'Bus' => preg_match('/xe khach|xe do|xe giuong|\bbus\b/', $plain),
@@ -271,7 +407,7 @@ class ChatbotController extends Controller
             join NHACUNGCAP n on n.MaNhaCungCap = t.MaNhaCungCap
             join DIEMDONTRA a on a.MaDiem = t.MaDiemDon join DIAPHUONG da on da.MaDiaPhuong = a.MaDiaPhuong
             join DIEMDONTRA b on b.MaDiem = t.MaDiemTra join DIAPHUONG db on db.MaDiaPhuong = b.MaDiaPhuong
-            where {$where} order by c.ThoiGianKhoiHanh limit {$limit}", $bindings);
+            where {$where} order by {$order} limit {$limit}", $bindings);
 
         return collect($rows)->map(fn ($t) => implode(' | ', array_filter([
             self::VEHICLES[$t->LoaiPhuongTien] ?? $t->LoaiPhuongTien, $t->NoiDi.' đi '.$t->NoiDen,
@@ -349,10 +485,20 @@ class ChatbotController extends Controller
         return $rows ? "{$title}:\n".collect($rows)->map($line)->implode("\n") : '';
     }
 
-    private function context(string $plain): string
+    // Chỉ gửi phần liên quan tới câu hỏi để không vượt hạn mức token của gói miễn phí.
+    private function context(string $plain, string $scope): string
     {
-        return implode("\n", ['Hôm nay: '.\App\Support\TravelClock::nowUtc()->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
-            "CHUYẾN:\n".$this->trips($plain, 60), "ƯU ĐÃI:\n".$this->coupons(),
-            $this->points(), $this->providers(), $this->routes(), $this->seatTypes()]);
+        $parts = ['Hôm nay: '.\App\Support\TravelClock::nowUtc()->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
+            'TravelBooking bán vé xe khách, máy bay và tàu hỏa; giữ ghế tối đa 15 phút; chỉ thanh toán thử.',
+            'Chính sách hủy vé: '.self::CANCEL, ...array_diff($this->faq($plain), [self::CANCEL])];
+        if ($this->cities($scope) || preg_match('/'.self::TRIP_ASK.'|\b(chuyen|ve|xe|tau|may bay)\b/', $plain)) {
+            $trips = $this->trips($scope, self::AI_TRIPS);
+            $parts[] = $trips
+                ? 'CHUYẾN (tối đa '.self::AI_TRIPS." chuyến khớp câu hỏi, có thể còn chuyến khác):\n{$trips}"
+                : 'CHUYẾN: hiện KHÔNG có chuyến nào sắp chạy khớp câu hỏi. Nếu khách hỏi chuyến thì nói rõ là chưa có chuyến.';
+        }
+        if ($this->asksCoupons($plain)) $parts[] = "ƯU ĐÃI:\n".($this->coupons() ?: 'Hiện chưa có ưu đãi nào.');
+
+        return Str::limit(implode("\n", [...$parts, ...$this->sections($plain)]), 7000);
     }
 }

@@ -13,13 +13,25 @@
         'confirmed'=>['Đã xác nhận','check-circle'], 'cancelled'=>['Đã hủy','x-circle']
     ];
     $url = route('admin.orders.index');
-    $scope = request('dashboard') === 'orders' ? request()->only('dashboard','from','to','service','task') : [];
+    $scope = request('dashboard') === 'orders' ? request()->only('dashboard','from','to','service','task') : request()->only('service');
 @endphp
 <div class="page-banner">
     <div class="banner-content">
         <h1>Quản lý đặt dịch vụ</h1>
-        <p>@if($scope)Dashboard · Đơn trong kỳ · {{ request('from') }} – {{ request('to') }} · <a href="{{ $url }}">Xem tất cả</a>@else Theo dõi hành trình, thông tin khách hàng và trạng thái đơn đặt vé.@endif</p>
+        <p>@if(request('dashboard') === 'orders')Dashboard · Đơn trong kỳ · {{ request('from') }} – {{ request('to') }} · <a href="{{ $url }}">Xem tất cả</a>@else Theo dõi hành trình, thông tin khách hàng và trạng thái đơn đặt vé.@endif</p>
     </div>
+    <nav class="service-tabs" aria-label="Phương tiện">
+        @foreach(['all'=>['grid','Tất cả'],'Bus'=>['bus','Xe khách'],'Train'=>['train','Tàu hỏa'],'Flight'=>['plane','Máy bay']] as $mode=>[$icon,$label])
+            @php
+                $selected = (request('service') ?: 'all') === $mode;
+                $value = $mode === 'all' && request('dashboard') !== 'orders' ? null : $mode;
+            @endphp
+            <a class="service-tab {{ $selected ? 'selected' : '' }}" @if($selected) aria-current="page" @endif
+               href="{{ request()->fullUrlWithQuery(['service'=>$value,'page'=>null]) }}">
+                <x-icon :name="$icon" :size="16" /> {{ $label }}
+            </a>
+        @endforeach
+    </nav>
 </div>
 <div class="page-container order-management">
     <div class="stats-grid stats-grid-4">
@@ -67,8 +79,8 @@
                     </button>
                 </div>
                 <div class="popover-wrapper">
-                    <button class="btn-light" onclick="toggleMenuPanel('columnMenu')"><x-icon name="columns" :size="13"/> Cột hiển thị</button>
-                    <div class="popover popover-columns" id="columnMenu">
+                    <button class="btn-light" data-column-page="orders"><x-icon name="columns" :size="13"/> Cột hiển thị</button>
+                    <div class="popover popover-columns" id="columnMenu" hidden>
                         <div class="popover-title"><strong>Cột hiển thị</strong><button class="mini-close" onclick="closeAllMenus()" aria-label="Đóng">×</button></div>
                         @foreach($columns as $key=>$label)
                             <label class="popover-option"><input type="checkbox" checked @disabled($key==='code') data-column="{{ $key }}" onchange="toggleColumn(this)"> {{ $label }}</label>
@@ -102,7 +114,9 @@
                         @endforeach
                         <td>
                             <button class="icon-button" data-detail="{{ $order->MaDon }}" aria-label="Xem {{ $order->MaTraCuu }}"><x-icon name="eye" :size="14"/></button>
-                            <button class="icon-button" data-actions="{{ $order->MaDon }}" aria-label="Thao tác với {{ $order->MaTraCuu }}"><x-icon name="more" :size="14"/></button>
+                            @if(in_array($order->TrangThai, ['PendingConfirmation','Confirmed'], true) && (request()->user('travel')?->VaiTro === 'Admin' || (request()->attributes->get('moduleGrants', [])['edit'] ?? false)))
+                                <button class="icon-button" data-actions="{{ $order->MaDon }}" aria-label="Thao tác với {{ $order->MaTraCuu }}"><x-icon name="more" :size="14"/></button>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -115,9 +129,7 @@
             <span>Hiển thị {{ $orders->firstItem() ?? 0 }}–{{ $orders->lastItem() ?? 0 }} / {{ $orders->total() }} đơn đặt vé</span>
             <nav class="pagination" aria-label="Phân trang">
                 <a class="page-btn {{ $orders->onFirstPage() ? 'disabled':'' }}" @if($orders->previousPageUrl()) href="{{ $orders->previousPageUrl() }}" @endif aria-label="Trang trước">‹</a>
-                @foreach($orders->getUrlRange(max(1,$orders->currentPage()-2),min($orders->lastPage(),$orders->currentPage()+2)) as $page=>$link)
-                    <a href="{{ $link }}" class="page-btn {{ $orders->currentPage()==$page?'current':'' }}" @if($orders->currentPage()==$page) aria-current="page" @endif>{{ $page }}</a>
-                @endforeach
+                @include('partials.admin-page-links', ['paginator' => $orders]) 
                 <a class="page-btn {{ !$orders->hasMorePages()?'disabled':'' }}" @if($orders->nextPageUrl()) href="{{ $orders->nextPageUrl() }}" @endif aria-label="Trang sau">›</a>
             </nav>
         </div>

@@ -97,6 +97,7 @@
             <strong>{{ $customers->total() }} khách hàng phù hợp</strong>
 
             <div class="table-tools">
+                <div class="popover-wrapper"><button type="button" class="btn-light" data-import-open><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg> Nhập từ Excel</button></div>
 
                 {{-- XUẤT DANH SÁCH --}}
                 <div class="popover-wrapper">
@@ -151,11 +152,11 @@
 
                 {{-- CỘT HIỂN THỊ --}}
                 <div class="popover-wrapper">
-                    <button type="button" class="btn-light" onclick="toggleMenuPanel('columnMenu')">
+                    <button type="button" class="btn-light" data-column-page="customers">
                         <x-icon name="columns" :size="13" /> Cột hiển thị
                     </button>
 
-                    <div class="popover popover-columns" id="columnMenu">
+                    <div class="popover popover-columns" id="columnMenu" hidden>
                         <div class="popover-title">
                             <strong>Cột hiển thị</strong>
                             <button type="button" class="mini-close" onclick="closeAllMenus()" aria-label="Đóng">
@@ -280,9 +281,7 @@
                     <a href="{{ $customers->previousPageUrl() }}" class="page-btn"><x-icon name="chevron-left" :size="13" /></a>
                 @endif
 
-                @foreach($customers->getUrlRange(1, $customers->lastPage()) as $page => $url)
-                    <a href="{{ $url }}" class="page-btn {{ $customers->currentPage() == $page ? 'current' : '' }}">{{ $page }}</a>
-                @endforeach
+                @include('partials.admin-page-links', ['paginator' => $customers]) 
 
                 @if($customers->hasMorePages())
                     <a href="{{ $customers->nextPageUrl() }}" class="page-btn"><x-icon name="chevron-right" :size="13" /></a>
@@ -504,5 +503,6 @@
 </script>
 @endpush
 
+@include('partials.import', ['module' => 'admin.khach-hang', 'noun' => 'khách hàng'])
 @endsection
 

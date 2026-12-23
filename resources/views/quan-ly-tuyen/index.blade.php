@@ -60,11 +60,11 @@
     <header class="rt-header">
         <div>
             <h1>Quản lý tuyến</h1>
-            <p>Quản lý tuyến theo dịch vụ, điểm đi, điểm đến và trạng thái hoạt động.</p>
+            <p>Quản lý tuyến theo phương tiện, điểm đi, điểm đến và trạng thái hoạt động.</p>
         </div>
         <img class="rt-plane" src="{{ asset('images/dashboard/plane.png') }}" alt="">
 
-        <nav class="rt-tabs" aria-label="Loại dịch vụ">
+        <nav class="rt-tabs" aria-label="Phương tiện">
             <button type="button" class="selected" data-service="all" aria-pressed="true">
                 <svg class="rt-ui-icon" aria-hidden="true"><use href="#rt-i-grid"/></svg>
                 Tất cả
@@ -155,6 +155,10 @@
                 <button type="button" class="rt-text-button" id="rt-clear-selection" hidden>Bỏ chọn</button>
             </div>
             <div class="rt-tools">
+                <button type="button" class="rt-button rt-small" data-import-open>
+                    <svg class="rt-ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>
+                    Nhập từ Excel
+                </button>
                 <button type="button" class="rt-button rt-small" id="rt-export">
                     <svg class="rt-ui-icon" aria-hidden="true"><use href="#rt-i-download"/></svg>
                     <span id="rt-export-label">Xuất danh sách</span>
@@ -222,9 +226,9 @@
         </header>
 
         <div class="rt-dialog-body">
-            <h3>Dịch vụ & nhà cung cấp</h3>
+            <h3>Phương tiện & nhà cung cấp</h3>
             <div class="rt-form-grid">
-                <label>Loại dịch vụ *
+                <label>Phương tiện *
                     <select name="service" required>
                         <option value="Bus">Xe khách</option>
                         <option value="Train">Tàu hỏa</option>
@@ -316,16 +320,7 @@
     </footer>
 </dialog>
 
-<dialog class="rt-dialog rt-column-dialog" id="rt-column-dialog" aria-labelledby="rt-column-title">
-    <header class="rt-dialog-heading">
-        <h2 id="rt-column-title">Cột hiển thị</h2>
-        <button type="button" class="rt-close" data-close aria-label="Đóng">×</button>
-    </header>
-    <div class="rt-column-options" id="rt-column-options"></div>
-    <footer class="rt-dialog-actions">
-        <button type="button" class="rt-button rt-primary" data-close>Xong</button>
-    </footer>
-</dialog>
+
 
 <dialog class="rt-dialog rt-action-dialog" id="rt-action-dialog" aria-labelledby="rt-action-title">
     <header class="rt-dialog-heading">
@@ -343,4 +338,5 @@
 <div class="rt-toast" id="rt-toast" role="status" hidden></div>
 
 <script src="{{ asset('js/quan-ly-tuyen.js') }}?v={{ filemtime(public_path('js/quan-ly-tuyen.js')) }}" defer></script>
+@include('partials.import', ['module' => 'transport-routes', 'noun' => 'tuyến'])
 @endsection

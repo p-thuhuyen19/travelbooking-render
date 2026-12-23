@@ -7,7 +7,7 @@
 <main class="tt-container tt-main">
     @if(session('error'))<div class="tt-alert" role="alert">{{ session('error') }}</div>@endif
     @if($errors->any())<div class="tt-alert" role="alert"><ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>@endif
-    <form id="payment-form" method="POST" action="{{ route('booking.payment.store',$order->MaDon) }}" class="tt-layout" novalidate data-expires="{{ $expiresAt }}">
+    <form id="payment-form" method="POST" action="{{ route('booking.payment.store',$order->MaDon) }}" class="tt-layout" novalidate data-expires="{{ $expiresAt }}" data-bank="{{ config('services.sepay.key') || config('services.vnpay.hash_secret') ? 1 : 0 }}" data-vnpay="{{ config('services.vnpay.hash_secret') ? 1 : 0 }}" data-momo="{{ config('services.momo.secret_key') ? 1 : 0 }}">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <input type="hidden" name="phuong_thuc" id="payment-method" value="{{ old('phuong_thuc', 'card') }}">
@@ -21,6 +21,15 @@
                     @endforeach
                 </div>
                 <div class="tt-method-content" data-panel="card" id="panel-card">
+                    @if(config('services.vnpay.hash_secret'))
+                    <h3>Chọn loại thẻ</h3>
+                    <div class="tt-wallet-list">
+                        @foreach(['noi-dia' => 'Thẻ ATM nội địa', 'quoc-te' => 'Thẻ quốc tế (Visa, Mastercard, JCB)'] as $code => $label)
+                            <label class="tt-wallet-option"><input type="radio" name="loai_the" value="{{ $code }}" @checked(old('loai_the', 'noi-dia') === $code)><x-payment-icon name="card"/>{{ $label }}</label>
+                        @endforeach
+                    </div>
+                    <p class="tt-verification"><x-payment-icon name="lock"/>Bạn nhập thẻ và OTP trên trang VNPay. TravelBooking không nhận và không lưu thông tin thẻ.</p>
+                    @else
                     <div class="tt-field">
                         <label for="card-number">Số thẻ <span>*</span></label>
                         <div class="tt-input-wrap"><x-payment-icon name="card"/><input id="card-number" type="text" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="Nhập số thẻ thử nghiệm" aria-describedby="card-number-error"></div>
@@ -37,20 +46,22 @@
                     </div>
                     <p class="tt-verification"><x-payment-icon name="lock"/>Bạn có thể cần xác thực với ngân hàng để hoàn tất giao dịch.</p>
                     <details class="tt-demo-help"><summary>Dữ liệu thử nghiệm · Không dùng thẻ thật</summary><p>Thẻ: <strong>4242 4242 4242 4242</strong> · Hạn: <strong>12 / 35</strong> · CVV: <strong>123</strong>. Nhập tên chủ thẻ bất kỳ. Các ô thẻ không được gửi tới server.</p></details>
+                    @endif
                 </div>
                 <div class="tt-method-content" data-panel="wallet" id="panel-wallet" hidden>
+                    @php($cong = array_intersect_key(\App\Support\DatVeDemo::WALLETS, array_filter(['momo' => config('services.momo.secret_key'), 'vnpay' => config('services.vnpay.hash_secret')])))
                     <h3>Chọn ví điện tử</h3>
                     <div class="tt-wallet-list">
                         @foreach(\App\Support\DatVeDemo::WALLETS as $code => $label)
                             <label class="tt-wallet-option"><input type="radio" name="vi_demo" value="{{ $code }}" @checked(old('vi_demo', 'momo') === $code)><x-payment-icon name="wallet"/>{{ $label }}</label>
                         @endforeach
                     </div>
-                    <p class="tt-verification">QR mô phỏng sẽ xuất hiện khi bạn nhấn Thanh toán. Không trừ tiền.</p>
+                    <p class="tt-verification">{{ $cong ? implode(' và ', $cong).' dùng cổng thanh toán thử nghiệm. '.implode(' và ', array_diff(\App\Support\DatVeDemo::WALLETS, $cong)).' là mô phỏng, không trừ tiền.' : 'QR mô phỏng sẽ xuất hiện khi bạn nhấn Thanh toán. Không trừ tiền.' }}</p>
                 </div>
                 <div class="tt-method-content" data-panel="bank" id="panel-bank" hidden>
-                    <h3>Chuyển khoản qua VietQR</h3>
-                    <div class="tt-bank-details"><div><span>Đơn vị nhận</span><strong>TRAVELBOOKING · Demo</strong></div><div><span>Mã đặt chỗ</span><strong>{{ $maDatCho }}</strong></div><div><span>Số tiền</span><strong>{{ $money($ve['tongTien']) }}</strong></div></div>
-                    <p class="tt-verification">Dùng QR mô phỏng ở bước tiếp theo. Không chuyển tiền thật.</p>
+                    <h3>{{ !config('services.sepay.key') && config('services.vnpay.hash_secret') ? 'Thanh toán qua ngân hàng (VNPay)' : 'Chuyển khoản qua VietQR' }}</h3>
+                    <div class="tt-bank-details"><div><span>Đơn vị nhận</span><strong>{{ config('services.sepay.key') ? 'TRAVELBOOKING' : 'TRAVELBOOKING · Demo' }}</strong></div><div><span>Mã đặt chỗ</span><strong>{{ $maDatCho }}</strong></div><div><span>Số tiền</span><strong>{{ $money($ve['tongTien']) }}</strong></div></div>
+                    <p class="tt-verification">{{ config('services.sepay.key') ? 'Mã VietQR ở bước tiếp theo là chuyển khoản thật.' : (config('services.vnpay.hash_secret') ? 'Bước tiếp theo mở trang chọn ngân hàng của VNPay.' : 'Dùng QR mô phỏng ở bước tiếp theo. Không chuyển tiền thật.') }}</p>
                 </div>
             </section>
             <section class="tt-safety"><x-payment-icon name="shield"/><div><h3>Thanh toán an toàn</h3><ul><li>Thông tin thanh toán cần được bảo vệ.</li><li>Không chia sẻ mã OTP, mật khẩu ngân hàng hoặc mã CVV cho bất kỳ ai.</li></ul></div></section>
