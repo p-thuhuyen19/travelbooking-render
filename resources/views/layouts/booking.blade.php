@@ -26,6 +26,6 @@
         <span>© 2026 TRAVELBOOKING · Đi muôn nơi, đặt thật dễ</span>
         <div><a href="{{ route('terms') }}">Điều khoản sử dụng</a><a href="{{ route('privacy') }}">Chính sách bảo mật</a><a href="{{ route('support.index') }}">Hỗ trợ 24/7</a></div>
     </footer>
-    <script src="{{ asset('js/thanh-toan.js') }}?v=3" defer></script>
+    <script src="{{ asset('js/thanh-toan.js') }}?v={{ filemtime(public_path('js/thanh-toan.js')) }}" defer></script>
 </body>
 </html>

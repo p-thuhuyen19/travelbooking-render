@@ -60,7 +60,7 @@ class DemoCatalogTest extends TestCase
 
     public function test_admin_patch_saves_only_changed_database_rows_and_supports_multi_day_arrival(): void
     {
-        $fixture=$this->travelFixture();$admin=$this->accountFixture();$admin->forceFill(['VaiTro'=>'Admin'])->save();$this->actingAs($admin);
+        $fixture=$this->travelFixture();$admin=$this->accountFixture();$admin->forceFill(['VaiTro'=>'Admin'])->save();$this->actingAs($admin, 'travel');
         $boot=$this->get('/quan-ly-tuyen')->assertOk()->viewData('transportBoot');
         $id=DB::table('CHUYEN')->where('MaChuyen',$fixture['trips'][0])->value('MaTuyen');
         $row=collect($boot['rows'])->firstWhere('id',(string)$id);$row['note']='Sửa một dòng qua database chung';

@@ -142,6 +142,39 @@ class BookingService
         }, 3);
     }
 
+    /**
+     * Ghi nhận tiền do SePay hoặc MoMo báo về. Gọi lặp lại cùng giao dịch không phát hành vé hai lần.
+     */
+    public function payBank(string $code, int $amount, string $transactionId, string $gateway = 'SePay', string $method = 'BankTransfer'): string
+    {
+        $this->expire();
+
+        return DB::transaction(function () use ($code, $amount, $transactionId, $gateway, $method) {
+            $order = DB::table('DONDATVE')->where('MaTraCuu', $code)->lockForUpdate()->first();
+            if (!$order) return 'không tìm thấy đơn';
+            if (DB::table('THANHTOAN')->where(['CongThanhToan'=>$gateway,'MaGiaoDich'=>$transactionId])->exists()) return 'đã xử lý trước đó';
+
+            $payment = ['MaDon'=>$order->MaDon,'MaLanThu'=>(string)Str::uuid(),'SoTien'=>$amount,'PhuongThuc'=>$method,
+                'CongThanhToan'=>$gateway,'MaGiaoDich'=>$transactionId,'NgayThanhToan'=>now('UTC')];
+            $details = DB::table('CHITIETDATVE')->where('MaDon',$order->MaDon)->where('TrangThai','Held')->lockForUpdate()->get();
+            $busy = DB::table('THANHTOAN')->where('MaDon',$order->MaDon)->whereIn('TrangThai',['Pending','Processing','Success','RefundPending'])->exists();
+            if ($order->TrangThai !== 'PendingConfirmation' || $details->isEmpty() || $busy || $amount !== (int)$order->TongTien) {
+                // Tiền đã vào nhưng đơn hết hạn, đã trả hoặc sai số tiền: chờ hoàn tiền thủ công.
+                DB::table('THANHTOAN')->insert($payment + ['TrangThai'=>'RefundPending']);
+                return 'chờ hoàn tiền';
+            }
+
+            // Trigger yêu cầu: tạo Pending trước, rồi chuyển Success kèm xác nhận đơn.
+            $id = DB::table('THANHTOAN')->insertGetId(array_diff_key($payment, ['MaGiaoDich'=>1,'NgayThanhToan'=>1]));
+            DB::table('THANHTOAN')->where('MaThanhToan',$id)->update(['TrangThai'=>'Success','DaXacNhanDon'=>1,
+                'NgayThanhToan'=>$payment['NgayThanhToan'],'MaGiaoDich'=>$transactionId]);
+            DB::table('CHITIETDATVE')->where('MaDon',$order->MaDon)->where('TrangThai','Held')->update(['TrangThai'=>'Confirmed']);
+            DB::table('DONDATVE')->where('MaDon',$order->MaDon)->update(['TrangThai'=>'Confirmed']);
+            foreach ($details as $detail) DB::table('VE')->insert(['MaChiTiet'=>$detail->MaChiTiet,'KyHieuVe'=>'TB-'.strtoupper(Str::random(18))]);
+            return 'đã xác nhận đơn';
+        }, 3);
+    }
+
     public function cancel(int $id): void
     {
         DB::transaction(function () use ($id) {

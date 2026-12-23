@@ -72,4 +72,27 @@ return [
         // Địa chỉ Laravel nhận kết quả đăng nhập Facebook.
         'redirect' => env('FACEBOOK_REDIRECT_URI'),
     ],
+
+    // Tự xác nhận chuyển khoản ngân hàng qua SePay.
+    'sepay' => [
+        'key' => env('SEPAY_API_KEY'),
+        'account' => env('SEPAY_ACCOUNT'),
+        'bank' => env('SEPAY_BANK'),
+    ],
+
+    // Cổng VNPay. Mặc định là môi trường thử nghiệm.
+    'vnpay' => [
+        'tmn_code' => env('VNPAY_TMN_CODE'),
+        'hash_secret' => env('VNPAY_HASH_SECRET'),
+        'url' => env('VNPAY_URL', 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
+    ],
+
+    // Cổng MoMo. Mặc định là môi trường thử nghiệm.
+    'momo' => [
+        'partner_code' => env('MOMO_PARTNER_CODE'),
+        'access_key' => env('MOMO_ACCESS_KEY'),
+        'secret_key' => env('MOMO_SECRET_KEY'),
+        'create_url' => env('MOMO_CREATE_URL', 'https://test-payment.momo.vn/v2/gateway/api/create'),
+        'ipn_url' => env('MOMO_IPN_URL'),
+    ],
 ];

@@ -11,6 +11,7 @@ use App\Http\Controllers\KhachHangController;
 use App\Http\Controllers\NhaCungCapController;
 use App\Http\Controllers\QuanLyThanhToanController;
 use App\Http\Controllers\QuanLyDanhGiaController;
+use App\Http\Controllers\VeController;
 
 Route::middleware(\App\Http\Middleware\AdminAccess::class)
     ->prefix('admin/ho-so-bao-mat')->name('admin.profile.')->group(function () {
@@ -25,6 +26,13 @@ Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\AdminAcc
     Route::post('quan-ly-uu-dai/{id?}', [QuanLyUuDaiController::class, 'save'])->whereNumber('id')->name('offers.save');
     Route::get('quan-ly-dat-dich-vu', [DatDichVuController::class, 'index'])->name('orders.index');
     Route::post('quan-ly-dat-dich-vu/{id}', [DatDichVuController::class, 'update'])->whereNumber('id')->name('orders.update');
+    Route::get('ve', [VeController::class, 'index'])->name('ve.index');
+    Route::get('ve/soat-ve', [VeController::class, 'scanner'])->name('ve.scanner');
+    Route::post('ve/soat-ve', [VeController::class, 'check'])->name('ve.check');
+    Route::get('ve/export', [VeController::class, 'export'])->name('ve.export');
+    Route::post('ve/{id}/phat-hanh', [VeController::class, 'issue'])->whereNumber('id')->name('ve.issue');
+    Route::post('ve/{id}/huy', [VeController::class, 'cancel'])->whereNumber('id')->name('ve.cancel');
+    Route::post('ve/{id}/gui-email', [VeController::class, 'send'])->whereNumber('id')->name('ve.send');
     Route::get('quan-ly-danh-gia', [QuanLyDanhGiaController::class, 'index'])->name('reviews.index');
     Route::post('quan-ly-danh-gia', [QuanLyDanhGiaController::class, 'update'])->name('reviews.update');
     Route::get('quan-ly-thanh-toan', [QuanLyThanhToanController::class, 'index'])->name('payments.index');

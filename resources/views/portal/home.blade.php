@@ -20,7 +20,7 @@
         <div class="portal-preferences">
             <div class="portal-field"><label id="trip-label">Loại chuyến bay</label><div class="portal-trip" role="group" aria-labelledby="trip-label"><button type="button" data-trip="oneway" aria-pressed="true">Một chiều</button><button type="button" data-trip="roundtrip" aria-pressed="false">Khứ hồi</button></div></div>
             <div class="portal-field"><label for="passengers">Hành khách</label><select id="passengers" name="passengers">@for($i=1;$i<=9;$i++)<option value="{{ $i }}">{{ $i }} hành khách</option>@endfor</select></div>
-            <div class="portal-field"><label id="seat-label" for="seat">Hạng ghế</label><select name="seat" id="seat"><option>Phổ thông</option><option>Phổ thông đặc biệt</option><option>Thương gia</option></select></div>
+            <div class="portal-field"><label id="seat-label" for="seat">Hạng ghế</label><select name="seat" id="seat"><option>Tất cả hạng</option><option>Phổ thông</option><option>Phổ thông đặc biệt</option><option>Thương gia</option></select></div>
         </div>
         <div class="portal-itinerary">
             <div class="portal-field"><label for="from">Điểm đi</label><select id="from" name="from" required>@foreach($cities['flight'] as $city)<option>{{ $city }}</option>@endforeach</select></div>

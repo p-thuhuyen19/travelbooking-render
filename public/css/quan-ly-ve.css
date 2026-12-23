@@ -1,0 +1,19 @@
+/* Phần riêng của trang vé, lấy từ nhánh feature/qly_ve; khung chung dùng CSS quản trị sẵn có. */
+.stat-issued .stat-icon { background: #e3eefc; color: #2367b8; }
+.stat-issued strong { color: #2367b8; }
+.issued-badge { color: #2367b8; background: #e3eefc; }
+body.admin-unified .page-container > .stats-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+body.admin-unified .page-banner-ve {
+    background: linear-gradient(90deg, #f4f8fa calc(100% - 700px), rgba(244,248,250,0) calc(100% - 380px)),
+        url('/images/banner-ve.jpg') right center / auto 100% no-repeat, #f4f8fa;
+}
+.ticket-management { --admin-filter-fields: 4; }
+@media (max-width: 1099px) {
+    body.admin-unified .page-container > .stats-grid-5 { grid-template-columns: repeat(3, 1fr) !important; }
+    body.admin-unified .filter-panel-ve { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+    body.admin-unified .page-container > .stats-grid-5, body.admin-unified .filter-panel-ve { grid-template-columns: 1fr !important; }
+}
+body.admin-unified .table-tools .ticket-scan { height: 32px; border-radius: 7px; text-decoration: none; }
+.just-used td { background: #e3f6ec; transition: background 1s; }

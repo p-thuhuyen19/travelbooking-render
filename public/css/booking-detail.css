@@ -154,3 +154,23 @@ body:has(.bd-page) .site-footer { width: min(75%,1440px); margin-top: 24px; bord
 .bd-page .db-card{padding:20px;border:1px solid #c6dbe5;border-radius:14px;overflow-wrap:anywhere}
 .bd-page .order-route{font-weight:700;color:#08647e;margin-block:12px}
 .bd-page .bd-title-row a+a{margin-left:18px}
+
+/* Dữ liệu đơn thật: nhiều trạng thái, nhiều lượt, nhiều vé. */
+.bd-confirmed[data-state=PendingConfirmation] { background: #fff4dc; color: #8a5a00; }
+.bd-confirmed:is([data-state=Cancelled],[data-state=Expired]) { background: #fff1eb; color: #993521; }
+.bd-page .bd-carrier small { font-size: .8em; color: var(--bd-muted); }
+.bd-page .bd-passenger-grid + .bd-passenger-grid { border-top: 1px solid var(--bd-line); padding-top: 14px; }
+.bd-page .bd-contact { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--bd-line); color: var(--bd-muted); overflow-wrap: anywhere; }
+.bd-tickets { display: grid; gap: 12px; margin: 10px 0; }
+.bd-tickets[data-many] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bd-ticket { min-width: 0; font-size: 13px; color: var(--bd-muted); overflow-wrap: anywhere; }
+.bd-page .bd-qr-button svg { display: block; width: 100%; height: auto; }
+.bd-dialog [data-bd-dialog-qr] svg { display: block; width: min(100%, 348px); height: auto; margin: 16px auto 8px; }
+.bd-page .bd-dialog [data-bd-dialog-code] { font-size: 18px; overflow-wrap: anywhere; }
+.bd-code-row strong { font-size: clamp(14px, calc(19 * var(--bd-u)), 19px); overflow-wrap: anywhere; min-width: 0; }
+.bd-page .bd-wait { margin: 16px 0; color: var(--bd-muted); }
+.bd-page .bd-paid:not([data-paid]) { color: #8a5a00; }
+.bd-page .bd-fineprint { margin-top: 8px; font-size: 12px; color: var(--bd-muted); }
+.bd-page .bd-payment :is(.bd-primary, form button) { margin-top: 12px; width: 100%; }
+.bd-page .bd-qr-button[data-used] svg { opacity: .18; }
+.bd-page .bd-used { color: #08794b; }

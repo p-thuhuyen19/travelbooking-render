@@ -12,6 +12,8 @@ class AdminAccess
         'transport-routes'=>'routes','transport-trips'=>'trips','nha-cung-cap'=>'suppliers',
         'khach-hang'=>'customers','orders'=>'bookings','payments'=>'payments',
         'reviews'=>'reviews','offers'=>'offers',
+        // Vé thuộc về đơn đặt nên dùng chung quyền với Quản lý đặt dịch vụ.
+        've'=>'bookings',
     ];
 
     public static function canOpen(string $route, array $grants): bool

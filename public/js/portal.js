@@ -3,12 +3,13 @@ jQuery(function ($) {
     'use strict';
     const placeLabel = text => String(text ?? '').replace(/(?:Thành phố|TP\.?)\s+Hồ Chí Minh/giu, 'TP Hồ Chí Minh');
     const $booking = $('#portal-booking');
+    // Mục đầu là mặc định, giống khi đổi tab ở trang chọn chuyến: không lọc loại ghế.
     const seatOptions = {
-        flight: ['Phổ thông', 'Phổ thông đặc biệt', 'Thương gia'],
-        bus: ['Ghế ngồi', 'Giường nằm', 'Limousine'],
-        train: ['Ghế mềm', 'Giường nằm khoang 4', 'Giường nằm khoang 6']
+        flight: ['Tất cả hạng', 'Phổ thông', 'Phổ thông đặc biệt', 'Thương gia'],
+        bus: ['Tất cả loại xe', 'Ghế ngồi', 'Giường nằm', 'Limousine'],
+        train: ['Tất cả loại chỗ', 'Ghế mềm', 'Giường nằm khoang 4', 'Giường nằm khoang 6']
     };
-    const searchLabels = {flight:'Tìm chuyến bay',bus:'Tìm chuyến xe',train:'Tìm chuyến tàu'};
+    const searchLabels = {flight:'Tìm chuyến bay',bus:'Tìm xe khách',train:'Tìm tàu hỏa'};
     const cities = $booking.data('cities') || {flight:[],bus:[],train:[]};
     if ($booking.length) {
         
@@ -29,8 +30,8 @@ jQuery(function ($) {
             if (!Object.hasOwn(seatOptions,key)) return;
             $booking.find('[name=service]').val(key);
             $booking.find('[data-service]').each(function () { $(this).attr('aria-pressed',String($(this).data('service') === key)); });
-            $('#trip-label').text(key==='flight'?'Loại chuyến bay':'Loại chuyến');
-            $('#seat-label').text(key==='flight'?'Hạng ghế':'Loại chỗ');
+            $('#trip-label').text({flight:'Loại chuyến bay',bus:'Loại chuyến xe',train:'Loại chuyến tàu'}[key]);
+            $('#seat-label').text({flight:'Hạng ghế',bus:'Loại xe',train:'Loại chỗ'}[key]);
             const previousSeat=$('#seat').val();
             $('#seat').empty(); seatOptions[key].forEach(s=>$('#seat').append(new Option(s,s)));
             if(seatOptions[key].includes(previousSeat)) $('#seat').val(previousSeat);
@@ -72,8 +73,6 @@ jQuery(function ($) {
             if(cities[service].includes(to)) $to.val(to);
             if(cities[service].includes(from)) $from.val(from);
             if($from.val()===$to.val()) $from.val(cities[service].find(city=>city!==to));
-            if(restore && seatOptions[service].includes(saved.seat)) $('#seat').val(saved.seat);
-            else if(service==='bus' && pair && [pair.origin,pair.destination].includes('Nha Trang')) $('#seat').val('Giường nằm');
             checkBooking();
         }
         chooseRoute(key, selected, !selected && saved.service===key);

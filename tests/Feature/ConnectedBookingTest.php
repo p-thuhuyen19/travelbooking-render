@@ -153,7 +153,7 @@ class ConnectedBookingTest extends TestCase
 
     public function test_transport_saves_persist_to_database_and_reject_stale_snapshots(): void
     {
-        $f=$this->travelFixture();$admin=$this->accountFixture();$admin->forceFill(['VaiTro'=>'Admin'])->save();$this->actingAs($admin);
+        $f=$this->travelFixture();$admin=$this->accountFixture();$admin->forceFill(['VaiTro'=>'Admin'])->save();$this->actingAs($admin, 'travel');
         $page=$this->get('/quan-ly-tuyen')->assertOk();$boot=$page->viewData('transportBoot');
         $routeId=DB::table('CHUYEN')->where('MaChuyen',$f['trips'][0])->value('MaTuyen');
         $row=collect($boot['rows'])->firstWhere('id',(string)$routeId);$row['status']='Paused';$row['note']='Ghi chú tích hợp';

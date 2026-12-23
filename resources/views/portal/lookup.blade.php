@@ -44,8 +44,8 @@
 @foreach($details->where('MaHanhTrinh',$j->MaHanhTrinh) as $seat)
 <div class="lk-row"><span>{{ $seat->HoTen }} · {{ $seat->KhoangToa ? 'Toa '.$seat->KhoangToa.' · ' : '' }}Ghế {{ $seat->KyHieuGhe }} · {{ \App\Support\SeatClassLabels::label($seat->LoaiGhe) }}</span>
 @if($seat->VeTrangThai==='Issued' && in_array($order->TrangThai,['Confirmed','Completed']) && $payment==='Success')
-<div data-ticket="{{ $seat->KyHieuVe }}">{{ $seat->KyHieuVe }}</div>
-@else<span>Chưa có vé khả dụng</span>@endif</div>
+<div data-ticket="{{ \App\Services\TicketGate::token($seat->KyHieuVe) }}">{{ $seat->KyHieuVe }}</div>
+@else<span>{{ $seat->VeTrangThai==='Used' ? 'Vé đã sử dụng' : 'Chưa có vé khả dụng' }}</span>@endif</div>
 @endforeach
 @endforeach
 @foreach(['TienVe'=>'Tiền vé','Thue'=>'Thuế','PhiBoSung'=>'Phí bổ sung','TienGiam'=>'Ưu đãi','TongTien'=>'Tổng tiền'] as $field=>$label)

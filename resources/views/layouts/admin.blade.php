@@ -28,6 +28,7 @@
         ['nav-route', 'Quản lý tuyến', 'transport-routes.index', request()->routeIs('transport-routes.*')],
         ['nav-trips', 'Quản lý chuyến', 'transport-trips.index', request()->routeIs('transport-trips.*')],
         ['nav-orders', 'Quản lý đặt dịch vụ', 'admin.orders.index', request()->routeIs('admin.orders.*')],
+        ['nav-ticket', 'Quản lý vé', 'admin.ve.index', request()->routeIs('admin.ve.*')],
         ['nav-supplier', 'Quản lý nhà cung cấp', 'admin.nha-cung-cap.index', request()->routeIs('admin.nha-cung-cap.*')],
         ['nav-users', 'Quản lý khách hàng', 'admin.khach-hang.index', request()->routeIs('admin.khach-hang.*')],
         ['nav-payment', 'Quản lý thanh toán', 'admin.payments.index', request()->routeIs('admin.payments.*')],
