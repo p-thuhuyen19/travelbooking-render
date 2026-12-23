@@ -51,3 +51,18 @@ Route::get('/quan-ly-chuyen', [TransportAdminController::class, 'tripPage'])->mi
 Route::post('/quan-ly-tuyen/luu', [TransportAdminController::class, 'saveRoutes'])->middleware(\App\Http\Middleware\AdminAccess::class)->name('transport-routes.save');
 
 Route::post('/quan-ly-chuyen/luu', [TransportAdminController::class, 'saveTrips'])->middleware(\App\Http\Middleware\AdminAccess::class)->name('transport-trips.save');
+
+// Nhập danh sách từ Excel/CSV. Tên route bắt đầu bằng tên module nên AdminAccess kiểm tra đúng quyền từng trang.
+foreach ([
+    ['quan-ly-tuyen', 'transport-routes', \App\Imports\RouteImport::class],
+    ['quan-ly-chuyen', 'transport-trips', \App\Imports\TripImport::class],
+    ['admin/nha-cung-cap', 'admin.nha-cung-cap', \App\Imports\SupplierImport::class],
+    ['admin/khach-hang', 'admin.khach-hang', \App\Imports\CustomerImport::class],
+    ['admin/quan-ly-uu-dai', 'admin.offers', \App\Imports\OfferImport::class],
+    ['admin/quan-ly-nhan-vien', 'admin.staff', \App\Imports\StaffImport::class],
+] as [$path, $name, $importer]) {
+    Route::middleware(\App\Http\Middleware\AdminAccess::class)->group(function () use ($path, $name, $importer) {
+        Route::get("/$path/nhap/file-mau", [\App\Http\Controllers\ImportController::class, 'template'])->defaults('importer', $importer)->name("$name.import.template");
+        Route::post("/$path/nhap", [\App\Http\Controllers\ImportController::class, 'store'])->defaults('importer', $importer)->name("$name.import.store");
+    });
+}

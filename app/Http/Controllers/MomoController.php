@@ -19,8 +19,10 @@ class MomoController extends Controller
         $order = DB::table('DONDATVE')->where('MaDon', $id)->first();
         if (!$order || $order->TrangThai !== 'PendingConfirmation') return redirect()->route('booking.result', $id);
 
-        // Giao dịch MoMo sống 10 phút; bấm lại trong lúc đó thì dùng tiếp mã cũ để không trả hai lần.
-        if ((session("momo.$id.at") ?? 0) > time() - 540) return redirect()->route('momo.qr', $id);
+        // Mã cũ còn hạn thì dùng tiếp để không trả hai lần.
+        if ((session("momo.$id.until") ?? 0) > time()) return redirect()->route('momo.qr', $id);
+        if (!$until = BookingService::openGateway($id)) return redirect()->route('booking.payment', $id)->with('error', BookingService::TOO_LATE);
+        $minutes = max(1, (int) round(($until->getTimestamp() - time()) / 60));
 
         $momo = config('services.momo');
         $sign = [
@@ -36,7 +38,7 @@ class MomoController extends Controller
             'requestId' => (string) Str::uuid(),
             'requestType' => 'captureWallet',
         ];
-        $body = $sign + ['partnerName' => 'TravelBooking', 'storeId' => 'TravelBooking', 'lang' => 'vi', 'autoCapture' => true,
+        $body = $sign + ['partnerName' => 'TravelBooking', 'storeId' => 'TravelBooking', 'lang' => 'vi', 'autoCapture' => true, 'orderExpireTime' => $minutes,
             'signature' => self::hmac($sign)];
         unset($body['accessKey']);
 
@@ -46,7 +48,7 @@ class MomoController extends Controller
                 ->retry(3, 1000, fn ($e) => $e instanceof \Illuminate\Http\Client\RequestException && $e->response->status() === 403, throw: false)
                 ->post($momo['create_url'], $body);
             if ($response->successful() && $response->json('resultCode') === 0 && $response->json('payUrl')) {
-                session(["momo.$id" => ['order' => $sign['orderId'], 'url' => $response->json('payUrl'), 'at' => time()]]);
+                session(["momo.$id" => ['order' => $sign['orderId'], 'url' => $response->json('payUrl'), 'until' => time() + $minutes * 60 - 30]]);
 
                 return redirect()->route('momo.qr', $id);
             }

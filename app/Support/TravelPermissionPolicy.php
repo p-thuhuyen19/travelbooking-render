@@ -10,7 +10,7 @@ final class TravelPermissionPolicy
         'accounting' => 'Kế toán',
     ];
 
-    public const DEFAULT_VIEWS = ['operations'=>['routes','trips','suppliers'],'support'=>['bookings','reviews'],'accounting'=>['payments']];
+    public const DEFAULT_VIEWS = ['operations'=>['routes','trips','suppliers'],'support'=>['bookings','tickets','reviews'],'accounting'=>['payments']];
 
     public const MODULES = [
         'routes' => 'Quản lý tuyến',
@@ -18,6 +18,7 @@ final class TravelPermissionPolicy
         'suppliers' => 'Quản lý nhà cung cấp',
         'offers' => 'Quản lý ưu đãi',
         'bookings' => 'Quản lý đặt dịch vụ',
+        'tickets' => 'Quản lý vé',
         'customers' => 'Quản lý khách hàng',
         'reviews' => 'Quản lý đánh giá',
         'payments' => 'Quản lý thanh toán',

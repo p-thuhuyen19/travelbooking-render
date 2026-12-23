@@ -133,6 +133,7 @@
             <strong>{{ $suppliers->total() }} nhà cung cấp phù hợp</strong>
 
             <div class="table-tools">
+                <div class="popover-wrapper"><button type="button" class="btn-light" data-import-open><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg> Nhập từ Excel</button></div>
 
                 {{-- XUẤT DANH SÁCH --}}
                 <div class="popover-wrapper">
@@ -547,4 +548,5 @@
 </script>
 @endpush
 
+@include('partials.import', ['module' => 'admin.nha-cung-cap', 'noun' => 'nhà cung cấp'])
 @endsection

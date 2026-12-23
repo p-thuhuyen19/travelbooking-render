@@ -3108,13 +3108,8 @@ input:-webkit-autofill:focus {
   overflow-wrap: anywhere;
 }
 
-#options {
-  width:min(340px, calc(100vw - 32px));
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-}
-#options button { min-height:52px; }
+/* Vị trí do JS đặt ngay cạnh nút ba chấm vừa bấm. */
+#options { width:max-content; min-width:160px; max-width:calc(100vw - 16px); }
 #details { width:620px; }
 #remove { width:560px; }
 #download { min-height:min(422px,calc(100dvh - 36px)); }

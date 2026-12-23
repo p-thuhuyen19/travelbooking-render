@@ -15,7 +15,7 @@
 @endphp
 <main class="tt-container tt-main flow-page">
 @include('booking-flow.errors')
-<form method="post" action="{{ route('chon-ghe.tiep-tuc',$type) }}" class="tt-layout real-seat-layout" data-real-seats data-count="{{ $flow['count'] }}">
+<form method="post" action="{{ route('chon-ghe.tiep-tuc',$type) }}" class="tt-layout real-seat-layout" data-real-seats data-count="{{ $flow['count'] }}" data-hold-url="{{ route('chon-ghe.giu',[],false) }}">
     @csrf<input type="hidden" name="flow_key" value="{{ $flow['key'] }}">
     <div class="tt-left real-legs" aria-label="Sơ đồ chọn chỗ">
     @foreach($legs as $leg)
@@ -44,6 +44,7 @@
             @if($plane)<p>Thuế và phí <strong>Đã bao gồm</strong></p>@endif
             <p>Phí dịch vụ <strong>0 đ</strong></p>
             <div class="real-total" role="status"><span>Tổng thanh toán</span><strong data-seat-total aria-live="polite">0 đ</strong></div>
+            <p class="seat-hold" data-seat-hold="{{ $hold }}" role="timer" hidden>Giữ ghế cho bạn còn <b></b></p>
             <button class="tt-pay-button" type="submit" disabled>Tiếp tục</button>
             <p class="tt-form-note">{{ $plane?'Kiểm tra hành lý theo điều kiện vé.':($train?'Mang giấy tờ trùng với thông tin trên vé.':'Có mặt tại điểm đón trước 30 phút.') }}</p>
             <a class="tt-edit-link" href="{{ $flow['searchUrl'] }}">Đổi chuyến</a>

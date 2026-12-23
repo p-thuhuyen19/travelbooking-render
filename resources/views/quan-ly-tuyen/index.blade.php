@@ -155,6 +155,10 @@
                 <button type="button" class="rt-text-button" id="rt-clear-selection" hidden>Bỏ chọn</button>
             </div>
             <div class="rt-tools">
+                <button type="button" class="rt-button rt-small" data-import-open>
+                    <svg class="rt-ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>
+                    Nhập từ Excel
+                </button>
                 <button type="button" class="rt-button rt-small" id="rt-export">
                     <svg class="rt-ui-icon" aria-hidden="true"><use href="#rt-i-download"/></svg>
                     <span id="rt-export-label">Xuất danh sách</span>
@@ -343,4 +347,5 @@
 <div class="rt-toast" id="rt-toast" role="status" hidden></div>
 
 <script src="{{ asset('js/quan-ly-tuyen.js') }}?v={{ filemtime(public_path('js/quan-ly-tuyen.js')) }}" defer></script>
+@include('partials.import', ['module' => 'transport-routes', 'noun' => 'tuyến'])
 @endsection

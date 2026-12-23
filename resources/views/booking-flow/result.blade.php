@@ -9,7 +9,7 @@
     $refund = !$success && ($payment->TrangThai ?? '') === 'RefundPending';
     $state = $success ? 'success' : ($pending || $refund ? 'pending' : 'failed');
     $title = ['Confirmed'=>'Đặt vé thành công!','Completed'=>'Đã hoàn thành','Expired'=>'Đơn đã hết hạn giữ ghế','Cancelled'=>'Đơn đã hủy','PendingConfirmation'=>'Đang chờ thanh toán'][$order->TrangThai] ?? 'Trạng thái đặt vé';
-    $description = $success ? 'Đã xác nhận thanh toán. Bạn có thể lưu mã đặt chỗ để tra cứu đơn.'
+    $description = $success ? (\App\Services\TicketMailer::enabled() ? 'Đã xác nhận thanh toán. Vé điện tử kèm mã QR sẽ được gửi tới '.$order->EmailLienHe.' trong ít phút.' : 'Đã xác nhận thanh toán. Bạn có thể lưu mã đặt chỗ để tra cứu đơn.')
         : ($refund ? 'Chúng tôi đã nhận tiền nhưng đơn không còn hiệu lực. Khoản này đang chờ hoàn lại.'
         : ($pending ? 'Hoàn tất thanh toán trước khi hết hạn giữ ghế.' : 'Đơn chưa được thanh toán. Bạn có thể tìm chuyến và đặt lại.'));
     $statusLabel = $success ? 'Đã thanh toán' : ($refund ? 'Chờ hoàn tiền' : ($pending ? 'Chờ thanh toán' : 'Chưa thanh toán'));

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\BookingService;
 use App\Services\Catalog;
+use App\Services\SeatHold;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,11 +31,13 @@ class BookingController extends Controller
         return redirect()->route('chon-ghe.index', ['phuongTien'=>DatabaseBookingController::TYPES[$outbound->LoaiPhuongTien], 'outbound'=>$trip, 'return_trip'=>$back?->MaChuyen, 'passengers'=>(int)($data['passengers']??1), 'seat'=>$data['seat']??'']);
     }
 
-    public function seats(int $trip, Catalog $catalog)
+    public function seats(Request $request, int $trip, Catalog $catalog)
     {
         $row = DB::table('CHUYEN')->where('MaChuyen',$trip)->first();
         abort_unless($row,404);
-        return response()->json(['trip'=>$row,'seats'=>$catalog->seats($trip)])->header('Cache-Control','no-store');
+        $key = $request->session()->get('database_booking.key');
+        return response()->json(['trip'=>$row,'seats'=>$catalog->seats($trip,$key),
+            'mine'=>SeatHold::ready() ? SeatHold::mine($key,$trip) : null,'remaining'=>SeatHold::remaining($key)])->header('Cache-Control','no-store');
     }
 
     public function create(Request $request, BookingService $bookings)

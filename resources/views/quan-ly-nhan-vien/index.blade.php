@@ -60,6 +60,7 @@
                 <strong id="total"></strong>
                 <span id="count" hidden aria-live="polite"></span>
                 <button type="button" id="clear" hidden>Bỏ chọn</button>
+                <button type="button" data-import-open><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>Nhập từ Excel</button>
                 <button type="button" id="export"><i data-lucide="download"></i>Xuất danh sách</button>
                 <button type="button" data-open="columns"><i data-lucide="columns-3"></i>Cột hiển thị</button>
             </div>
@@ -186,4 +187,5 @@
 </div>
 
 </div>
+@include('partials.import', ['module' => 'admin.staff', 'noun' => 'nhân viên'])
 @endsection

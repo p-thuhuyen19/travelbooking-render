@@ -188,8 +188,9 @@
             clearInterval(expiryTimer);
             const refreshExpiry = () => {
                 const remaining = Math.max(0, Math.ceil((Number(form.dataset.expires) * 1000 - Date.now()) / 1000));
-                $('payment-expiry').textContent = remaining ? 'Phiên thanh toán còn ' + Math.ceil(remaining / 60) + ' phút.' : 'Phiên đã hết hạn. Tải lại trang để kiểm tra và tiếp tục.';
+                $('payment-expiry').textContent = remaining ? 'Giữ ghế cho bạn còn ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0') : 'Phiên đã hết hạn. Tải lại trang để kiểm tra và tiếp tục.';
                 $('payment-renew').hidden = remaining > 0;
+                if (remaining === 60) window.seatWarn?.('Còn 1 phút giữ ghế. Bấm thanh toán ngay để ghế được giữ thêm.');
                 if (!remaining) {
                     clearInterval(timer); clearInterval(resendTimer);
                     all('.tt-auth-dialog[open]').forEach(dialog => dialog.close());

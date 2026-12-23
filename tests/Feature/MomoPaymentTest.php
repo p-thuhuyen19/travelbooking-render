@@ -94,6 +94,7 @@ class MomoPaymentTest extends TestCase
         $pay();
         $pay();
         Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => $r['orderExpireTime'] === 10);
         $this->get(route('momo.qr', $this->id))->assertOk()->assertSee('<iframe', false);
     }
 

@@ -11,9 +11,7 @@ class AdminAccess
     private const MODULES = [
         'transport-routes'=>'routes','transport-trips'=>'trips','nha-cung-cap'=>'suppliers',
         'khach-hang'=>'customers','orders'=>'bookings','payments'=>'payments',
-        'reviews'=>'reviews','offers'=>'offers',
-        // Vé thuộc về đơn đặt nên dùng chung quyền với Quản lý đặt dịch vụ.
-        've'=>'bookings',
+        'reviews'=>'reviews','offers'=>'offers','ve'=>'tickets',
     ];
 
     public static function canOpen(string $route, array $grants): bool
@@ -69,8 +67,10 @@ class AdminAccess
         $request->attributes->set('moduleGrants',$grants[$module]);
         if (!$request->isMethodSafe() && !in_array($module,['routes','trips'],true)) {
             $action = match (true) {
-                $request->isMethod('DELETE'), $module==='reviews' && $request->input('action')==='delete'=>'delete',
-                str_ends_with($route,'.store'), $module==='offers' && !$request->route('id')=>'create',
+                $request->isMethod('DELETE'), $module==='reviews' && $request->input('action')==='delete',
+                // Vé: hủy = Xóa, phát hành = Thêm, soát vé và gửi lại email = Sửa.
+                $route==='admin.ve.cancel'=>'delete',
+                str_ends_with($route,'.store'), $route==='admin.ve.issue', $module==='offers' && !$request->route('id')=>'create',
                 default=>'edit',
             };
             self::checkChange($action);

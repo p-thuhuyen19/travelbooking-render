@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Services\BookingService;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,8 +16,8 @@ class VnpayController extends Controller
     {
         $bookings->expire();
         $order = DB::table('DONDATVE')->where('MaDon', $id)->first();
-        $hold = DB::table('CHITIETDATVE')->where(['MaDon' => $id, 'TrangThai' => 'Held'])->min('HetHanGiuGhe');
-        if (!$order || $order->TrangThai !== 'PendingConfirmation' || !$hold) return redirect()->route('booking.result', $id);
+        if (!$order || $order->TrangThai !== 'PendingConfirmation') return redirect()->route('booking.result', $id);
+        if (!$until = BookingService::openGateway($id)) return redirect()->route('booking.payment', $id)->with('error', BookingService::TOO_LATE);
 
         $data = array_filter([
             'vnp_Version' => '2.1.0',
@@ -28,8 +27,8 @@ class VnpayController extends Controller
             'vnp_BankCode' => $bankCode,
             'vnp_CreateDate' => now('Asia/Ho_Chi_Minh')->format('YmdHis'),
             'vnp_CurrCode' => 'VND',
-            // Hết hạn cùng lúc với giữ ghế để không nhận tiền muộn.
-            'vnp_ExpireDate' => CarbonImmutable::parse($hold, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('YmdHis'),
+            // Hết hạn trước khi nhả ghế để không nhận tiền muộn.
+            'vnp_ExpireDate' => $until->setTimezone('Asia/Ho_Chi_Minh')->format('YmdHis'),
             'vnp_IpAddr' => $request->ip(),
             'vnp_Locale' => 'vn',
             'vnp_OrderInfo' => 'Thanh toan ve '.$order->MaTraCuu,

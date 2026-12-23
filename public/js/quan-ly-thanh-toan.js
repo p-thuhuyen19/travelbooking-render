@@ -449,6 +449,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const menu = $("#options");
+  // Mở ngay dưới nút ba chấm; hết chỗ thì mở lên trên, không tràn khỏi màn hình.
+  function placeMenu(button) {
+    const r = button.getBoundingClientRect();
+    const below = r.bottom + 4;
+    const fits = below + menu.offsetHeight <= innerHeight - 8;
+    menu.style.top = (fits ? below : Math.max(8, r.top - menu.offsetHeight - 4)) + "px";
+    menu.style.left = Math.max(8, Math.min(r.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8)) + "px";
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!e.target.closest("#options,[data-more]")) menu.hidden = true;
@@ -488,7 +496,10 @@ document.addEventListener("DOMContentLoaded", () => {
         active = r;
         menu.querySelectorAll("[data-action]").forEach(b=>b.hidden=!actions[r[0]]?.includes(b.dataset.action));
         menu.hidden = wasOpen;
-        if(!wasOpen) menu.querySelector('button:not([hidden])')?.focus({preventScroll:true});
+        if (!wasOpen) {
+          placeMenu(b);
+          menu.querySelector('button:not([hidden])')?.focus({preventScroll:true});
+        }
       }
     }
   });

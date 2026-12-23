@@ -30,7 +30,8 @@ services:
 
   scheduler:
     image: travelbooking-final-app
-    command: ["php", "artisan", "schedule:work"]
+    # Mỗi phút một tiến trình mới, nhờ vậy sửa .env là nhận ngay, không cần khởi động lại.
+    command: ["sh", "-c", "while true; do php artisan schedule:run; sleep 1; done"]
     volumes:
       - .:/app
       - dependencies:/app/vendor

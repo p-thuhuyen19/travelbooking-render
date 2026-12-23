@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Services\TicketGate;
+use App\Services\TicketMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 
 class VeController extends Controller
 {
@@ -73,7 +73,7 @@ class VeController extends Controller
     private function selectRows($query)
     {
         return $query->select(
-            'ct.MaChiTiet', 'v.KyHieuVe', 'd.MaTraCuu', 'd.EmailLienHe', 'd.DienThoaiLienHe', 'hk.HoTen',
+            'ct.MaChiTiet', 'ct.MaDon', 'v.KyHieuVe', 'd.MaTraCuu', 'd.EmailLienHe', 'd.DienThoaiLienHe', 'hk.HoTen',
             't.LoaiPhuongTien', 'p1.TenDiaPhuong as DiemDi', 'p2.TenDiaPhuong as DiemDen',
             'g.KyHieuGhe', 'g.KhoangToa', 'c.ThoiGianKhoiHanh', 'ncc.TenNhaCungCap',
             DB::raw('(' . $this->statusSql() . ') as status'),
@@ -188,21 +188,17 @@ class VeController extends Controller
             return back()->with('error', 'Chỉ có thể gửi lại vé đã phát hành.');
         }
 
-        // MAIL_MAILER=log chỉ ghi vào nhật ký, không có thư nào tới khách.
-        if (in_array(config('mail.default'), ['log', 'array'], true)) {
+        if (!TicketMailer::configured()) {
             return back()->with('error', 'Chưa cấu hình gửi email thật (MAIL_MAILER trong file .env), vé chưa được gửi.');
         }
 
-        $v = $this->present($t);
-        $body = "Mã vé: {$v['code']}\nMã đơn: {$v['order']}\nHành khách: {$v['passenger']}\n"
-            . "Hành trình: {$v['trip']}\nGhế: {$v['seat']}\nKhởi hành: {$v['time']}\nNhà cung cấp: {$v['supplier']}";
         try {
-            Mail::raw($body, fn ($m) => $m->to($t->EmailLienHe)->subject("Vé điện tử {$v['code']}"));
+            if (!TicketMailer::send($t->MaDon, (int) $id)) return back()->with('error', 'Vé không còn hiệu lực nên không gửi.');
         } catch (\Throwable $e) {
             report($e);
             return back()->with('error', 'Không gửi được email. Kiểm tra cấu hình MAIL trong file .env.');
         }
 
-        return back()->with('success', "Đã gửi vé {$v['code']} đến {$t->EmailLienHe}.");
+        return back()->with('success', "Đã gửi vé {$t->KyHieuVe} đến {$t->EmailLienHe}.");
     }
 }

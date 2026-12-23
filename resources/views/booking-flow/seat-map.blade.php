@@ -21,7 +21,7 @@
     };
     $flightLegend = [];
     $coaches=$physicalSeats->groupBy(fn($s)=>(string)($s->KhoangToa ?? ''));
-    $selected=old($leg['field'],$flow['selected'][$leg['field']]??[]);
+    $selected=$leg['mine'] ?? old($leg['field'],$flow['selected'][$leg['field']]??[]);
     $active=(int)$coaches->values()->search(fn($group)=>$group->pluck('MaGhe')->intersect($selected)->isNotEmpty());
 @endphp
 <article class="cg-panel real-map" @if($bus) data-bus="{{ $kind }}" @endif>
@@ -63,7 +63,7 @@
         @if($train)
             <h3><strong>Sơ đồ khoang</strong> · Toa {{ $coach ?: $loop->iteration }} · {{ $seats->count() }} chỗ · {{ $seats->pluck('LoaiGhe')->unique()->map(fn($kind)=>\App\Support\SeatClassLabels::label($kind))->join(', ') }}</h3>
         @endif
-        <div class="real-vehicle cabin real-vehicle-{{ $type }} {{ $kind==='Limousine' && $ordered->count()===9 ? 'limo-nine' : '' }}">
+        <div class="real-vehicle cabin real-vehicle-{{ $type }} {{ $kind==='Limousine' && $ordered->count()===9 ? 'limo-nine' : '' }} {{ $train && str_starts_with($seats->first()->LoaiGhe,'Sleeper') ? 'has-berths' : '' }}">
             @if($plane)
                 <b class="wc aft">WC</b><b class="wc fore">WC</b>
             @else
@@ -136,7 +136,7 @@
                     }:'trong';
                     $classLabel=\App\Support\SeatClassLabels::label($seat->LoaiGhe);
                     if ($plane) $flightLegend[$category] = $symbols[$category] ?? $classLabel;
-                    $seatName=(!$plane && $coach!==''?($train?'Toa ':'Khoang ').$coach.' · ':'').($sleeper?$deck.'Giường ':'Ghế ').$seat->KyHieuGhe;
+                    $seatName=(!$plane && $coach!==''?($train?'Toa ':'Khoang ').$coach.' · ':'').($sleeper?$deck.'Giường ':($train && str_starts_with($seat->LoaiGhe,'Sleeper')?'Giường ':'Ghế ')).$seat->KyHieuGhe;
                     if($plane) $seatName.=' · '.($seat->LoaiGhe==='Economy'?$symbols[$category]:$classLabel);
                     $seatDescription=$seatName.($plane && $seat->LoaiGhe!=='Economy'?'':' · '.$classLabel);
 

@@ -75,6 +75,7 @@
         <div class="rt-list-heading">
             <div class="rt-result"><strong id="ct-result">0 chuyến phù hợp</strong><span id="ct-selected"></span><button class="rt-text-button" type="button" id="ct-clear" hidden>Bỏ chọn</button></div>
             <div class="rt-tools">
+                <button class="rt-button" type="button" data-import-open><svg class="rt-ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>Nhập từ Excel</button>
                 <button class="rt-button" type="button" id="ct-export">{{ $icon('download') }}Xuất danh sách</button>
                 <button class="rt-button" type="button" id="ct-columns">{{ $icon('columns') }}Cột hiển thị</button>
             </div>
@@ -172,4 +173,5 @@ window.chayTrangChuyen = function () {
 };
 </script>
 <script src="{{ asset('js/quan-ly-chuyen.js') }}?v={{ filemtime(public_path('js/quan-ly-chuyen.js')) }}" defer onload="chayTrangChuyen()" onerror="baoLoiTrangChuyen('Không tải được public/js/quan-ly-chuyen.js. Kiểm tra tên file và thư mục public/js.')"></script>
+@include('partials.import', ['module' => 'transport-trips', 'noun' => 'chuyến'])
 @endsection

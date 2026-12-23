@@ -112,10 +112,15 @@ jQuery(function ($) {
         $suggestions.on('click','[data-suggestion]',function(){$input.val($(this).data('suggestion'));filter($input.val());$suggestions.prop('hidden',true);});
         $('#portal-offer-search').on('submit',function(e){e.preventDefault();filter($input.val());$suggestions.prop('hidden',true);});
         $(document).on('click',function(e){if(!$(e.target).closest('#portal-offer-search').length)$suggestions.prop('hidden',true);});
+        // Bộ nhớ tạm chỉ giữ một mã, nên chỉ mã vừa chép được đánh dấu; mã nào cũng chép lại được.
+        let copiedCode='',copiedTimer;
+        function paintCopied(label){$('.portal-copy,.offer-popup-copy').each(function(){const mine=String($(this).attr('data-copy'))===copiedCode;$(this).toggleClass('is-copied',mine).text(mine?label:'Chép mã');});}
+        window.offerCopied=function(code){copiedCode=String(code);clearTimeout(copiedTimer);paintCopied('Đã chép ✓');copiedTimer=setTimeout(()=>paintCopied('Chép lại'),2000);};
+        $(document).on('catalog:updated',function(){if(copiedCode)paintCopied('Chép lại');});
         $offers.on('click','.portal-copy',async function(){const $btn=$(this),code=String($btn.data('copy'));try{
             if(navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(code);
             else {const $tmp=$('<textarea>').val(code).css({position:'fixed',left:'-9999px'}).appendTo('body');$tmp[0].select();const ok=document.execCommand('copy');$tmp.remove();if(!ok)throw new Error('copy');}
-            $btn.addClass('is-copied').text('Đã chép').prop('disabled',true);$('#portal-copy-status').text('Đã chép mã '+code+'.');
+            window.offerCopied(code);$('#portal-copy-status').text('Đã chép mã '+code+'.');
         }catch(e){$('#portal-copy-status').text('Không chép được tự động. Mã: '+code);}});
         $offers.on('click','.portal-detail',function(){const $c=$cards.filter((_,el)=>$(el).data('code')===$(this).data('code'));$('#offer-dialog .portal-dialog-content').text($c.find('h3').text()+'\n'+$c.find('.portal-coupon-info p').text()+'\nMã: '+$c.data('code'));document.getElementById('offer-dialog').showModal();});
         $(document).on('catalog:updated', function () { $cards=$offers.find('.portal-coupon'); filter($input.val()); });
