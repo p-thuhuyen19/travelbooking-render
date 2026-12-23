@@ -41,13 +41,28 @@ final class PresentationAccountsSeeder extends Seeder
         $email = $login.'@gmail.com';
         $password = $login.'123@';
         $row = DB::table('TAIKHOAN')->where('Email',$email)->lockForUpdate()->first();
-        if (!$row && !$staffRole) {
+        if (!$row) {
+            $staff = [
+                'operations'=>['Tr?n Tu?n Minh','?i?u h?nh','0900000196'],
+                'support'=>['L? Th?y An','Ch?m s?c kh?ch h?ng','0900000197'],
+                'accounting'=>['V? Ng?c H?','K? to?n','0900000198'],
+            ];
+            if ($staffRole) {
+                [$name,$label,$phone] = $staff[$staffRole];
+            }
             $fields = ['Email'=>$email,'HoTen'=>$name,'VaiTro'=>$role,'MatKhauHash'=>Hash::make($password)];
             if ($role==='Customer') {
                 $fields['SoDienThoai']='0900000199';
                 $fields['NgayTao']=now('UTC')->subDays(30);
             }
-            return DB::table('TAIKHOAN')->insertGetId($fields);
+            if ($staffRole) $fields['SoDienThoai']=$phone;
+            $id=DB::table('TAIKHOAN')->insertGetId($fields);
+            if ($staffRole) {
+                DB::table('NHANVIEN')->insert(['HoTen'=>$name,'Email'=>$email,'SoDienThoai'=>$phone,
+                    'VaiTro'=>$label,'account_id'=>$id]);
+                DB::table('travel_staff_roles')->insert(['account_id'=>$id,'role_code'=>$staffRole]);
+            }
+            return $id;
         }
         if (!$row || $row->VaiTro!==$role || $row->TrangThai!=='Active') {
             throw new RuntimeException("Unexpected account: $login");
@@ -58,11 +73,7 @@ final class PresentationAccountsSeeder extends Seeder
             throw new RuntimeException("Unexpected staff role: $login");
         }
         if (!Hash::check($password,$row->MatKhauHash)) {
-            if (!$staffRole || !Hash::check($login.'123',$row->MatKhauHash)) {
-                throw new RuntimeException("Existing non-demo account: $login");
-            }
-            DB::table('TAIKHOAN')->where('MaTaiKhoan',$row->MaTaiKhoan)
-                ->update(['MatKhauHash'=>Hash::make($password),'remember_token'=>null]);
+            throw new RuntimeException("Existing account, password left unchanged: $login");
         }
         return $row->MaTaiKhoan;
     }

@@ -1,91 +1,59 @@
-# Web_DuLich – TravelBooking
+# TravelBooking
 
-Website đặt vé phương tiện du lịch.
+?ng d?ng Laravel 11 d?ng chung trang ??ng nh?p v? MySQL cho kh?ch h?ng, qu?n tr? vi?n v? nh?n vi?n. Ch?y th? tr?n m?y c? nh?n b?ng Docker Desktop ? ch? ?? Linux containers, Docker Compose v2 tr? l?n v? Git. C?n Internet ? l?n c?i ??u.
 
-## 1. Công nghệ sử dụng
+## C?i l?n ??u tr?n Windows
 
-- PHP 8.3
-- Laravel 11
-- MySQL 5.7.44
-- Docker và Docker Compose
-- HTML, CSS, JavaScript
-- GitHub
-
-## 2. Cài đặt dự án
-
-Yêu cầu: Đã cài Git, Docker Desktop và VS Code.
-
-Clone dự án:
-
-```bash
-git clone https://github.com/KimQuyen123/Web_DuLich.git
-cd Web_DuLich
-```
-
-Mở thư mục dự án bằng VS Code.
-
-Tạo file cấu hình môi trường trong PowerShell:
+M? Docker Desktop, ??i Docker s?n s?ng r?i ch?y trong PowerShell t? th? m?c cha c?n tr?ng t?n TravelBooking.
 
 ```powershell
-Copy-Item .env.example .env
+git clone https://github.com/KimQuyen123/Web_DuLich.git TravelBooking
+Set-Location TravelBooking
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-Mở file `.env` và tự đặt mật khẩu cho `DB_PASSWORD` và `MYSQL_ROOT_PASSWORD`.
+N?u c?ng 8003 ?ang ???c d?ng, th?m `-Port 8015` v?o cu?i l?nh setup ngay l?n ??u v? m? [localhost:8015](http://localhost:8015). ?? ch?y song song nhi?u b?n Final, ??t `$env:COMPOSE_PROJECT_NAME='travelbooking-test'` tr??c khi c?i v? s? d?ng c?ng t?n trong c?c phi?n PowerShell ti?p theo ?? t?ch volume.
 
-Khởi động Docker Desktop, sau đó chạy lần lượt:
+Script t?o .env khi ch?a c?, sinh kh?a ?ng d?ng v? m?t kh?u MySQL ri?ng, build PHP 8.3, kh?i t?o MySQL 5.7, c?i th? vi?n theo composer.lock, t?o d? li?u m?u r?i ch?y app v? scheduler. Gi? l?i .env ?? ??c d? li?u ?? m? h?a. N?u ?? c? .env, script gi? nguy?n file v? c?ng ?? c?u h?nh. D?ng m?t b?n clone s?ch ?? th? l?n ??u.
 
-```bash
-docker compose build app
-docker compose run --rm --no-deps app composer install
-docker compose run --rm --no-deps app php artisan key:generate
+- [Trang ch?](http://localhost:8003)
+- [??ng nh?p chung](http://localhost:8003/dang-nhap)
+- [??n ??t c?a t?i](http://localhost:8003/don-cua-toi)
+- [Qu?n tr?](http://localhost:8003/admin)
+
+## T?i kho?n m?u tr?n m?y c? nh?n
+
+| Vai tr? | Email | M?t kh?u | Trang sau ??ng nh?p |
+|---|---|---|---|
+| Kh?ch h?ng | khachhang@gmail.com | khachhang123@ | Trang ch? |
+| Qu?n tr? vi?n | admin@gmail.com | admin123@ | Dashboard |
+| V?n h?nh | vanhanh@gmail.com | vanhanh123@ | Qu?n l? tuy?n |
+| CSKH | cskh@gmail.com | cskh123@ | Qu?n l? ??t d?ch v? |
+| K? to?n | ketoan@gmail.com | ketoan123@ | Qu?n l? thanh to?n |
+
+Nh?n vi?n ???c c?p quy?n xem theo vai tr?. Qu?n tr? vi?n c? th? thay ??i quy?n trong Qu?n l? ph?n quy?n. ??ng xu?t tr??c khi ??i vai tr?.
+
+Ch? ch?y demo tr?n localhost. Kh?ng tri?n khai c?c t?i kho?n m?u l?n m?i tr??ng c?ng khai. Email v? SMS ? ch? ?? ghi log. Google v? Facebook c?n kh?a OAuth ri?ng c?ng callback t??ng ?ng v?i c?ng s? d?ng. Kh?ng g?i th? t?i ??a ch? m?u.
+
+## D? li?u
+
+MySQL nh?p `database/presentation.sql` khi kh?i t?o volume tr?ng. Database `web_dulich_compact` bao g?m danh m?c, s? ?? gh?, l?ch ch?y, ?u ??i, quy?n v? c?c r?ng bu?c. Kh?ng c?n nh?p th?m SQL c? ho?c ch?y migrate:fresh. L?ch m?u b?t ??u ng?y 25/12/2026 ho?c ng?y mai n?u c?i mu?n h?n. Xem TRAVEL_DEMO_DATE trong .env ?? ch?n ng?y t?m chuy?n.
+
+PresentationAccountsSeeder t?o 15 ??n, m?i ph??ng ti?n 5 ??n, g?m c? m?t chi?u v? kh? h?i. Ban ??u c? 3 ??n ch?, 4 ?? x?c nh?n, 5 ho?n th?nh, 2 h?y v? 1 h?t h?n. ??n ch? t? h?t h?n sau 15 ph?t. Ch?y l?i seeder gi? nguy?n ??n ?? t?o. Khi c?n b? d? li?u m?i cho bu?i tr?nh b?y, d?ng b?n clone s?ch v?i t?n d? ?n Compose v? c?ng ri?ng.
+
+## Ch?y l?i
+
+T? th? m?c d? ?n sau khi m? Docker Desktop, ch?y c?c l?nh sau.
+
+```powershell
 docker compose up -d
-```
-
-Truy cập website: http://localhost:8003
-
-## 3. Database
-
-- Tên database: `web_dulich`
-- Phiên bản thiết kế: V4
-- 20 bảng, 37 trigger, 15 stored procedure, 25 khóa ngoại.
-
-Các file database:
-
-- `database/TravelBooking.sql`: Cấu trúc database.
-- `database/kiemtra_dulieu.sql`: Truy vấn kiểm tra dữ liệu.
-- `database/README_Laravel.md`: Quy tắc lập trình và xử lý nghiệp vụ.
-
-Database được tự động khởi tạo khi Docker Compose tạo volume mới lần đầu tiên.
-
-Không chạy `php artisan migrate` hoặc `php artisan migrate:fresh` khi chưa thống nhất với nhóm.
-
-## 4. Các lệnh sử dụng hằng ngày
-
-Khởi động dự án:
-
-```bash
-docker compose up -d
-```
-
-Kiểm tra container:
-
-```bash
 docker compose ps
+docker compose port app 8000
 ```
 
-Dừng dự án:
+N?u website ch?a ph?n h?i, ??i Laravel kh?i ??ng r?i xem `docker compose logs --tail=50 app db scheduler`. N?u l?n ??u t?i th? vi?n b? gi?n ?o?n, ch?y l?i setup.ps1. D?ng b?ng `docker compose stop`. Kh?ng d?ng `docker compose down -v` v? thao t?c n?y x?a volume d? li?u.
 
-```bash
-docker compose stop
-```
-
-Xóa cache cấu hình:
-
-```bash
-docker compose exec app php artisan config:clear
-```
-
-## 5. Quy định làm việc nhóm
+## Quy định làm việc nhóm
 
 - Mỗi thành viên làm việc trên branch riêng.
 - Không chỉnh sửa database chung khi chưa thống nhất.
