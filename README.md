@@ -1,10 +1,10 @@
 # TravelBooking
 
-?ng d?ng Laravel 11 d?ng chung trang ??ng nh?p v? MySQL cho kh?ch h?ng, qu?n tr? vi?n v? nh?n vi?n. Ch?y th? tr?n m?y c? nh?n b?ng Docker Desktop ? ch? ?? Linux containers, Docker Compose v2 tr? l?n v? Git. C?n Internet ? l?n c?i ??u.
+Ứng dụng Laravel 11, PHP 8.3 và MySQL 5.7. Khách hàng và nhân viên đăng nhập chung trên cùng website. Hệ thống chuyển hướng theo vai trò và sử dụng chung cơ sở dữ liệu.
 
-## C?i l?n ??u tr?n Windows
+## Cài lần đầu trên Windows
 
-M? Docker Desktop, ??i Docker s?n s?ng r?i ch?y trong PowerShell t? th? m?c cha c?n tr?ng t?n TravelBooking.
+Mở Docker Desktop ở chế độ Linux containers. Cần Docker Compose v2, Git và kết nối Internet. Chạy trong PowerShell tại thư mục cha.
 
 ```powershell
 git clone https://github.com/KimQuyen123/Web_DuLich.git TravelBooking
@@ -12,38 +12,35 @@ Set-Location TravelBooking
 powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-N?u c?ng 8003 ?ang ???c d?ng, th?m `-Port 8015` v?o cu?i l?nh setup ngay l?n ??u v? m? [localhost:8015](http://localhost:8015). ?? ch?y song song nhi?u b?n Final, ??t `$env:COMPOSE_PROJECT_NAME='travelbooking-test'` tr??c khi c?i v? s? d?ng c?ng t?n trong c?c phi?n PowerShell ti?p theo ?? t?ch volume.
+Mở [trang chủ](http://localhost:8003) hoặc [đăng nhập](http://localhost:8003/dang-nhap). Nếu cổng bận, thêm `-Port 8015` khi chạy setup lần đầu và mở [localhost:8015](http://localhost:8015). Khi chạy nhiều bản, đặt `$env:COMPOSE_PROJECT_NAME='travelbooking-test'` trước khi cài và dùng cùng tên trong các phiên PowerShell sau để tách volume.
 
-Script t?o .env khi ch?a c?, sinh kh?a ?ng d?ng v? m?t kh?u MySQL ri?ng, build PHP 8.3, kh?i t?o MySQL 5.7, c?i th? vi?n theo composer.lock, t?o d? li?u m?u r?i ch?y app v? scheduler. Gi? l?i .env ?? ??c d? li?u ?? m? h?a. N?u ?? c? .env, script gi? nguy?n file v? c?ng ?? c?u h?nh. D?ng m?t b?n clone s?ch ?? th? l?n ??u.
+Script tạo khóa và mật khẩu riêng nếu chưa có .env. Giữ lại .env để đọc dữ liệu mã hóa. Nếu đã có .env, script giữ nguyên cấu hình hiện tại.
 
-- [Trang ch?](http://localhost:8003)
-- [??ng nh?p chung](http://localhost:8003/dang-nhap)
-- [??n ??t c?a t?i](http://localhost:8003/don-cua-toi)
-- [Qu?n tr?](http://localhost:8003/admin)
+## Tài khoản mẫu chỉ dùng trên máy cá nhân
 
-## T?i kho?n m?u tr?n m?y c? nh?n
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Khách hàng | khachhang@gmail.com | khachhang123@ |
+| Quản trị | admin@gmail.com | admin123@ |
+| Điều hành | vanhanh@gmail.com | vanhanh123@ |
+| Chăm sóc khách hàng | cskh@gmail.com | cskh123@ |
+| Kế toán | ketoan@gmail.com | ketoan123@ |
 
-| Vai tr? | Email | M?t kh?u | Trang sau ??ng nh?p |
-|---|---|---|---|
-| Kh?ch h?ng | khachhang@gmail.com | khachhang123@ | Trang ch? |
-| Qu?n tr? vi?n | admin@gmail.com | admin123@ | Dashboard |
-| V?n h?nh | vanhanh@gmail.com | vanhanh123@ | Qu?n l? tuy?n |
-| CSKH | cskh@gmail.com | cskh123@ | Qu?n l? ??t d?ch v? |
-| K? to?n | ketoan@gmail.com | ketoan123@ | Qu?n l? thanh to?n |
+Thanh toán dùng chế độ mô phỏng. Giữ email và SMS ở chế độ ghi log để tránh gửi tới địa chỉ mẫu. Google và Facebook cần khóa OAuth riêng và địa chỉ callback đúng cổng. Không công khai máy chủ có các tài khoản mẫu.
 
-Nh?n vi?n ???c c?p quy?n xem theo vai tr?. Qu?n tr? vi?n c? th? thay ??i quy?n trong Qu?n l? ph?n quy?n. ??ng xu?t tr??c khi ??i vai tr?.
+## Dữ liệu trình diễn
 
-Ch? ch?y demo tr?n localhost. Kh?ng tri?n khai c?c t?i kho?n m?u l?n m?i tr??ng c?ng khai. Email v? SMS ? ch? ?? ghi log. Google v? Facebook c?n kh?a OAuth ri?ng c?ng callback t??ng ?ng v?i c?ng s? d?ng. Kh?ng g?i th? t?i ??a ch? m?u.
+Khi volume MySQL trống, Docker nhập `database/presentation.sql`. Sau đó setup chạy `PresentationAccountsSeeder` để tạo lịch bảy ngày và dữ liệu mẫu trong `web_dulich_compact`. Chọn ngày đi theo `TRAVEL_DEMO_DATE` trong .env. Ngày mặc định là 25/12/2026 hoặc ngày mai nếu cài muộn hơn.
 
-## D? li?u
+Với bản cài mới, mục tiêu là 25 khách hàng, 8 nhân viên, 60 đơn và 20 đánh giá. Đơn chưa thanh toán có thời hạn giữ ghế 15 phút. Số liệu Dashboard phụ thuộc khoảng ngày lọc. Dữ liệu được tạo tại máy người cài, không kèm phiên đăng nhập hoặc bản sao database cá nhân.
 
-MySQL nh?p `database/presentation.sql` khi kh?i t?o volume tr?ng. Database `web_dulich_compact` bao g?m danh m?c, s? ?? gh?, l?ch ch?y, ?u ??i, quy?n v? c?c r?ng bu?c. Kh?ng c?n nh?p th?m SQL c? ho?c ch?y migrate:fresh. L?ch m?u b?t ??u ng?y 25/12/2026 ho?c ng?y mai n?u c?i mu?n h?n. Xem TRAVEL_DEMO_DATE trong .env ?? ch?n ng?y t?m chuy?n.
+Để bổ sung dữ liệu trên bản demo đã cài đúng schema, sao lưu trước rồi chạy lệnh sau khi app và db đang hoạt động.
 
-PresentationAccountsSeeder t?o 15 ??n, m?i ph??ng ti?n 5 ??n, g?m c? m?t chi?u v? kh? h?i. Ban ??u c? 3 ??n ch?, 4 ?? x?c nh?n, 5 ho?n th?nh, 2 h?y v? 1 h?t h?n. ??n ch? t? h?t h?n sau 15 ph?t. Ch?y l?i seeder gi? nguy?n ??n ?? t?o. Khi c?n b? d? li?u m?i cho bu?i tr?nh b?y, d?ng b?n clone s?ch v?i t?n d? ?n Compose v? c?ng ri?ng.
+```powershell
+docker compose exec app php artisan db:seed --class=PresentationAccountsSeeder --no-interaction
+```
 
-## Ch?y l?i
-
-T? th? m?c d? ?n sau khi m? Docker Desktop, ch?y c?c l?nh sau.
+## Chạy lại
 
 ```powershell
 docker compose up -d
@@ -51,7 +48,7 @@ docker compose ps
 docker compose port app 8000
 ```
 
-N?u website ch?a ph?n h?i, ??i Laravel kh?i ??ng r?i xem `docker compose logs --tail=50 app db scheduler`. N?u l?n ??u t?i th? vi?n b? gi?n ?o?n, ch?y l?i setup.ps1. D?ng b?ng `docker compose stop`. Kh?ng d?ng `docker compose down -v` v? thao t?c n?y x?a volume d? li?u.
+Nếu website chưa phản hồi, xem `docker compose logs --tail=50 app db scheduler`. Nếu tải thư viện bị gián đoạn, chạy lại setup.ps1. Dừng bằng `docker compose stop`.
 
 ## Quy định làm việc nhóm
 

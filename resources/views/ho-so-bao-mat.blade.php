@@ -24,7 +24,7 @@
     <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
     <!-- JAVASCRIPT -->
-    <script defer src="{{ asset('js/ho-so-bao-mat.js') }}?v={{ filemtime(public_path('js/ho-so-bao-mat.js')) }}?v={{ filemtime(public_path('js/ho-so-bao-mat.js')) }}"></script>
+    <script defer src="{{ asset('js/ho-so-bao-mat.js') }}?v={{ filemtime(public_path('js/ho-so-bao-mat.js')) }}"></script>
 <script defer src="{{ asset('js/profile-connected.js') }}?v={{ filemtime(public_path('js/profile-connected.js')) }}"></script>
 @include('partials.site-selects')
     <link rel="stylesheet" href="{{ asset('css/customer-navigation.css') }}?v={{ filemtime(public_path('css/customer-navigation.css')) }}">

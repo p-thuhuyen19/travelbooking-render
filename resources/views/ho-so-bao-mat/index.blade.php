@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 @section('title','Hồ sơ & bảo mật')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/ho-so-bao-mat.css') }}?v={{ filemtime(public_path('css/ho-so-bao-mat.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/admin-ho-so-bao-mat.css') }}?v={{ filemtime(public_path('css/admin-ho-so-bao-mat.css')) }}">
 @endpush
 @push('scripts')
-<script defer src="{{ asset('js/ho-so-bao-mat.js') }}?v={{ filemtime(public_path('js/ho-so-bao-mat.js')) }}"></script>
+<script defer src="{{ asset('js/admin-ho-so-bao-mat.js') }}?v={{ filemtime(public_path('js/admin-ho-so-bao-mat.js')) }}"></script>
 @endpush
 @section('content')
 <div class="ap-root" data-update-url="{{ route('admin.profile.update') }}">
