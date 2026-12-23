@@ -71,12 +71,12 @@
 
         <section class="bd-card bd-passenger" aria-labelledby="bd-passenger-title">
             <h2 id="bd-passenger-title">Thông tin hành khách</h2>
-            @foreach($details->unique('MaHanhKhach') as $p)
+            @foreach($details->unique(fn($d) => $d->NgaySinh ? $d->MaHanhKhach : $d->HoTen) as $p)
             <dl class="bd-passenger-grid">
                 <div><dt>Họ và tên</dt><dd>{{ $p->HoTen }}</dd></div>
-                <div><dt>Ngày sinh</dt><dd>{{ $p->NgaySinh ? \Carbon\CarbonImmutable::parse($p->NgaySinh)->format('d/m/Y') : '—' }}</dd></div>
+                @if($p->NgaySinh)<div><dt>Ngày sinh</dt><dd>{{ $p->NgaySinh ? \Carbon\CarbonImmutable::parse($p->NgaySinh)->format('d/m/Y') : '—' }}</dd></div>
                 <div><dt>Giới tính</dt><dd>{{ $p->GioiTinh ?: '—' }}</dd></div>
-                <div><dt>Quốc tịch</dt><dd>{{ $p->QuocTich ?: '—' }}</dd></div>
+                <div><dt>Quốc tịch</dt><dd>{{ $p->QuocTich ?: '—' }}</dd></div>@endif
             </dl>
             @endforeach
             <p class="bd-contact">Liên hệ: {{ $order->TenLienHe }} · {{ $order->EmailLienHe }} · {{ $order->DienThoaiLienHe }}</p>

@@ -167,6 +167,7 @@ class DatabaseBookingController extends Controller
         $nameRule = ['required','string','max:100',"regex:/^\\p{L}[\\p{L}\\p{M}]*(?:[ '’\\-]\\p{L}[\\p{L}\\p{M}]*)*$/uD"];
         $data = $request->validate([
             'contact_name'=>$nameRule,'contact_email'=>'required|email|max:150','contact_phone'=>['required','regex:/^(?:0|\+84)[35789][0-9]{8}$/D'],
+            ...($type === 'xe-khach' ? [] : [
             'passengers'=>'required|array|size:'.$flow['count'],'passengers.*.family_name'=>'required_with:passengers.*.given_name|nullable|string|max:50','passengers.*.given_name'=>'required_with:passengers.*.family_name|nullable|string|max:100',
             'passengers.*.name'=>$nameRule, 'passengers.*.gender'=>'nullable|in:Nam,Nữ,Khác',
             'passengers.*.birth_date'=>'required|date_format:Y-m-d|before_or_equal:'.\App\Support\TravelClock::today()->toDateString(),'passengers.*.nationality'=>[...$nameRule,'max:50'],
@@ -181,7 +182,9 @@ class DatabaseBookingController extends Controller
                 }
                 if ($kind === 'CCCD' && !preg_match('/^[0-9]{12}$/D',$number)) $fail('CCCD phải gồm đúng 12 chữ số.');
                 if ($kind === 'Passport' && !preg_match('/^[a-zA-Z0-9]{6,12}$/D',$number)) $fail('Hộ chiếu cần 6–12 chữ cái hoặc chữ số.');
-            }],'coupon'=>'nullable|string|max:30',
+            }],
+            ]),
+            'coupon'=>'nullable|string|max:30',
             'extras'=>'sometimes|array|max:100','extras.*'=>'string|distinct|max:40',
         ], [
             'passengers.*.name.regex'=>'Họ tên hành khách không hợp lệ.',

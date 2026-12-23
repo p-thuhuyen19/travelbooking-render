@@ -13,6 +13,7 @@
 @include('partials.site-selects')
 <link rel="stylesheet" href="{{ asset('css/cabin.css') }}?v={{ filemtime(public_path('css/cabin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/customer-navigation.css') }}?v={{ filemtime(public_path('css/customer-navigation.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/customer-details.css') }}?v={{ filemtime(public_path('css/customer-details.css')) }}">
 </head>
 <body class="tt-body @yield('body-class')">
     @include('components.booking-header')

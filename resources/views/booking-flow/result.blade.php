@@ -17,7 +17,7 @@
     $phuongThuc = \App\Support\PaymentLabels::method($payment);
     $maPhuongThuc = ['Card'=>'card','EWallet'=>'wallet','BankTransfer'=>'bank'][$payment->PhuongThuc ?? ''] ?? 'card';
 @endphp
-@include('components.booking-back', ['backUrl'=>route('booking.lookup'),'backClass'=>'tt-back tt-result-back'])
+@include('components.booking-back', ['backUrl'=>$success ? route('home') : route('booking.lookup'),'backClass'=>'tt-back tt-result-back'])
 <main class="tt-result-main">
     @if(session('error'))<p class="tt-alert" role="alert">{{ session('error') }}</p>@endif
     <div class="tt-result-icon {{ $state }}"><x-payment-icon :name="$state"/></div>

@@ -1,0 +1,75 @@
+body:has(#detailModal:not([hidden]),dialog.journey-popup[open],.lk #detail[open]){overflow:hidden}
+#detailModal{z-index:10000;padding:12px}
+#detailModal .dd-detail-box,dialog.journey-popup,.lk dialog#detail{
+  width:min(720px,94vw);max-width:94vw;max-height:92dvh;box-sizing:border-box;
+  border-radius:16px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;
+}
+#detailModal .dd-detail-box{overflow:visible}
+#detailModal .pub-modal-head{padding:16px 20px 10px}
+#detailModal .pub-modal-head h3,.lk #detail h2,dialog.journey-popup header h2{font-size:21px;margin:0}
+#detailModal .pub-modal-close,dialog.journey-popup header button{width:32px;height:32px;flex-shrink:0}
+#detailModal .dd-detail-body{padding:0 20px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#detailModal .dd-d-head{margin:0 0 8px}
+#detailModal .dd-leg{margin:0;padding:10px 14px}
+#detailModal .dd-leg-route strong{font-size:22px}
+#detailModal .dd-leg-top,#detailModal .dd-leg-info,#detailModal .dd-pax{font-size:13px;margin-block:4px}
+#detailModal .dd-pax :is(td,th){padding:4px}
+#detailModal .dd-pax td small{display:inline;margin-left:4px;font-size:12px}
+#detailModal .dd-leg-review{margin:4px 0}
+#detailModal .dd-leg-review p{margin:2px 0;white-space:normal}
+#detailModal .dd-box{margin:10px 0 0;padding:10px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+#detailModal .dd-box h4{grid-column:1/-1;margin:0;font-size:14px}
+#detailModal .dd-row{margin:0;padding:0;font-size:13px;gap:6px;display:flex;align-items:baseline;justify-content:space-between}
+#detailModal .dd-row span{flex-shrink:0}
+#detailModal .dd-row b{text-align:right}
+#detailModal .pub-modal-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:10px}
+#ddOrderLink{height:auto;min-height:40px;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center}
+#ddTotal{color:#08647e;font-size:19px;display:block}
+.compact-switch{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0;font-size:13px}
+.compact-switch button{cursor:pointer;background:white;border:1px solid #bad9df;border-radius:7px;color:#08647e;padding:5px 14px;font:inherit;font-weight:600}
+.compact-switch button[aria-pressed=true]{background:#09687c;color:white}
+.compact-switch button:disabled{opacity:.45;cursor:default}
+.compact-legs [hidden]{display:none!important}
+.lk dialog#detail,dialog.journey-popup{padding:18px 22px;overflow:auto;overscroll-behavior:contain}
+.lk #detail .lk-row{padding-block:6px;margin:0;gap:10px}
+.lk #detail p{margin:6px 0}
+dialog.journey-popup .jp-carrier{margin:9px 0}
+dialog.journey-popup .jp-route{padding:10px 14px}
+dialog.journey-popup .tc-details{margin:4px 0;padding:6px 0;gap:9px 20px}
+dialog.journey-popup .tc-details :is(th,td){padding:4px}
+dialog.journey-popup .tc-details :is(dd,table){margin:2px 0 0}
+dialog.journey-popup details{padding:9px 12px;background:#eef8fa;border-radius:8px}
+dialog.journey-popup summary{cursor:pointer;font-weight:600;color:#085f76}
+dialog.journey-popup details p{white-space:pre-line;margin:6px 0 0}
+dialog.journey-popup footer{position:static;margin-top:10px;padding:10px 0 0}
+dialog.journey-popup .jp-select{padding:10px 16px}
+body dialog.offer-detail-dialog{max-width:min(720px,94vw);max-height:92dvh;overflow:auto}
+body dialog.offer-detail-dialog .offer-popup-banner{height:clamp(80px,13dvh,120px);min-height:0}
+body dialog.offer-detail-dialog .offer-popup-code-box{min-height:0;padding:10px 14px}
+body .passenger-live dialog.trip-policy:not(.addon-panel),body.passenger-live dialog.trip-policy:not(.addon-panel),body .tt-dialog:not(.tt-auth-dialog){max-height:88dvh;padding:18px;overflow:auto;font-size:14px}
+@media(max-width:620px){
+ #detailModal .dd-box{grid-template-columns:1fr}
+ #detailModal .dd-detail-body{padding:0 12px}
+ #detailModal .pub-modal-foot{padding:10px 12px;font-size:12px}
+ #ddTotal{font-size:16px}
+ #ddOrderLink{padding:7px;font-size:13px}
+ dialog.journey-popup,.lk dialog#detail{padding:14px}
+}
+.lk #detail [data-ticket] svg{width:170px;height:170px;margin:auto} /* đủ lớn để máy soát vé đọc */
+@media(min-width:621px){
+ #detailModal .dd-box{margin-top:8px;padding-block:7px;row-gap:4px}
+ #detailModal .dd-leg{padding-block:6px}
+ #detailModal .compact-switch{margin:3px 0}
+ #detailModal .dd-pax :is(th,td){padding-block:3px}
+ #detailModal .pub-modal-foot{padding-block:9px}
+ #detailModal .dd-leg-review{font-size:12px}
+}
+@media(min-width:621px) and (max-height:740px){
+ #detailModal .pub-modal-head{padding-block:9px 6px}
+ #detailModal .dd-d-head{margin-bottom:4px}
+ #detailModal .dd-leg-top{margin-top:0}
+ #detailModal .dd-leg-route strong{font-size:20px}
+ #detailModal .dd-box h4{font-size:13px}
+ #detailModal .dd-pax{margin-block:2px}
+ #detailModal .dd-detail-body{line-height:1.25}
+}
