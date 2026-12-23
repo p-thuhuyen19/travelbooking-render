@@ -32,6 +32,12 @@ class BookingService
         }, 3);
     }
 
+    public static function latestBirthDate(string $departureUtc): string
+    {
+        return \Carbon\CarbonImmutable::parse($departureUtc, 'UTC')
+            ->setTimezone('Asia/Ho_Chi_Minh')->subYearsNoOverflow(14)->toDateString();
+    }
+
     public function create(array $data, ?int $accountId): int
     {
         $this->expire();
@@ -54,6 +60,20 @@ class BookingService
                 $back = $routes[$tripIds[1]];
                 if ($back->LoaiPhuongTien !== $out->LoaiPhuongTien || $back->MaDiemDon !== $out->MaDiemTra || $back->MaDiemTra !== $out->MaDiemDon
                     || $trips[$tripIds[1]]->ThoiGianKhoiHanh < $trips[$tripIds[0]]->ThoiGianDen) $this->fail('Chuyến về phải đảo chiều tuyến và khởi hành sau khi chuyến đi đến nơi.');
+            }
+            $bus = $out->LoaiPhuongTien === 'Bus';
+            if ($bus) {
+                // Each seat needs a passenger link, even for contact-only bookings.
+                $data['passengers'] = array_fill(0, count($data['seats']), ['name' => $data['contact_name']]);
+            } else {
+                $cutoff = self::latestBirthDate($trips[$tripIds[0]]->ThoiGianKhoiHanh);
+                $errors = [];
+                foreach ($data['passengers'] as $index => $person) {
+                    if ($person['birth_date'] > $cutoff) {
+                        $errors["passengers.$index.birth_date"] = 'Hành khách phải đủ 14 tuổi vào ngày khởi hành lượt đi.';
+                    }
+                }
+                if ($errors) throw ValidationException::withMessages($errors);
             }
             $selected = []; $fare = 0; $extra = 0;
             foreach ($tripIds as $index=>$id) {
@@ -105,7 +125,7 @@ class BookingService
             foreach ($tripIds as $index=>$id) $journeys[$id] = DB::table('HANHTRINH')->insertGetId(['MaDon'=>$order,'MaChuyen'=>$id,'ChieuDi'=>$index?'Return':'Outbound']);
             $passengers = [];
             foreach ($data['passengers'] as $p) $passengers[] = DB::table('HANHKHACH')->insertGetId(['MaDon'=>$order,'HoTen'=>$p['name'],
-                'NgaySinh'=>$p['birth_date'],'GioiTinh'=>$p['gender'] ?? null,'QuocTich'=>$p['nationality'], 'LoaiGiayTo'=>$p['document_type'], 'GiayToMaHoa'=>Crypt::encryptString($p['document'])]);
+                'NgaySinh'=>$p['birth_date'] ?? null,'GioiTinh'=>$p['gender'] ?? null,'QuocTich'=>$p['nationality'] ?? null, 'LoaiGiayTo'=>$p['document_type'] ?? null, 'GiayToMaHoa'=>$bus ? null : Crypt::encryptString($p['document'])]);
             foreach ($tripIds as $id) foreach ($passengers as $index=>$passenger) {
                 $seat = $selected[$id][$index];
                 DB::table('CHITIETDATVE')->insert(['MaDon'=>$order,'MaHanhTrinh'=>$journeys[$id],'MaHanhKhach'=>$passenger,

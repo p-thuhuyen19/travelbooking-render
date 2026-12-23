@@ -22,3 +22,9 @@
 .real-booking .real-map .seat-states,.real-booking .real-legs>.real-legend{display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:center;gap:12px;padding:14px 10px}
 .real-booking .real-leg,.real-booking .seat-side{min-width:0}
 @media(max-width:700px){.real-payment .tt-methods{display:grid;grid-template-columns:1fr}.real-result .tt-result-actions{display:grid;grid-template-columns:1fr}}
+
+.real-result .tt-result-actions{width:min(100%,850px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.real-result .tt-result-actions:has(> :nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.real-result .tt-ticket-details strong,.real-result .tt-booking-code strong{overflow-wrap:anywhere}
+.real-result .tt-ticket-header{flex-wrap:wrap;gap:12px}
+@media(max-width:700px){.real-result .tt-result-actions,.real-result .tt-result-actions:has(> :nth-child(4)){grid-template-columns:1fr}}

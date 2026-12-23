@@ -38,7 +38,9 @@
 <form method="dialog"><button class="lk-close" aria-label="Đóng">×</button></form>
 <h2 id="detail-title">Chi tiết đơn đặt và vé điện tử</h2>
 <p>{{ $order->MaTraCuu }} · {{ $state }} · {{ $paid }}</p>
+<div class="compact-legs">
 @foreach($journeys as $j)
+<div data-leg-name="{{ $j->ChieuDi === 'Outbound' ? 'Lượt đi' : 'Lượt về' }}">
 @include('portal.order-leg',['trip'=>$j->trip,'direction'=>$j->ChieuDi])
 <p>{{ \App\Support\PlaceLabel::display($j->trip->DiemDi) }} → {{ \App\Support\PlaceLabel::display($j->trip->DiemDen) }}</p>
 @foreach($details->where('MaHanhTrinh',$j->MaHanhTrinh) as $seat)
@@ -47,7 +49,9 @@
 <div data-ticket="{{ $seat->KyHieuVe }}">{{ $seat->KyHieuVe }}</div>
 @else<span>Chưa có vé khả dụng</span>@endif</div>
 @endforeach
+</div>
 @endforeach
+</div>
 @foreach(['TienVe'=>'Tiền vé','Thue'=>'Thuế','PhiBoSung'=>'Phí bổ sung','TienGiam'=>'Ưu đãi','TongTien'=>'Tổng tiền'] as $field=>$label)
 @if($field==='PhiBoSung')
 @foreach(\App\Support\PassengerExtras::breakdown($order) as $serviceName=>$cost)

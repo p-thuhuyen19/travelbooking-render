@@ -44,6 +44,7 @@
                 return name === 'nationality' ? 'Quốc tịch không hợp lệ.' : 'Họ tên chỉ gồm chữ, khoảng trắng, dấu nối và dấu nháy.';
             }
             if (name === 'contact_phone' && !/^(?:0|\+84)[35789][0-9]{8}$/.test(value)) return 'Nhập số di động Việt Nam bắt đầu bằng 0 hoặc +84.';
+            if (name === 'birth_date' && field.max && value > field.max) return 'Hành khách phải đủ 14 tuổi vào ngày khởi hành lượt đi.';
             if (name === 'document') {
                 const kind = field.form.elements.namedItem(field.name.replace('[document]', '[document_type]')).value;
                 if (kind === 'CCCD' && !/^[0-9]{12}$/.test(value)) return 'CCCD phải gồm đúng 12 chữ số.';

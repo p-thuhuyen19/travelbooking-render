@@ -700,10 +700,10 @@
                 <div><b>${esc(t.gio_den)}${t.qua_ngay ? '<sup>+'+Number(t.qua_ngay)+'</sup>' : ''}</b>${esc(placeLabel(t.diem_tra))}</div>
             </div>
             ${detailBlock(t)}
-            <section><h3>Điều kiện vé</h3><p></p></section>
+            <details><summary>Điều kiện vé</summary><p></p></details>
             <footer><div><strong>${t.gia_tu?'Từ ':''}${money(t.gia)}</strong><small>/ người · Đã gồm thuế, phí</small></div>
             <button type="button" class="jp-select">${esc(TC.cfg.chooseBtn)}</button></footer>`;
-        dialog.querySelector('section p').textContent = t.chinh_sach || 'Nhà cung cấp chưa cập nhật chính sách.';
+        dialog.querySelector('details p').textContent = t.chinh_sach || 'Nhà cung cấp chưa cập nhật chính sách.';
         dialog.querySelector('header button').onclick = () => dialog.close();
         dialog.querySelector('.jp-select').onclick = () => {
             const current = S.data.chuyen.find(item => item.id === t.id);
@@ -726,10 +726,7 @@
         if (t.hanh_ly.ky_gui != null) bags.push(`Ký gửi ${t.hanh_ly.ky_gui} kg`);
 
         return '<dl class="tc-details">' +
-            `<div><dt>Mã chuyến</dt><dd>${esc(t.ma)}</dd></div>` +
-            `<div><dt>Phương tiện</dt><dd>${esc(t.pt)} · ${esc(t.kieu)}</dd></div>` +
-            `<div><dt>Nhà cung cấp</dt><dd>${esc(t.ncc)}</dd></div>` +
-            `<div><dt>Khoảng cách</dt><dd>${t.km != null ? t.km.toLocaleString('vi-VN') + ' km' : '—'}</dd></div>` +
+            `<div class="full"><dt>Phương tiện</dt><dd>${esc([t.pt,t.kieu].filter(Boolean).join(' · '))}${t.km ? ' · '+Number(t.km).toLocaleString('vi-VN')+' km' : ''}</dd></div>` +
             `<div><dt>Điểm đi · ${dmy(t.ngay_di)} ${t.gio_di}</dt><dd>${esc(t.dia_chi_don)}</dd></div>` +
             `<div><dt>Điểm đến · ${dmy(t.ngay_den)} ${t.gio_den}</dt><dd>${esc(t.dia_chi_tra)}</dd></div>` +
             `<div class="full"><dt>Hành lý</dt><dd>${esc(bags.join(' · ') || 'Chưa có thông tin')}</dd></div>` +
