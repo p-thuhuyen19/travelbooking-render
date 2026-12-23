@@ -20,14 +20,14 @@
         <h1>Quản lý thanh toán</h1>
         <p>@if(request('dashboard') === 'payment')Dashboard · {{ request('task') === 'processing' ? 'Đang xử lý' : 'Chờ thanh toán' }} · {{ request('from') }} – {{ request('to') }} · <a href="{{ route('admin.payments.index') }}">Xem tất cả</a>@else Theo dõi giao dịch và trạng thái thanh toán của khách hàng.@endif</p>
     </div>
-        <nav id="tabs" aria-label="Dịch vụ"></nav>
+        <nav id="tabs" aria-label="Phương tiện"></nav>
     </header>
-    <section class="payments" data-url="{{ route('admin.payments.update') }}" data-rows="{{ json_encode($rows) }}" data-actions="{{ json_encode($actions) }}">
+    <section class="payments" data-url="{{ route('admin.payments.update') }}" data-rows="{{ json_encode($rows) }}" data-actions="{{ json_encode((request()->user('travel')?->VaiTro === 'Admin' || (request()->attributes->get('moduleGrants', [])['edit'] ?? false)) ? $actions : []) }}">
         <div id="stats"></div>
-        <form id="filters">
-            <label>Tìm giao dịch<input id="query" type="search" maxlength="100" placeholder="Mã giao dịch, mã đặt vé, tên khách..."></label>
-            <label>Dịch vụ<select id="service"></select></label>
-            <label>Ngày thanh toán<select id="date"></select></label>
+        <form id="filters" style="--admin-filter-fields:3">
+            <label>Tìm giao dịch<span class="au-filter-search"><x-icon name="search" :size="16" /><input id="query" type="search" maxlength="100" placeholder="Mã giao dịch, mã đặt vé, tên khách..."></span></label>
+            <div hidden><select id="service" aria-label="Phương tiện"></select></div>
+            <label>Ngày thanh toán<input type="date" id="date"></label>
             <label>Phương thức<select id="method"></select></label>
             <button class="primary admin-filter-action"><i data-lucide="filter"></i>Lọc</button>
             <button type="reset" class="admin-filter-action"><i data-lucide="rotate-ccw"></i>Đặt lại</button>
@@ -53,12 +53,7 @@
     <div class="modal-header"><h2>Chi tiết giao dịch <span id="code"></span></h2><button data-close aria-label="Đóng">×</button></div>
     <dl></dl>
 </dialog>
-<dialog class="modal pay" id="columns">
-    <div class="modal-header"><h2>Cột hiển thị</h2><button data-close aria-label="Đóng">×</button></div>
-    <p><span id="visible"></span> <button id="restore">Khôi phục mặc định</button></p>
-    <div id="choices"></div>
-    <small>Chỉ có thể ẩn hoặc hiện cột thứ hai.</small>
-</dialog>
+
 <dialog class="modal pay" id="download">
     <div class="modal-header"><h2>Xuất danh sách</h2><button data-close aria-label="Đóng">×</button></div>
     <strong>Phạm vi</strong>

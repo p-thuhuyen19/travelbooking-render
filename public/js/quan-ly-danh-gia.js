@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     hideToast();
     document.getElementById(id).showModal();
   }
-  $$("[data-open]").forEach((button) => {
+  $$("[data-open]:not([data-open=columns])").forEach((button) => {
     button.addEventListener("click", () => {
       openModal(button.dataset.open);
     });
@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const labels = [
     "Mã đánh giá",
     "Khách hàng / Nhà cung cấp",
-    "Loại dịch vụ",
+    "Phương tiện",
     "Đánh giá",
     "Nội dung đánh giá",
     "Ngày gửi",
@@ -161,18 +161,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   options("#service", services);
   options("#method", ["Tất cả", "5,0 ★", "4,0 ★", "3,0 ★", "2,0 ★"]);
-  $("#choices").innerHTML = labels
-    .map(
-      (v, i) =>
-        '<label><input type="checkbox" checked ' +
-        (i === 1 ? 'id="booking"' : "disabled") +
-        ">" +
-        v +
-        ([0, 7].includes(i) ? " <small>Cố định</small>" : "") +
-        "</label>",
-    )
-    .join("");
-  const visible = (i) => i !== 1 || $("#booking").checked;
+  const hiddenFields = new Set();
+  const visible = i => !hiddenFields.has(String(i));
+  window.adminColumns('reviews', $('[data-open="columns"]'), labels.slice(0, -1), hiddenFields, draw);
   const btn = (id, value, label, on) =>
     "<button data-" +
     id +
@@ -192,10 +183,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function draw() {
     $("#options").hidden = true;
-    $("#visible").textContent =
-      "Hiển thị " +
-      labels.slice(0, 7).filter((_, i) => visible(i)).length +
-      "/7 cột";
     $("#tabs").innerHTML = services
       .map((v, i) => btn("tab", i, v, i === $("#service").selectedIndex))
       .join("");
@@ -209,7 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
             '"></i>' +
             v +
             "<b>" +
-            rows.filter((r) => !i || group(r) === i).length +
+            rows.filter((r) => (!$("#service").selectedIndex || $("#service").value === r[2].replace("lửa", "hỏa")) && (!i || group(r) === i)).length +
             "</b>",
           i === state,
         ),
@@ -254,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
             r
               .map((v, i) =>
                 visible(i)
-                  ? "<td>" +
+                  ? `<td data-field="${i}">` +
                     (i === 6
                       ? '<span class="badge g' + group(r) + '">' + v + "</span>"
                       : i === 3
@@ -290,9 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
       '" ' +
       (page === 1 ? "disabled" : "") +
       ">‹</button>" +
-      Array.from({ length: max }, (_, i) =>
-        btn("page", i + 1, i + 1, page === i + 1),
-      ).join("") +
+      window.AdminPagination.buttons(page, max, btn) +
       '<button data-page="' +
       (page + 1) +
       '" ' +
@@ -433,11 +418,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (new URLSearchParams(location.search).get("dashboard") === "reviews") return location.assign(location.pathname);
     state = 0;
     setTimeout(() => filter(), 0);
-  };
-  $("#booking").onchange = draw;
-  $("#restore").onclick = () => {
-    $("#booking").checked = true;
-    draw();
   };
   $("#tabs").onclick = (e) => {
     const b = e.target.closest("button");

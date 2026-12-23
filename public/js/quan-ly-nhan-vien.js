@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
     hideToast();
     document.getElementById(id).showModal();
   }
-  $$("[data-open]").forEach((button) => {
+  $$("[data-open]:not([data-open=columns])").forEach((button) => {
     button.addEventListener("click", () => {
       openModal(button.dataset.open);
     });
@@ -215,15 +215,16 @@ document.addEventListener("DOMContentLoaded", () => {
           const group = row.status === "Active" ? 2 : 3;
           return `<td><span class="badge g${group}">${value}</span></td>`;
         }
-        return `<td>${value}</td>`;
+        return `<td data-field="${key}">${value}</td>`;
       }).join("");
       return `<tr data-id="${id}">
         <td><input type="checkbox" aria-label="Chọn ${id}" ${picked.has(row.id) ? "checked" : ""}></td>
         ${cells}
-        <td>
+        <td><div class="staff-row-actions">
           <button type="button" data-eye title="Xem chi tiết" aria-label="Xem ${id}"><i data-lucide="eye"></i></button>
+          <button type="button" data-edit title="Sửa nhân viên" aria-label="Sửa nhân viên ${id}"><i data-lucide="pencil"></i></button>
           <button type="button" data-more title="Thao tác" aria-label="Thao tác ${id}"><i data-lucide="ellipsis"></i></button>
-        </td></tr>`;
+        </div></td></tr>`;
     }).join("") || `<tr><td colspan="${visible.length + 2}" class="empty">
       <b>Không tìm thấy nhân viên phù hợp</b><br>Thử từ khóa khác hoặc đặt lại bộ lọc.
       </td></tr>`;
@@ -239,10 +240,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#range").textContent = `Hiển thị ${start}–${end} / ${list.length} nhân viên`;
     $("#pages").innerHTML = `
       <button type="button" data-page="${page - 1}" ${page === 1 ? "disabled" : ""}>‹</button>
-      ${Array.from({ length: maxPage }, (_, i) => pressedButton("page", i + 1, i + 1, page === i + 1)).join("")}
+      ${window.AdminPagination.buttons(page, maxPage, pressedButton)}
       <button type="button" data-page="${page + 1}" ${page === maxPage ? "disabled" : ""}>›</button>`;
 
-    $("#visible").textContent = `Hiển thị ${visible.length}/${columns.length} cột dữ liệu`;
     renderIcons();
   }
 
@@ -314,7 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#addStaff").addEventListener("click", () => openStaffForm());
 
   $("tbody", host).addEventListener("click", (event) => {
-    const button = event.target.closest("[data-eye], [data-more]");
+    const button = event.target.closest("[data-eye], [data-edit], [data-more]");
     if (!button) return;
     const row = rows.find((item) => item.id === button.closest("tr").dataset.id);
     if (!row) return;
@@ -325,19 +325,14 @@ document.addEventListener("DOMContentLoaded", () => {
         `<dt>${label}</dt><dd>${escapeContent(valueFor(row, key))}</dd>`
       ).join("");
       openModal("details");
+    } else if (button.hasAttribute("data-edit")) {
+      openStaffForm(row);
     } else {
       const unlock = row.status !== "Active";
       $("#toggleStaff").dataset.unlock = String(unlock);
       $("#toggleStaff span").textContent = unlock ? "Mở khóa nhân viên" : "Khóa nhân viên";
       openModal("options");
     }
-  });
-
-  $("#editStaff").addEventListener("click", () => {
-    const row = rows.find((item) => item.id === activeId);
-    if (!row) return;
-    $("#options").close();
-    openStaffForm(row);
   });
 
   $("#toggleStaff").addEventListener("click", () => {
@@ -407,23 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
      08. COT HIEN THI VA XUAT DANH SACH
   ========================================== */
 
-  $("#choices").innerHTML = columns.map(([key, label]) =>
-    `<label><input type="checkbox" value="${key}" checked ${["id", "name"].includes(key) ? "disabled" : ""}>${label}</label>`
-  ).join("");
-
-  $("#choices").addEventListener("change", (event) => {
-    const input = event.target;
-    if (!input.matches("input[type=checkbox]")) return;
-    if (input.checked) hidden.delete(input.value);
-    else hidden.add(input.value);
-    draw();
-  });
-
-  $("#restore").addEventListener("click", () => {
-    hidden.clear();
-    $$("#choices input").forEach((input) => { input.checked = true; });
-    draw();
-  });
+  window.adminColumns('staff', $('[data-open="columns"]'), Object.fromEntries(columns), hidden, draw);
 
   function exportRows() {
     return $("#selected").checked ? rows.filter((row) => picked.has(row.id)) : list;

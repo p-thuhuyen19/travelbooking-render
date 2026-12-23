@@ -25,7 +25,7 @@
         ['code', 'Mã NCC', true],
         ['name', 'Tên nhà cung cấp', false],
         ['phone', 'Liên hệ', false],
-        ['service', 'Loại dịch vụ', false],
+        ['service', 'Phương tiện', false],
         ['location', 'Tỉnh / Thành phố', false],
         ['status', 'Trạng thái', false],
         ['action', 'Thao tác', true],
@@ -85,7 +85,7 @@
     </div>
 
     {{-- TÌM KIẾM VÀ LỌC --}}
-    <form method="GET" action="{{ route('admin.nha-cung-cap.index') }}" class="filter-panel">
+    <form method="GET" action="{{ route('admin.nha-cung-cap.index') }}" class="filter-panel" style="--admin-filter-fields:2">
         @if($hasStatus)
             <input type="hidden" name="status" value="{{ $statusFilter }}">
         @endif
@@ -98,15 +98,7 @@
             </div>
         </div>
 
-        <div class="filter-field">
-            <label for="filterService">Loại dịch vụ</label>
-            <select name="service" id="filterService">
-                <option value="">Tất cả</option>
-                @foreach($serviceNames as $key => $name)
-                    <option value="{{ $key }}" @selected(request('service') == $key)>{{ $name }}</option>
-                @endforeach
-            </select>
-        </div>
+        <input type="hidden" name="service" value="{{ request('service') }}">
 
         <div class="filter-field">
             <label for="filterLocation">Tỉnh / Thành phố</label>
@@ -231,7 +223,7 @@
                         <th data-column="code">Mã NCC</th>
                         <th data-column="name">Tên nhà cung cấp</th>
                         <th data-column="phone">Liên hệ</th>
-                        <th data-column="service">Loại dịch vụ</th>
+                        <th data-column="service">Phương tiện</th>
                         <th data-column="location">Tỉnh / Thành phố</th>
                         <th data-column="status">Trạng thái</th>
                         <th data-column="action">Thao tác</th>
@@ -384,14 +376,14 @@
                         @error('SoDienThoai')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
 
-                    <div class="form-section-title create-only">Dịch vụ &amp; khu vực hoạt động</div>
+                    <div class="form-section-title create-only">Phương tiện &amp; khu vực hoạt động</div>
 
                     <div class="form-group f-service">
-                        <label>Loại dịch vụ <span class="req">*</span></label>
+                        <label>Phương tiện <span class="req">*</span></label>
 
                         <div class="multi-select" id="serviceSelect">
                             <button type="button" class="multi-trigger" onclick="toggleServicePanel()">
-                                <span id="serviceSummary" class="placeholder">Chọn loại dịch vụ</span>
+                                <span id="serviceSummary" class="placeholder">Chọn phương tiện</span>
                                 <x-icon name="chevron-down" :size="14" />
                             </button>
 
@@ -458,7 +450,7 @@
             <div class="detail-content">
                 <div class="detail-row"><span>Tên nhà cung cấp</span><strong id="detailName"></strong></div>
                 <div class="detail-row"><span>Liên hệ</span><strong id="detailPhone"></strong></div>
-                <div class="detail-row"><span>Loại dịch vụ</span><div id="detailService" class="detail-badges"></div></div>
+                <div class="detail-row"><span>Phương tiện</span><div id="detailService" class="detail-badges"></div></div>
                 <div class="detail-row"><span>Tỉnh / Thành phố</span><strong id="detailLocation"></strong></div>
                 <div class="detail-row"><span>Trạng thái</span><div id="detailStatus"></div></div>
             </div>

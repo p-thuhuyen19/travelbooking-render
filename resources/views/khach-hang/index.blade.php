@@ -152,11 +152,11 @@
 
                 {{-- CỘT HIỂN THỊ --}}
                 <div class="popover-wrapper">
-                    <button type="button" class="btn-light" onclick="toggleMenuPanel('columnMenu')">
+                    <button type="button" class="btn-light" data-column-page="customers">
                         <x-icon name="columns" :size="13" /> Cột hiển thị
                     </button>
 
-                    <div class="popover popover-columns" id="columnMenu">
+                    <div class="popover popover-columns" id="columnMenu" hidden>
                         <div class="popover-title">
                             <strong>Cột hiển thị</strong>
                             <button type="button" class="mini-close" onclick="closeAllMenus()" aria-label="Đóng">
@@ -281,9 +281,7 @@
                     <a href="{{ $customers->previousPageUrl() }}" class="page-btn"><x-icon name="chevron-left" :size="13" /></a>
                 @endif
 
-                @foreach($customers->getUrlRange(1, $customers->lastPage()) as $page => $url)
-                    <a href="{{ $url }}" class="page-btn {{ $customers->currentPage() == $page ? 'current' : '' }}">{{ $page }}</a>
-                @endforeach
+                @include('partials.admin-page-links', ['paginator' => $customers]) 
 
                 @if($customers->hasMorePages())
                     <a href="{{ $customers->nextPageUrl() }}" class="page-btn"><x-icon name="chevron-right" :size="13" /></a>

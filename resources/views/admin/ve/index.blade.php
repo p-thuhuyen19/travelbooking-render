@@ -13,7 +13,7 @@
     $cards = ['pending' => ['stat-inactive', 'clock'], 'issued' => ['stat-issued', 'ticket'],
               'used' => ['stat-active', 'check-circle'], 'cancelled' => ['stat-danger', 'x-circle']];
     $badges = ['pending' => 'inactive-badge', 'issued' => 'issued-badge', 'used' => 'active-badge', 'cancelled' => 'danger-badge'];
-    $columns = ['code' => 'Mã vé', 'order' => 'Mã đơn', 'passenger' => 'Hành khách', 'service' => 'Dịch vụ',
+    $columns = ['code' => 'Mã vé', 'order' => 'Mã đơn', 'passenger' => 'Hành khách', 'service' => 'Phương tiện',
                 'trip' => 'Hành trình', 'seat' => 'Ghế', 'time' => 'Khởi hành', 'status' => 'Trạng thái'];
 @endphp
 
@@ -63,8 +63,7 @@
         </div>
         <div class="filter-field">
             <label for="fDate">Ngày khởi hành</label>
-            <input type="{{ request('date') ? 'date' : 'text' }}" id="fDate" class="date-input" name="date" value="{{ request('date') }}" placeholder="Chọn ngày"
-                onfocus="this.type='date'" onclick="try { this.showPicker() } catch (e) {}" onblur="if (!this.value) this.type='text'">
+            <input type="date" id="fDate" name="date" value="{{ request('date') }}">
         </div>
         <div class="filter-field">
             <label for="fSupplier">Nhà cung cấp</label>
@@ -102,8 +101,8 @@
                     </div>
                 </div>
                 <div class="popover-wrapper">
-                    <button type="button" class="btn-light" onclick="toggleMenuPanel('columnMenu')"><x-icon name="columns" :size="13" /> Cột hiển thị</button>
-                    <div class="popover popover-columns" id="columnMenu">
+                    <button type="button" class="btn-light" data-column-page="tickets"><x-icon name="columns" :size="13" /> Cột hiển thị</button>
+                    <div class="popover popover-columns" id="columnMenu" hidden>
                         <div class="popover-summary"><span id="columnSummary">Hiển thị 8 /8 cột</span><button type="button" class="link-button" onclick="resetColumns()">Khôi phục mặc định</button></div>
                         @foreach($columns as $key => $label)
                             <label class="popover-option"><input type="checkbox" checked data-column="{{ $key }}" onchange="toggleColumn(this)" @disabled($key === 'code')><span>{{ $label }}</span></label>
@@ -166,9 +165,7 @@
                 <div class="pagination">
                     @if($tickets->onFirstPage())<span class="page-btn disabled"><x-icon name="chevron-left" :size="13" /></span>
                     @else<a href="{{ $tickets->previousPageUrl() }}" class="page-btn"><x-icon name="chevron-left" :size="13" /></a>@endif
-                    @foreach($tickets->getUrlRange(1, $tickets->lastPage()) as $page => $url)
-                        <a href="{{ $url }}" class="page-btn {{ $tickets->currentPage() == $page ? 'current' : '' }}">{{ $page }}</a>
-                    @endforeach
+                    @include('partials.admin-page-links', ['paginator' => $tickets]) 
                     @if($tickets->hasMorePages())<a href="{{ $tickets->nextPageUrl() }}" class="page-btn"><x-icon name="chevron-right" :size="13" /></a>
                     @else<span class="page-btn disabled"><x-icon name="chevron-right" :size="13" /></span>@endif
                 </div>

@@ -32,7 +32,7 @@
         <form id="filters">
             <label>
                 Tìm nhân viên
-                <input id="query" type="search" maxlength="150" autocomplete="off" placeholder="Mã, họ tên, email...">
+                <span class="au-filter-search"><x-icon name="search" :size="16" /><input id="query" type="search" maxlength="150" autocomplete="off" placeholder="Mã, họ tên, email..."></span>
             </label>
             <label>
                 Vai trò
@@ -86,7 +86,6 @@
         <h2>Thao tác nhân viên</h2>
         <button type="button" data-close aria-label="Đóng">×</button>
     </div>
-    <button type="button" id="editStaff"><i data-lucide="pencil"></i>Chỉnh sửa thông tin</button>
     <button type="button" id="toggleStaff"><i data-lucide="lock"></i><span></span></button>
 </dialog>
 
@@ -136,14 +135,7 @@
     </div>
 </dialog>
 
-<dialog class="modal pay" id="columns">
-    <div class="modal-header">
-        <h2>Cột hiển thị</h2>
-        <button type="button" data-close aria-label="Đóng">×</button>
-    </div>
-    <p><span id="visible"></span><button type="button" id="restore">Khôi phục mặc định</button></p>
-    <div id="choices"></div>
-</dialog>
+
 
 <dialog class="modal pay" id="download">
     <div class="modal-header">

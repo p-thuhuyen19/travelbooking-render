@@ -40,7 +40,7 @@ class QuanLyUuDaiController extends Controller
             $query->where('state',$status);
         }
         $query->orderByDesc('MaUuDai');
-        $columns = ['code'=>'Mã ưu đãi','name'=>'Tên chương trình','service'=>'Loại dịch vụ',
+        $columns = ['code'=>'Mã ưu đãi','name'=>'Tên chương trình','service'=>'Phương tiện',
             'discount'=>'Mức giảm','minimum'=>'Điều kiện','period'=>'Hiệu lực','status'=>'Trạng thái'];
         $money = fn ($value) => number_format($value,0,',','.').' đ';
         $format = function ($row) use ($money,$services,$states) {

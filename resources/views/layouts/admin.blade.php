@@ -8,6 +8,8 @@
     <title>@yield('title', 'Dashboard') · TravelBooking</title>
     <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin-columns.css') }}?v={{ filemtime(public_path('css/admin-columns.css')) }}">
+    <script src="{{ asset('js/admin-columns.js') }}?v={{ filemtime(public_path('js/admin-columns.js')) }}"></script>
     <script>window.TravelCalendarToday = @json(now('Asia/Ho_Chi_Minh')->toDateString());</script>
     <link rel="stylesheet" href="{{ asset('css/admin-site-selects.css') }}?v={{ filemtime(public_path('css/admin-site-selects.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-site-dates.css') }}?v={{ filemtime(public_path('css/admin-site-dates.css')) }}">
@@ -20,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin-components.css') }}?v={{ filemtime(public_path('css/admin-components.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-account.css') }}?v={{ filemtime(public_path('css/admin-account.css')) }}">
 </head>
-<body class="admin-unified" data-plane="{{ asset('images/dashboard/plane.png') }}">
+<body class="admin-unified" data-column-account="{{ auth('travel')->id() }}"  data-plane="{{ asset('images/dashboard/plane.png') }}">
 @php
     $img = asset('images/dashboard');
     $menu = [

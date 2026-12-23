@@ -19,12 +19,12 @@
     <header class="admin-banner"><div>
         <h1>Quản lý đánh giá</h1>
         <p>@if(request('dashboard') === 'reviews')Dashboard · Chờ duyệt · {{ request('from') }} – {{ request('to') }} · <a href="{{ route('admin.reviews.index') }}">Xem tất cả</a>@else Theo dõi phản hồi của khách hàng và kiểm duyệt nội dung đánh giá.@endif</p>
-    <nav id="tabs" aria-label="Dịch vụ"></nav></div></header>
+    <nav id="tabs" aria-label="Phương tiện"></nav></div></header>
     <section class="payments" data-url="{{ route('admin.reviews.update') }}" data-rows="{{ json_encode($rows) }}">
         <div id="stats"></div>
-        <form id="filters">
-            <label>Tìm đánh giá<input id="query" type="search" maxlength="100" autocomplete="off" placeholder="Mã, tên..."></label>
-            <label>Loại dịch vụ<select id="service"></select></label>
+        <form id="filters" style="--admin-filter-fields:2">
+            <label>Tìm đánh giá<span class="au-filter-search"><x-icon name="search" :size="16" /><input id="query" type="search" maxlength="100" autocomplete="off" placeholder="Mã, tên..."></span></label>
+            <div hidden><select id="service" aria-label="Phương tiện"></select></div>
             <label>Số sao<select id="method"></select></label>
             <button class="primary"><i data-lucide="filter"></i>Lọc</button>
             <button type="reset"><i data-lucide="rotate-ccw"></i>Đặt lại</button>
@@ -57,12 +57,7 @@
     <div class="modal-header"><h2>Chi tiết đánh giá <span id="code"></span></h2><button data-close aria-label="Đóng">×</button></div>
     <dl></dl>
 </dialog>
-<dialog class="modal pay" id="columns">
-    <div class="modal-header"><h2>Cột hiển thị</h2><button data-close aria-label="Đóng">×</button></div>
-    <p><span id="visible"></span> <button id="restore">Khôi phục mặc định</button></p>
-    <div id="choices"></div>
-    <small>Chỉ có thể ẩn hoặc hiện cột thứ hai.</small>
-</dialog>
+
 <dialog class="modal pay" id="download">
     <div class="modal-header"><h2>Xuất danh sách</h2><button data-close aria-label="Đóng">×</button></div>
     <strong>Phạm vi</strong>

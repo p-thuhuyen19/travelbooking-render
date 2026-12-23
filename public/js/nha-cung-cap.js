@@ -11,7 +11,7 @@ const COLUMN_LABELS = {
     code: 'Mã NCC',
     name: 'Tên nhà cung cấp',
     phone: 'Liên hệ',
-    service: 'Loại dịch vụ',
+    service: 'Phương tiện',
     location: 'Tỉnh / Thành phố',
     status: 'Trạng thái'
 };
@@ -92,7 +92,7 @@ function updateServiceSummary() {
     const checked = [...form.querySelectorAll('input[name="services[]"]:checked')];
     const text = checked.map(input => serviceLabel(input.value)).join(', ');
 
-    summary.textContent = text || 'Chọn loại dịch vụ';
+    summary.textContent = text || 'Chọn phương tiện';
     summary.classList.toggle('placeholder', !text);
 }
 
@@ -202,10 +202,10 @@ if (supplierForm) {
         if (checkedServices.length === 0) {
             event.preventDefault();
             if (servicesError) {
-                servicesError.textContent = 'Vui lòng chọn ít nhất một loại dịch vụ.';
+                servicesError.textContent = 'Vui lòng chọn ít nhất một phương tiện.';
                 servicesError.style.display = 'block';
             }
-            showToast('Vui lòng chọn ít nhất một loại dịch vụ.', 'error');
+            showToast('Vui lòng chọn ít nhất một phương tiện.', 'error');
             return;
         }
 
@@ -241,7 +241,7 @@ function openDetailModal(button) {
         .split(',')
         .filter(Boolean)
         .map(serviceLabel)
-        .join(', ') || 'Chưa có dịch vụ';
+        .join(', ') || 'Chưa có phương tiện';
 
     const statusContainer = document.getElementById('detailStatus');
     statusContainer.innerHTML = '';
@@ -403,7 +403,7 @@ function getTableConfig() {
             code: 'Mã NCC',
             name: 'Tên nhà cung cấp',
             phone: 'Liên hệ',
-            service: 'Loại dịch vụ',
+            service: 'Phương tiện',
             location: 'Tỉnh / Thành phố',
             status: 'Trạng thái'
         },

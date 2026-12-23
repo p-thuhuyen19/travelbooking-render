@@ -1,7 +1,16 @@
-window.AdminPagination={render(container,current,total,onSelect){
+window.AdminPagination={
+ numbers(current,total){
+  return total<=3 ? Array.from({length:total},(_,i)=>i+1) : [1, Math.max(2,Math.min(current,total-1)), total];
+ },
+ buttons(current,total,makeButton){
+  return window.AdminPagination.numbers(current,total).map((n,i,nums)=>
+   (i && n-nums[i-1]>1 ? '<span aria-hidden="true">…</span>' : '')+makeButton('page',n,n,n===current)
+  ).join('');
+ },
+ render(container,current,total,onSelect){
  container.classList.add('au-page-numbers');
  container.replaceChildren();
- const pages=total<=7?Array.from({length:total},(_,i)=>i+1):[...new Set([1,...[current-1,current,current+1].filter(p=>p>1&&p<total),total])].sort((a,b)=>a-b);
+ const pages=window.AdminPagination.numbers(current,total);
  let previous=0;
  for(const page of pages){
   if(previous&&page-previous>1){const gap=document.createElement('span');gap.textContent='…';gap.setAttribute('aria-hidden','true');container.append(gap);}
@@ -138,5 +147,18 @@ window.addEventListener('load', () => {
  } else if (group === 'reviews' || group === 'payment') {
   const code = (group === 'reviews' ? 'DG-' : 'TT-') + id.padStart(3,'0');
   document.querySelector('tr[data-id="'+code+'"] [data-eye]')?.click();
+ }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+ for(const row of document.querySelectorAll('.rt-summary,.ct-summary,.page-container>.stats-grid,.payments #stats')){
+  const sizeCounts = () => {
+   for(const count of row.querySelectorAll('.rt-stat strong,.ct-stat strong,.stat-card strong,button b')){
+    const length=count.textContent.replace(/[^0-9]/g,'').length;
+    count.style.setProperty('--admin-count-size',(length>=5?16:length===4?18:length===3?20:22)+'px');
+   }
+  };
+  sizeCounts();
+  new MutationObserver(sizeCounts).observe(row,{childList:true,subtree:true,characterData:true});
  }
 });

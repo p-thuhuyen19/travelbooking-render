@@ -18,6 +18,7 @@ class DatDichVuController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
+            'service' => 'nullable|in:all,Bus,Train,Flight',
             'status' => 'nullable|in:pending,confirmed,cancelled',
             'search' => 'nullable|string|max:120',
             'trip' => 'nullable|in:OneWay,RoundTrip',
@@ -26,6 +27,9 @@ class DatDichVuController extends Controller
             'ids.*' => 'integer',
         ]);
         $query = DB::table('DONDATVE as d');
+        if ($request->query('dashboard') !== 'orders' && ($filters['service'] ?? 'all') !== 'all') {
+            $query->where('d.LoaiPhuongTien', $filters['service']);
+        }
         if ($request->query('dashboard') === 'orders') {
             \App\Support\DashboardScope::period($request, $query, 'd.NgayDat', 'd.LoaiPhuongTien');
             if ($request->query('task') === 'confirm') \App\Support\DashboardScope::confirmation($query);
@@ -64,8 +68,8 @@ class DatDichVuController extends Controller
                 'a.TenDiem as pickup', 'b.TenDiem as dropoff', 'c.ThoiGianKhoiHanh')
             ->orderByDesc('d.NgayDat')->orderByDesc('d.MaDon');
 
-        $columns = ['code'=>'Mã đơn','name'=>'Khách hàng','service'=>'Loại dịch vụ','date'=>'Ngày đặt',
-            'route'=>'Dịch vụ / Lộ trình','amount'=>'Tổng tiền','status'=>'Trạng thái'];
+        $columns = ['code'=>'Mã đơn','name'=>'Khách hàng','service'=>'Phương tiện','date'=>'Ngày đặt',
+            'route'=>'Hành trình','amount'=>'Tổng tiền','status'=>'Trạng thái'];
         $format = function ($row) {
             $row->cells = [
                 'code'=>$row->MaTraCuu, 'name'=>$row->TenLienHe,

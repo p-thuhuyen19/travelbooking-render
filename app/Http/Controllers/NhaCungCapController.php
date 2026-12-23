@@ -21,7 +21,7 @@ class NhaCungCapController extends Controller
      * Truy vấn danh sách nhà cung cấp kèm bộ lọc hiện tại.
      * Dùng chung cho trang danh sách và chức năng xuất file.
      */
-    private function filteredQuery(Request $request)
+    private function filteredQuery(Request $request, bool $withStatus = true)
     {
         $serviceQuery = DB::table('DICHVUNHACUNGCAP')
             ->select(
@@ -60,7 +60,7 @@ class NhaCungCapController extends Controller
             $query->where('ncc.MaDiaPhuong', $request->location);
         }
 
-        if ($request->status !== null && $request->status !== '') {
+        if ($withStatus && $request->status !== null && $request->status !== '') {
             $query->where('ncc.HoatDong', $request->status);
         }
 
@@ -85,9 +85,10 @@ class NhaCungCapController extends Controller
         $locations = DB::table('DIAPHUONG')->orderBy('TenDiaPhuong')->get();
 
         // Thống kê
-        $total = DB::table('NHACUNGCAP')->count();
-        $active = DB::table('NHACUNGCAP')->where('HoatDong', 1)->count();
-        $inactive = DB::table('NHACUNGCAP')->where('HoatDong', 0)->count();
+        $summary = $this->filteredQuery($request, false)->reorder();
+        $total = (clone $summary)->count();
+        $active = (clone $summary)->where('ncc.HoatDong', 1)->count();
+        $inactive = (clone $summary)->where('ncc.HoatDong', 0)->count();
 
         // Mã dự kiến hiển thị trong popup "Thêm nhà cung cấp"
         $nextCode = 'NCC-' . str_pad(
@@ -143,8 +144,8 @@ class NhaCungCapController extends Controller
             'TenNhaCungCap.required' => 'Vui lòng nhập tên nhà cung cấp.',
             'SoDienThoai.required' => 'Vui lòng nhập số điện thoại.',
             'MaDiaPhuong.required' => 'Vui lòng chọn tỉnh/thành phố.',
-            'services.required' => 'Vui lòng chọn ít nhất một dịch vụ.',
-            'services.min' => 'Vui lòng chọn ít nhất một dịch vụ.',
+            'services.required' => 'Vui lòng chọn ít nhất một phương tiện.',
+            'services.min' => 'Vui lòng chọn ít nhất một phương tiện.',
         ]);
 
         if ($validator->fails()) {
@@ -227,8 +228,8 @@ class NhaCungCapController extends Controller
             'SoDienThoai.required' => 'Vui lòng nhập số điện thoại.',
             'MaDiaPhuong.required' => 'Vui lòng chọn tỉnh/thành phố.',
             'HoatDong.required' => 'Vui lòng chọn trạng thái.',
-            'services.required' => 'Vui lòng chọn ít nhất một dịch vụ.',
-            'services.min' => 'Vui lòng chọn ít nhất một dịch vụ.',
+            'services.required' => 'Vui lòng chọn ít nhất một phương tiện.',
+            'services.min' => 'Vui lòng chọn ít nhất một phương tiện.',
         ]);
 
         if ($validator->fails()) {
