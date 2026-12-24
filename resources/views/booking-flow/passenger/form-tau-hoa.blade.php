@@ -28,7 +28,7 @@
                 >
         </div>
         <small class="field-error" hidden></small></div>
-<div class="form-group"><label for="passenger-{{ $i }}-2">Ngày sinh (từ 14 tuổi) <span aria-hidden="true">*</span></label><input id="passenger-{{ $i }}-2" name="passengers[{{ $i }}][birth_date]" type="date" required max="{{ \App\Services\BookingService::latestBirthDate($legs[0]['trip']->ThoiGianKhoiHanh) }}" value="{{ $value('passengers.'.$i.'.birth_date') }}"></div>
+<div class="form-group"><label for="passenger-{{ $i }}-2">Ngày sinh <span aria-hidden="true">*</span></label><input id="passenger-{{ $i }}-2" name="passengers[{{ $i }}][birth_date]" type="date" required max="{{ \App\Support\TravelClock::today()->toDateString() }}" value="{{ $value('passengers.'.$i.'.birth_date') }}"></div>
 </div>
 <div class="form-grid two-columns">
 <div class="form-group"><label for="passenger-{{ $i }}-3">Quốc tịch <span aria-hidden="true">*</span></label><div class="input-box"><input id="passenger-{{ $i }}-3" name="passengers[{{ $i }}][nationality]" required maxlength="50" value="{{ $value('passengers.'.$i.'.nationality','Việt Nam') }}"></div></div>

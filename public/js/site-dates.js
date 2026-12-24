@@ -103,7 +103,7 @@
             const {min,max}=limits(source);
             if(text&&(!match||!parse(value))){report('Nhập ngày hợp lệ theo dd/mm/yyyy.');return false;}
             if(!text&&source.required){report('Vui lòng chọn ngày.');return false;}
-            if(value&&(value<min||value>max)){report(value<min?'Ngày phải từ '+display(min)+'.':source.name.endsWith('[birth_date]') && source.closest('[data-passenger-form]') ? 'Hành khách phải đủ 14 tuổi vào ngày khởi hành lượt đi.' : 'Ngày không được sau '+display(max)+'.');return false;}
+            if(value&&(value<min||value>max)){report(value<min?'Ngày phải từ '+display(min)+'.':'Ngày không được sau '+display(max)+'.');return false;}
             choose(value);return true;
         }
         function open() {

@@ -36,12 +36,6 @@ class BookingService
         }, 3);
     }
 
-    public static function latestBirthDate(string $departureUtc): string
-    {
-        return \Carbon\CarbonImmutable::parse($departureUtc, 'UTC')
-            ->setTimezone('Asia/Ho_Chi_Minh')->subYearsNoOverflow(14)->toDateString();
-    }
-
     /** Kiểm tra mã ưu đãi và tính số tiền giảm. Nút Áp dụng xem trước bằng hàm này, lúc tạo đơn tính lại có khóa dòng. */
     public function discount(string $code, string $service, int $subtotal, ?int $accountId, bool $lock = false): array
     {
@@ -90,15 +84,6 @@ class BookingService
             if ($bus) {
                 // Each seat needs a passenger link, even for contact-only bookings.
                 $data['passengers'] = array_fill(0, count($data['seats']), ['name' => $data['contact_name']]);
-            } else {
-                $cutoff = self::latestBirthDate($trips[$tripIds[0]]->ThoiGianKhoiHanh);
-                $errors = [];
-                foreach ($data['passengers'] as $index => $person) {
-                    if ($person['birth_date'] > $cutoff) {
-                        $errors["passengers.$index.birth_date"] = 'Hành khách phải đủ 14 tuổi vào ngày khởi hành lượt đi.';
-                    }
-                }
-                if ($errors) throw ValidationException::withMessages($errors);
             }
             $selected = []; $fare = 0; $extra = 0;
             foreach ($tripIds as $index=>$id) {

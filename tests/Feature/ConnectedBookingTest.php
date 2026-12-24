@@ -40,9 +40,11 @@ class ConnectedBookingTest extends TestCase
         $bad = $data;
         $bad['passengers'][0]['document'] = 'BAD123';
         $this->post(route('dien-thong-tin.store',$slug),$bad)->assertSessionHasErrors('passengers.0.document');
-        $young = $data;
-        $young['passengers'][0]['birth_date'] = now()->subYears(13)->toDateString();
-        $this->post(route('dien-thong-tin.store',$slug),$young)->assertSessionHasErrors('passengers.0.birth_date');
+        $unborn = $data;
+        $unborn['passengers'][0]['birth_date'] = now()->addDays(2)->toDateString();
+        $this->post(route('dien-thong-tin.store',$slug),$unborn)->assertSessionHasErrors('passengers.0.birth_date');
+        // Trẻ em cũng đặt vé được.
+        $data['passengers'][0]['birth_date'] = now()->subYears(5)->toDateString();
         $bad['passengers'][0]['document'] = $bad['passengers'][1]['document'];
         $this->post(route('dien-thong-tin.store',$slug),$bad)->assertSessionHasErrors('passengers.1.document');
         $this->post(route('dien-thong-tin.store',$slug),$data)->assertSessionHasNoErrors();
