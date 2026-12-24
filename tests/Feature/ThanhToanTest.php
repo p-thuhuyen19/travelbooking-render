@@ -31,7 +31,7 @@ class ThanhToanTest extends TestCase
     private function payload(array $attempt, string $method = 'card', string $status = 'Success'): array
     {
         return ['token' => $attempt['token'], 'phuong_thuc' => $method, 'dong_y' => '1', 'otp_demo' => '123456',
-            'ket_qua_mo_phong' => $status] + ($method === 'wallet' ? ['vi_demo' => 'zalopay'] : []);
+            'ket_qua_mo_phong' => $status] + ($method === 'wallet' ? ['vi_demo' => 'vnpay'] : []);
     }
 
     #[DataProvider('journeys')]
@@ -49,7 +49,7 @@ class ThanhToanTest extends TestCase
         $this->get('/thanh-toan/ket-qua/'.$attempt['ma'])->assertOk()->assertViewHas('tongTien', $total);
         $this->get('/thanh-toan/don/'.$attempt['ma'])->assertOk()->assertSee('Nguyễn Thanh An');
         $this->get('/thanh-toan/tra-cuu?ma='.$attempt['ma'])->assertRedirect(route('thanh-toan.don', $attempt['ma']));
-        if ($method === 'wallet') $this->assertSame('ZaloPay', session('ket_qua_demo.'.$attempt['ma'].'.phuongThuc'));
+        if ($method === 'wallet') $this->assertSame('VNPay', session('ket_qua_demo.'.$attempt['ma'].'.phuongThuc'));
     }
 
     public function test_seat_categories_replace_fees_and_round_trip_adds_each_leg(): void

@@ -145,7 +145,7 @@
             } else {
                 const bank = method.value === 'bank';
                 const wallet = form.querySelector('[name="vi_demo"]:checked');
-                const labels = {momo:'MoMo', zalopay:'ZaloPay', vnpay:'VNPay'};
+                const labels = {momo:'MoMo', vnpay:'VNPay'};
                 const label = labels[wallet?.value] || 'MoMo';
                 $('qr-title').textContent = bank ? 'Chuyển khoản qua VietQR' : 'Thanh toán qua ví ' + label;
                 $('qr-instruction').textContent = bank ? 'Dùng ứng dụng ngân hàng để quét mã' : 'Quét mã bằng ứng dụng ' + label;

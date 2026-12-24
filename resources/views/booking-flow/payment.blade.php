@@ -56,7 +56,7 @@
                             <label class="tt-wallet-option"><input type="radio" name="vi_demo" value="{{ $code }}" @checked(old('vi_demo', 'momo') === $code)><x-payment-icon name="wallet"/>{{ $label }}</label>
                         @endforeach
                     </div>
-                    <p class="tt-verification">{{ $cong ? implode(' và ', $cong).' dùng cổng thanh toán thử nghiệm. '.implode(' và ', array_diff(\App\Support\DatVeDemo::WALLETS, $cong)).' là mô phỏng, không trừ tiền.' : 'QR mô phỏng sẽ xuất hiện khi bạn nhấn Thanh toán. Không trừ tiền.' }}</p>
+                    <p class="tt-verification">{{ $cong ? implode(' và ', $cong).' dùng cổng thanh toán thử nghiệm, không trừ tiền thật.'.(($moPhong = array_diff(\App\Support\DatVeDemo::WALLETS, $cong)) ? ' '.implode(' và ', $moPhong).' là mô phỏng.' : '') : 'QR mô phỏng sẽ xuất hiện khi bạn nhấn Thanh toán. Không trừ tiền.' }}</p>
                 </div>
                 <div class="tt-method-content" data-panel="bank" id="panel-bank" hidden>
                     <h3>{{ !config('services.sepay.key') && config('services.vnpay.hash_secret') ? 'Thanh toán qua ngân hàng (VNPay)' : 'Chuyển khoản qua VietQR' }}</h3>

@@ -47,7 +47,7 @@ class VnpayPaymentTest extends TestCase
     public function test_wallet_and_bank_redirect_with_valid_signature(): void
     {
         $this->get("/dat-ve/thanh-toan/$this->id")->assertOk()->assertSee('data-vnpay="1"', false)->assertSee('data-bank="1"', false)->assertSee('data-momo="0"', false)->assertSee('Thẻ ATM nội địa')->assertDontSee('id="card-number"', false)
-            ->assertSee('VNPay dùng cổng thanh toán thử nghiệm. Ví MoMo và ZaloPay là mô phỏng');
+            ->assertSee('VNPay dùng cổng thanh toán thử nghiệm, không trừ tiền thật. Ví MoMo là mô phỏng.')->assertDontSee('ZaloPay');
         foreach ([[['phuong_thuc' => 'card', 'loai_the' => 'noi-dia'], 'VNBANK'], [['phuong_thuc' => 'card', 'loai_the' => 'quoc-te'], 'INTCARD'], [['phuong_thuc' => 'wallet', 'vi_demo' => 'vnpay'], null], [['phuong_thuc' => 'bank'], 'VNBANK']] as [$input, $bank]) {
             $url = $this->post("/dat-ve/thanh-toan/$this->id", $input + ['dong_y' => 1])->assertRedirect()->headers->get('Location');
             $this->assertStringStartsWith('https://vnpay.test/pay?', $url);

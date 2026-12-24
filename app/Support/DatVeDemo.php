@@ -8,7 +8,7 @@ class DatVeDemo
 {
     public const SERVICES = ['may-bay', 'xe-khach', 'tau-hoa'];
     public const METHODS = ['card' => 'Thẻ ngân hàng', 'wallet' => 'Ví điện tử', 'bank' => 'Chuyển khoản'];
-    public const WALLETS = ['momo' => 'Ví MoMo', 'zalopay' => 'ZaloPay', 'vnpay' => 'VNPay'];
+    public const WALLETS = ['momo' => 'Ví MoMo', 'vnpay' => 'VNPay'];
 
     public static function selection(Request $request, string $type): ?array
     {

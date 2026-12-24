@@ -354,6 +354,7 @@ class DatabaseBookingController extends Controller
         $this->order($request, $id);
         $request->merge(['method'=>$request->input('method')??(['card'=>'Card','wallet'=>'EWallet','bank'=>'BankTransfer'][$request->input('phuong_thuc','')]??null),'agree'=>$request->input('agree',$request->input('dong_y'))]);
         $rules=['method'=>'required|in:Card,BankTransfer,EWallet','agree'=>'accepted'];
+        if($request->input('phuong_thuc')==='wallet')$rules['vi_demo']=['nullable',\Illuminate\Validation\Rule::in(array_keys(\App\Support\DatVeDemo::WALLETS))];
         // Có VNPay thì thẻ nhập ở trang VNPay, web không nhận số thẻ hay OTP.
         if($request->input('phuong_thuc')==='card' && !config('services.vnpay.hash_secret'))$rules['otp_demo']='required|in:123456';
         $data = $request->validate($rules);
