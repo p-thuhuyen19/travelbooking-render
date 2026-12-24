@@ -296,7 +296,8 @@ class DatabaseBookingController extends Controller
         $names=['may-bay'=>['Máy bay','plane'],'xe-khach'=>['Xe khách','bus'],'tau-hoa'=>['Tàu hỏa','train']];
         $legs=$this->ticketLegs($journeys);
         $ve=['tieuDe'=>'Thanh toán vé '.mb_strtolower($names[$dichVu][0]),'icon'=>$names[$dichVu][1],'chinhSach'=>'Điều kiện đặt vé','luot'=>$legs,
-            'chiTietGia'=>['Tiền vé'=>(int)$order->TienVe,'Thuế'=>(int)$order->Thue,...\App\Support\PassengerExtras::breakdown($order),'Ưu đãi'=>-(int)$order->TienGiam],
+            // Ba dòng đầu luôn hiện như thiết kế; phụ thu, hành lý, ưu đãi chỉ hiện khi có tiền.
+            'chiTietGia'=>['Giá vé'=>(int)$order->TienVe,'Thuế và phí'=>(int)$order->Thue,'Phí dịch vụ'=>0,...array_filter([...\App\Support\PassengerExtras::breakdown($order),'Ưu đãi'=>-(int)$order->TienGiam])],
             'tongTien'=>(int)$order->TongTien,'chonUrl'=>route('booking.show',$id)];
         $expiresAt=$expires?CarbonImmutable::parse($expires,'UTC')->timestamp:time();$maDatCho=$order->MaTraCuu;$token=(string)$id;
         return view('booking-flow.payment', compact('order','journeys','expires','ve','dichVu','expiresAt','maDatCho','token') + ['editable'=>(bool)$this->editing($request, $id)]);

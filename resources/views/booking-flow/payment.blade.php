@@ -66,18 +66,18 @@
             </section>
             <section class="tt-safety"><x-payment-icon name="shield"/><div><h3>Thanh toán an toàn</h3><ul><li>Thông tin thanh toán cần được bảo vệ.</li><li>Không chia sẻ mã OTP, mật khẩu ngân hàng hoặc mã CVV cho bất kỳ ai.</li></ul></div></section>
         </div>
-        <aside class="tt-panel tt-summary">
-            <h2 class="tt-section-title">Kiểm tra đơn đặt vé</h2>
-            <div class="pay-reference"><span>Mã đặt chỗ</span><strong>{{ $order->MaTraCuu }}</strong></div>
+        <aside class="tt-panel tt-summary" aria-label="Kiểm tra đơn đặt vé">
             @include('thanh-toan.partials.summary')
-            @if($editable)<div class="pay-edit"><button type="submit" form="edit-order" name="to" value="info">Sửa thông tin</button><button type="submit" form="edit-order" name="to" value="seats">Đổi ghế</button></div>
-            <a class="tt-edit-link" href="{{ route('booking.show',['id'=>$order->MaDon,'review'=>1]) }}">Xem hoặc hủy đơn</a>@endif
             <div class="tt-agreement"><input type="checkbox" name="dong_y" value="1" id="agree" @checked(old('dong_y')) aria-describedby="agreement-error"><div><label for="agree">Tôi đã đọc và đồng ý</label> <button type="button" data-open-dialog="terms-dialog">Điều kiện đặt vé</button> và <button type="button" data-open-dialog="privacy-dialog">Chính sách bảo mật.</button></div></div>
             <p class="tt-field-error" id="agreement-error" role="alert" hidden></p>
             <button type="submit" class="tt-pay-button" id="pay-button">Thanh toán {{ $money($ve['tongTien']) }}</button>
             <p class="tt-payment-reminder">Chỉ thanh toán sau khi kiểm tra đúng thông tin và số tiền.</p>
             <p class="tt-session-note" id="payment-expiry" role="status"></p>
             <a class="tt-edit-link" id="payment-renew" href="{{ route('booking.payment',$order->MaDon) }}" hidden>Kiểm tra và tải lại phiên thanh toán</a>
+            <div class="pay-more">
+                <span>Mã đặt chỗ <strong>{{ $order->MaTraCuu }}</strong></span>
+                @if($editable)<span class="pay-links"><button type="submit" form="edit-order" name="to" value="info">Sửa thông tin</button><button type="submit" form="edit-order" name="to" value="seats">Đổi ghế</button><a href="{{ route('booking.show',['id'=>$order->MaDon,'review'=>1]) }}">Xem hoặc hủy đơn</a></span>@endif
+            </div>
         </aside>
     </form>
     @if($editable)<form id="edit-order" method="POST" action="{{ route('booking.payment.edit',$order->MaDon) }}">@csrf</form>@endif

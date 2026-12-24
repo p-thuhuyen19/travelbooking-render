@@ -2,10 +2,10 @@
 <div class="tt-summary-heading">@if($ve['icon'] !== 'bus')<x-payment-icon :name="$ve['icon']"/>@endif<span>Hành trình của bạn</span></div>
 @foreach($ve['luot'] as $leg)
     <div class="tt-summary-leg">
-        <h2>{{ $leg['ten'] }}{{ $dichVu === 'may-bay' ? ' · '.$leg['soHieu'] : '' }}</h2>
+        <h2>{{ $leg['ten'] }}{{ $dichVu === 'may-bay' ? ' · '.preg_replace('/^SMP-(.+)-\d{8}$/', '$1', $leg['soHieu']) : '' }}</h2>
         @if(count($ve['luot']) > 1)<p class="tt-leg-label">{{ $leg['nhan'] }}</p>@endif
         <p class="tt-route">{{ \App\Support\PlaceLabel::display($leg['tu']) }} → {{ \App\Support\PlaceLabel::display($leg['den']) }}</p>
-        <div class="tt-date"><x-payment-icon name="calendar-small"/>{{ $leg['ngayHienThi'] }} · {{ $leg['gioDi'] }} – {{ $leg['gioDen'] }}</div>
+        <div class="tt-date"><x-payment-icon name="calendar-small"/>{{ $leg['ngayHienThi'] }} · {{ $leg['gioDi'] }} → {{ $leg['gioDen'] }}</div>
         <div class="tt-seat"><x-payment-icon name="seat"/>{{ $leg['thongTinGhe'] }} · {{ $leg['loaiGhe'] ?? $leg['hang'] }}</div>
     </div>
 @endforeach

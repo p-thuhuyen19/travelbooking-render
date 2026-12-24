@@ -93,7 +93,7 @@ class ConnectedBookingTest extends TestCase
         $this->assertCount(2,$documents);
         if ($enum==='Bus') $this->assertNull($documents[0]);
         else $this->assertSame('000000000001',\Illuminate\Support\Facades\Crypt::decryptString($documents[0]));
-        $this->get(route('booking.payment',$id))->assertOk()->assertSee('Kiểm tra đơn đặt vé');
+        $this->get(route('booking.payment',$id))->assertOk()->assertSee('Kiểm tra đơn đặt vé')->assertSee('Thuế và phí');
         $this->post(route('dien-thong-tin.store',$slug),$data)->assertRedirect(route('booking.payment',$id));
         $this->assertEquals(1,DB::table('DONDATVE')->where('EmailLienHe','flow@example.test')->count());
         $this->get(route('chon-ghe.index',['phuongTien'=>$slug]+$params))->assertRedirect(route('booking.payment',$id));
