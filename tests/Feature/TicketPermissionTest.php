@@ -59,7 +59,7 @@ class TicketPermissionTest extends TestCase
         $calls = [
             'create' => fn () => $staff->post(route('admin.ve.issue', 999999)),
             'delete' => fn () => $staff->post(route('admin.ve.cancel', 999999)),
-            'edit' => fn () => $staff->postJson(route('admin.ve.check'), ['code' => 'khong-co-that']),
+            'edit' => fn () => $staff->post(route('admin.ve.send', 999999)),
         ];
         foreach ($calls as $needed => $call) {
             $this->grant('support', 'tickets', array_values(array_diff(['view', 'create', 'edit', 'delete'], [$needed])));
@@ -68,7 +68,11 @@ class TicketPermissionTest extends TestCase
             $this->assertNotSame(403, $call()->status(), $needed);
         }
         $this->grant('support', 'tickets', ['view', 'create', 'delete']);
-        $staff->post(route('admin.ve.send', 999999))->assertForbidden();
+        // Soát vé chỉ cần quyền Xem; không có quyền Xem thì không vào được.
+        $this->grant('support', 'tickets', ['view']);
+        $staff->postJson(route('admin.ve.check'), ['code' => 'khong-co-that'])->assertOk();
+        $this->grant('support', 'tickets', []);
+        $staff->postJson(route('admin.ve.check'), ['code' => 'khong-co-that'])->assertForbidden();
     }
 
     public function test_admin_pages_receive_the_exact_grants_of_the_role(): void

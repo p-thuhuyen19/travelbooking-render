@@ -69,10 +69,12 @@ class AdminAccess
         abort_unless(self::canOpen($route,$grants),403);
         $module = self::module($route);
         $request->attributes->set('moduleGrants',$grants[$module]);
+        // Soát vé là việc hằng ngày của nhân viên: chỉ cần quyền Xem trang vé, đã kiểm tra ở trên.
+        if ($route === 'admin.ve.check') return $next($request);
         if (!$request->isMethodSafe() && !in_array($module,['routes','trips'],true)) {
             $action = match (true) {
                 $request->isMethod('DELETE'), $module==='reviews' && $request->input('action')==='delete',
-                // Vé: hủy = Xóa, phát hành = Thêm, soát vé và gửi lại email = Sửa.
+                // Vé: hủy = Xóa, phát hành = Thêm, gửi lại email = Sửa.
                 $route==='admin.ve.cancel',
                 // Đặt dịch vụ: hủy đơn = Xóa, xác nhận đơn = Sửa.
                 $module==='bookings' && $request->input('action')==='cancel',

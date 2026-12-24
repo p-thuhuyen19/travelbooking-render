@@ -145,7 +145,7 @@
         <button type="button" class="close-btn" data-close aria-label="Đóng"><i data-lucide="x"></i></button>
     </div>
     <p>Quản trị viên có toàn quyền. Vai trò được Sửa ở Quản lý phân quyền có thể tự cấp thêm quyền cho mình, nên chỉ cấp cho người tin cậy.</p>
-    <p class="permission-modal-note">Thêm, Sửa và Xóa yêu cầu quyền Xem. Nhập từ Excel, phát hành vé tính là Thêm. Tạm ngưng, xác nhận, duyệt, soát vé tính là Sửa. Hủy đơn, hủy vé, khóa nhân viên tính là Xóa. Nút nào vai trò không có quyền sẽ bị làm xám; dấu — là trang không có chức năng đó.</p>
+    <p class="permission-modal-note">Thêm, Sửa và Xóa yêu cầu quyền Xem. Nhập từ Excel, phát hành vé tính là Thêm. Tạm ngưng, xác nhận, duyệt, gửi lại vé tính là Sửa. Soát vé chỉ cần quyền Xem trang Quản lý vé. Hủy đơn, hủy vé, khóa nhân viên tính là Xóa. Nút nào vai trò không có quyền sẽ bị làm xám; dấu — là trang không có chức năng đó.</p>
     <div class="modal-actions"><button type="button" class="outline-btn" data-close>Đóng</button></div>
 </dialog>
 

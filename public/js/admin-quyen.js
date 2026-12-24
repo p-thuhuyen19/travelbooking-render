@@ -21,7 +21,7 @@
         offers: [['create', `#newOffer,${IMPORT}`], ['edit', '#offerTable [data-edit],#offerTable [data-actions]']],
         bookings: [['edit', '.order-actions [value="confirm"]'], ['delete', '.order-actions [value="cancel"]'],
             ['edit|delete', '#orderTable [data-actions]']],
-        tickets: [['create', `[onclick*="'phat-hanh'"]`], ['edit', `[onclick*="'gui-email'"],.ticket-scan,#start,#manual button`],
+        tickets: [['create', `[onclick*="'phat-hanh'"]`], ['edit', `[onclick*="'gui-email'"]`],
             ['delete', `[onclick*="'huy'"]`]],
         reviews: [['edit', '#approve,#hide,[data-action="approve"],[data-action="hide"]'],
             ['delete', '[data-action="delete"]'], ['edit|delete', '[data-more]']],
