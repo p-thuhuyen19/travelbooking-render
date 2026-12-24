@@ -283,9 +283,9 @@
 /* Khung đơn đặt ở trang thanh toán, theo Figma: hành trình, vạch ngăn, ghế, giá, tổng tiền, đồng ý, nút trả tiền. */
 .real-payment .tt-summary .tt-date{margin-bottom:0;padding-bottom:24px;border-bottom:1px solid #e3ebef}
 .real-payment .tt-summary .tt-seat{margin-top:12px;border-radius:7px}
-.real-payment .tt-summary>.tt-payment-reminder{margin:12px 0 0;font-size:11.5px;letter-spacing:-.1px}
-.real-payment .tt-summary .tt-agreement{gap:7px;margin-top:16px;font-size:12px;letter-spacing:-.15px}
-.real-payment .tt-summary .tt-agreement button{font-size:inherit;font-weight:400;letter-spacing:inherit}
+.real-payment .tt-summary>.tt-payment-reminder{margin:12px 0 0;font-size:12px}
+.real-payment .tt-summary .tt-agreement{gap:7px;margin-top:16px;font-size:12.5px}
+.real-payment .tt-summary .tt-agreement button{font-size:inherit;font-weight:400}
 .real-payment .pay-more{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #e3ebef;color:#526b7c;font-size:12.5px}
 .real-payment .pay-more strong{color:#15394b;overflow-wrap:anywhere}
 .real-payment .pay-links{display:flex;flex-wrap:wrap;gap:6px 14px}
