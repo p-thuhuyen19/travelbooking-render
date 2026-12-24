@@ -111,7 +111,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const saveButton = $("#savePermissions");
   const notice = $("#permissionNotice");
 
-  let currentRole = "admin";
+  // Tải lại trang vẫn ở đúng vai trò đang xem.
+  const opened = location.hash.slice(1);
+  let currentRole = Object.hasOwn(roles, opened) ? opened : "admin";
+  let saveTimer = null;
   let busy = false;
 
   const defaults = JSON.parse(host.dataset.defaults);
@@ -136,11 +139,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     notice.textContent = !editable
       ? "Quản trị viên có toàn quyền và không thể bị thu hồi quyền tại đây."
-      : dirty ? "Có thay đổi chưa lưu" : "";
+      : busy ? "Đang lưu…"
+      : dirty ? (saveTimer ? "Đang lưu…" : "Có thay đổi chưa lưu") : "Đã lưu. Tích hoặc bỏ tích là có hiệu lực ngay.";
   }
 
   function renderMatrix() {
     $("#permissionTitle").textContent = "Quyền của vai trò " + roles[currentRole].label;
+    history.replaceState(null, "", "#" + currentRole);
     $$("[data-role]", host).forEach((button) => {
       const selected = button.dataset.role === currentRole;
       button.setAttribute("aria-pressed", String(selected));
@@ -155,8 +160,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Chọn vai trò và xem danh sách là hai thao tác độc lập.
   $$("[data-role]", host).forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       if (busy || button.dataset.role === currentRole) return;
+      if (saveTimer) await save();
       if (isDirty()) {
         pendingRole = button.dataset.role;
         openModal("unsavedPermissionModal");
@@ -188,12 +194,17 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (input.checked) {
         view.checked = true;
       }
+      // Lưu ngay, gộp các lần tích liên tiếp vào một lượt.
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 500);
       updateButtons();
     });
   });
 
   resetButton.addEventListener("click", () => {
     if (busy || currentRole === "admin") return;
+    clearTimeout(saveTimer);
+    saveTimer = null;
     inputs.forEach(input => { input.checked = defaultChecked(input); });
     updateButtons();
     showToast(isDirty() ? "Đã khôi phục quyền mặc định. Hãy lưu để áp dụng." : "Đã trở về quyền mặc định.");
@@ -210,9 +221,15 @@ document.addEventListener("DOMContentLoaded", () => {
     openModal("savePermissionModal");
   });
 
-  $("#confirmSavePermissions").addEventListener("click", async () => {
-    if (busy || currentRole === "admin" || !isDirty()) return;
+  $("#confirmSavePermissions").addEventListener("click", () => {
     $("#savePermissionModal").close();
+    save();
+  });
+
+  async function save() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if (busy || currentRole === "admin" || !isDirty()) return updateButtons();
     const role = currentRole;
     const permissions = {};
     inputs.forEach((input) => {
@@ -236,14 +253,14 @@ document.addEventListener("DOMContentLoaded", () => {
       versions[role] = result.version;
       matrix[role] = result.permissions;
       renderMatrix();
-      showToast("Đã lưu thay đổi phân quyền.");
+      showToast("Đã lưu quyền của vai trò " + roles[role].label + ".");
     } catch (error) {
       showToast(error.message, true);
     } finally {
       busy = false;
       updateButtons();
     }
-  });
+  }
 
   /* ==========================================
      07. XEM NHÂN VIÊN THEO VAI TRÒ
