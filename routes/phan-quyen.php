@@ -3,7 +3,6 @@
 use App\Http\Controllers\PhanQuyenController;
 use App\Http\Middleware\TravelPermission;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')
@@ -16,10 +15,7 @@ Route::prefix('admin')
             'phan-quyen/dang-xuat',
             function (Request $request) {
 
-                Auth::guard('travel')->logout();
-
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+                \App\Support\SignIn::out($request, 'travel');
 
                 return redirect()
                     ->route('login');

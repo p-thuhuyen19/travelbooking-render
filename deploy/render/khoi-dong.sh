@@ -11,7 +11,7 @@ gia_tri() { if [ -n "${!1:-}" ]; then echo "${!1}"; elif [ -f .env ]; then sed -
 [ -n "$(gia_tri APP_KEY)" ] || { echo 'Thiếu APP_KEY. Dán nội dung file .env vào mục Environment trên Render.' >&2; exit 1; }
 
 # Các giá trị trong .env trên máy không dùng được ở đây nên ghi đè.
-export APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr TRAVEL_DEMO_ON_SERVER=true
+export KEEP_LOGIN=true APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr TRAVEL_DEMO_ON_SERVER=true
 export SESSION_DRIVER=file CACHE_STORE=file QUEUE_CONNECTION=sync SESSION_DOMAIN=null
 export APP_URL="${RENDER_EXTERNAL_URL:-http://localhost:$PORT}"
 export GOOGLE_REDIRECT_URI="$APP_URL/auth/google/callback" FACEBOOK_REDIRECT_URI="$APP_URL/auth/facebook/callback" MOMO_IPN_URL="$APP_URL/api/momo/ipn"
@@ -26,6 +26,12 @@ case "$(gia_tri MAIL_PORT)" in 25|465|587)
 esac
 
 bat_database
+# Database quay về ban đầu sau mỗi lần khởi động. Đặt lại đúng mã ghi nhớ cũ (suy ra từ APP_KEY)
+# để người đang đăng nhập không bị đăng xuất.
+KHOA="$(gia_tri APP_KEY)"
+mariadb "$DB_DATABASE" <<SQL
+UPDATE TAIKHOAN SET remember_token = LEFT(SHA2(CONCAT('ghi-nho:', '${KHOA//\'/}', ':', MaTaiKhoan), 512), 60) WHERE remember_token IS NULL;
+SQL
 runuser -u www-data -- php artisan config:cache
 runuser -u www-data -- php artisan view:cache
 

@@ -102,7 +102,7 @@ class ConnectedBookingTest extends TestCase
         $order=DB::table('DONDATVE')->where('MaDon',$id)->first();$this->assertSame('Confirmed',$order->TrangThai);
         $this->assertEquals(1,DB::table('THANHTOAN')->where('MaDon',$id)->count());
         $this->assertSame('Card',DB::table('THANHTOAN')->where('MaDon',$id)->value('PhuongThuc'));
-        $this->get('/don-cua-toi')->assertRedirect(route('booking.lookup'));
+        $this->get('/don-cua-toi')->assertRedirect(route('login'));
         $this->post(route('booking.find'), [
             'ma' => $order->MaTraCuu,
             'contact' => $data['contact_email'],

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\SocialAccountService;
+use App\Support\SignIn;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,7 +65,7 @@ class SocialLoginController extends Controller
             );
 
             // Đăng nhập bằng session Laravel.
-            Auth::login($account);
+            Auth::login($account, SignIn::remember($request));
 
             // Xóa thông tin đăng ký mạng xã hội tạm nếu có.
             $request->session()->forget('social_registration');
@@ -140,7 +141,7 @@ class SocialLoginController extends Controller
             );
 
             // Đăng nhập bằng session Laravel.
-            Auth::login($account);
+            Auth::login($account, SignIn::remember($request));
 
             // Đổi session ID sau khi đăng nhập.
             $request->session()->regenerate();

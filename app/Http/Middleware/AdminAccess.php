@@ -61,9 +61,7 @@ class AdminAccess
                     return redirect()->route((str_starts_with($prefix,'transport-') ? '' : 'admin.').$prefix.'.index');
                 }
             }
-            auth('travel')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            \App\Support\SignIn::out($request, 'travel');
             return redirect()->route('login')->withErrors(['identity'=>'Chưa được cấp quyền xem trang quản lý.']);
         }
         abort_unless(self::canOpen($route,$grants),403);

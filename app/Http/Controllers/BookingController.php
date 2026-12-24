@@ -130,7 +130,8 @@ class BookingController extends Controller
 
     public function mine(Request $request, BookingService $service, Catalog $catalog)
     {
-        if (!$request->user()) return redirect()->route('booking.lookup');
+        // Chưa đăng nhập (hoặc phiên đã hết) thì đăng nhập xong quay lại đúng trang này.
+        if (!$request->user()) return redirect()->guest(route('login'));
         $service->expire();
         $request->validate(['ma'=>'nullable|string|max:30','state'=>'nullable|in:waiting,active,done,closed']);
         $groups = ['waiting'=>['PendingConfirmation'],'active'=>['Confirmed'],'done'=>['Completed'],'closed'=>['Cancelled','Expired']];

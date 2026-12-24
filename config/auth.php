@@ -35,6 +35,9 @@ return [
     |
     */
 
+    // Bản deploy mất phiên mỗi lần khởi động lại, nên luôn ghi nhớ đăng nhập bằng cookie.
+    'keep_login' => (bool) env('KEEP_LOGIN', false),
+
     'guards' => [
         'travel' => ['driver'=>'session','provider'=>'travel_accounts'],
         'web' => [
