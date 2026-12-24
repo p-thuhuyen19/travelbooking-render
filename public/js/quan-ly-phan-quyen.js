@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const defaults = JSON.parse(host.dataset.defaults);
   function defaultChecked(input) {
-    return input.dataset.action === "view" && defaults[currentRole].includes(input.dataset.function);
+    return Boolean(defaults[currentRole]?.[input.dataset.function]?.includes(input.dataset.action));
   }
 
   function isDirty() {

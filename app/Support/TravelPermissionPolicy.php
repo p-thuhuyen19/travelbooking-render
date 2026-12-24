@@ -10,7 +10,21 @@ final class TravelPermissionPolicy
         'accounting' => 'Kế toán',
     ];
 
-    public const DEFAULT_VIEWS = ['operations'=>['routes','trips','suppliers'],'support'=>['bookings','tickets','reviews'],'accounting'=>['payments']];
+    /** Quyền mặc định của từng vai trò: dùng khi cài mới và khi bấm Đặt lại. */
+    public const DEFAULTS = [
+        'operations' => [
+            'routes' => ['view', 'create', 'edit', 'delete'], 'trips' => ['view', 'create', 'edit', 'delete'], 'suppliers' => ['view', 'create', 'edit', 'delete'],
+            'offers' => ['view'], 'bookings' => ['view'], 'tickets' => ['view'], 'customers' => ['view'], 'reviews' => ['view'],
+        ],
+        'support' => [
+            'routes' => ['view'], 'trips' => ['view'], 'suppliers' => ['view'], 'offers' => ['view', 'create', 'edit'], 'bookings' => ['view'], 'tickets' => ['view'],
+            'customers' => ['view', 'create', 'edit', 'delete'], 'reviews' => ['view'], 'payments' => ['view'],
+        ],
+        'accounting' => [
+            'routes' => ['view'], 'trips' => ['view'], 'suppliers' => ['view'], 'offers' => ['view'], 'bookings' => ['view'], 'tickets' => ['view'],
+            'customers' => ['view'], 'reviews' => ['view'], 'payments' => ['view'],
+        ],
+    ];
 
     public const MODULES = [
         'routes' => 'Quản lý tuyến',

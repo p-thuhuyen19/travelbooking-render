@@ -39,6 +39,18 @@ class TicketPermissionTest extends TestCase
             DB::table('travel_role_permissions')->where(['role_code' => 'accounting', 'module' => 'tickets'])->pluck('action')->all());
     }
 
+    public function test_default_permissions_are_installed_for_every_role(): void
+    {
+        DB::table('travel_role_permissions')->delete();
+        (require database_path('migrations/2026_12_24_224800_default_role_permissions.php'))->up();
+        foreach (Policy::DEFAULTS as $role => $modules) {
+            foreach (array_keys(Policy::MODULES) as $module) {
+                $this->assertEqualsCanonicalizing($modules[$module] ?? [], DB::table('travel_role_permissions')->where(['role_code' => $role, 'module' => $module])->pluck('action')->all(), "$role $module");
+            }
+        }
+        $this->assertSame(40, DB::table('travel_role_permissions')->count());
+    }
+
     public function test_ticket_access_is_separate_from_orders(): void
     {
         $this->grant('support', 'bookings', ['view', 'edit']);

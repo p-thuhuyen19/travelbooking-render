@@ -19,7 +19,7 @@
 
     <section class="permissions-content"
         data-url="{{ route('admin.permissions.update') }}"
-        data-defaults="{{ json_encode(\App\Support\TravelPermissionPolicy::DEFAULT_VIEWS) }}"
+        data-defaults="{{ json_encode(\App\Support\TravelPermissionPolicy::DEFAULTS) }}"
         data-matrix="{{ json_encode($matrix, JSON_UNESCAPED_UNICODE) }}"
         data-roles="{{ json_encode($roles, JSON_UNESCAPED_UNICODE) }}"
         data-versions="{{ json_encode($versions) }}"
