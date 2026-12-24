@@ -1,4 +1,9 @@
-window.TABLE_CONFIG = {tableId: 'offerTable'};
+// Tên cột lấy từ đầu bảng nên file xuất luôn khớp với bảng đang xem.
+window.TABLE_CONFIG = {
+    tableId: 'offerTable',
+    columnLabels: Object.fromEntries([...document.querySelectorAll('#offerTable th[data-column]')].map(th => [th.dataset.column, th.textContent.trim()])),
+    exportFileName: 'danh-sach-uu-dai.xlsx', exportSheetName: 'Ưu đãi', exportTitle: 'Danh sách ưu đãi', exportUnit: 'ưu đãi', exportSuccessText: 'Đã xuất danh sách ưu đãi.'
+};
 (() => {
     const byId = id => document.getElementById(id);
     const dialog = byId('offerDialog');
@@ -66,10 +71,5 @@ window.TABLE_CONFIG = {tableId: 'offerTable'};
         const row = window.offerRowsData.find(item => String(item.MaUuDai) === button.closest('tr').dataset.id);
         if (button.dataset.edit) edit(row);
         else details(row, button.dataset.actions);
-    });
-    byId('offerExport').addEventListener('click', event => {
-        const target = new URL(event.currentTarget.dataset.url);
-        document.querySelectorAll('#offerTable .row-checkbox:checked').forEach(box => target.searchParams.append('ids[]',box.value));
-        window.location.assign(target);
     });
 })();

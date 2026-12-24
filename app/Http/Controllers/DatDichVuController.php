@@ -23,8 +23,6 @@ class DatDichVuController extends Controller
             'search' => 'nullable|string|max:120',
             'trip' => 'nullable|in:OneWay,RoundTrip',
             'date' => 'nullable|date_format:Y-m-d',
-            'ids' => 'sometimes|array|max:7',
-            'ids.*' => 'integer',
         ]);
         $query = DB::table('DONDATVE as d');
         if ($request->query('dashboard') !== 'orders' && ($filters['service'] ?? 'all') !== 'all') {
@@ -85,18 +83,7 @@ class DatDichVuController extends Controller
             return $row;
         };
         if ($request->boolean('export')) {
-            if (!empty($filters['ids'])) {
-                $query->whereIn('d.MaDon', $filters['ids']);
-            }
-            return response()->streamDownload(function () use ($query, $columns, $format) {
-                $out = fopen('php://output', 'w');
-                fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, array_values($columns));
-                foreach ($query->cursor() as $row) {
-                    fputcsv($out, array_map(fn ($v) => preg_match('/^\s*[=+@-]/', $v) ? "'".$v : $v, $format($row)->cells));
-                }
-                fclose($out);
-            }, 'don-dat-ve.csv', ['Content-Type'=>'text/csv; charset=UTF-8']);
+            return response()->json(['data' => $query->get()->map(fn ($row) => $format($row)->cells)]);
         }
         $orders = $query->paginate(7)->withQueryString()->through($format);
         return view('dat-dich-vu.index', compact('columns', 'orders', 'totals', 'status'));

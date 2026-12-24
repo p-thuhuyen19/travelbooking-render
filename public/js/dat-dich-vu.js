@@ -1,12 +1,9 @@
-window.TABLE_CONFIG = {tableId: 'orderTable'};
-
-document.getElementById('orderExport').addEventListener('click', event => {
-    const url = new URL(event.currentTarget.dataset.url);
-    document.querySelectorAll('#orderTable .row-checkbox:checked').forEach(box => {
-        url.searchParams.append('ids[]', box.value);
-    });
-    window.location.assign(url);
-});
+// Tên cột lấy từ đầu bảng nên file xuất luôn khớp với bảng đang xem.
+window.TABLE_CONFIG = {
+    tableId: 'orderTable',
+    columnLabels: Object.fromEntries([...document.querySelectorAll('#orderTable th[data-column]')].map(th => [th.dataset.column, th.textContent.trim()])),
+    exportFileName: 'danh-sach-don-dat-ve.xlsx', exportSheetName: 'Đơn đặt vé', exportTitle: 'Danh sách đơn đặt vé', exportUnit: 'đơn đặt vé', exportSuccessText: 'Đã xuất danh sách đơn đặt vé.'
+};
 
 document.getElementById('orderTable').addEventListener('click', event => {
     const button = event.target.closest('[data-detail],[data-actions]');

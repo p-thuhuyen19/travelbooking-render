@@ -137,22 +137,6 @@
 
 
 
-<dialog class="modal pay" id="download">
-    <div class="modal-header">
-        <h2>Xuất danh sách</h2>
-        <button type="button" data-close aria-label="Đóng">×</button>
-    </div>
-    <strong>Phạm vi</strong>
-    <label><input type="radio" name="scope" checked>Theo bộ lọc hiện tại</label>
-    <label><input type="radio" name="scope" id="selected">Các dòng đã chọn</label>
-    <strong>Định dạng</strong>
-    <label><input type="radio" name="format" checked>Excel (.xlsx)</label>
-    <label><input type="radio" name="format" id="pdf">PDF (in / lưu PDF)</label>
-    <label><input type="checkbox" id="only" checked>Chỉ xuất các cột đang hiển thị</label>
-    <button type="button" class="primary" id="save">Xuất danh sách</button>
-    <p id="error" role="alert"></p>
-</dialog>
-<div id="print"></div>
 
 <!-- ==========================================
      12. THÔNG BÁO KẾT QUẢ

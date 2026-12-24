@@ -1,0 +1,16 @@
+/* Khung "Xuất danh sách", kích thước và màu theo trang Quản lý nhà cung cấp. */
+.ax-panel { position: fixed; z-index: 60; width: 250px; padding: 12px 14px 14px; border-radius: 10px; background: #fff; color: #19334f; font-size: 13px; line-height: 1.4; box-shadow: 0 10px 30px rgb(27 57 69 / 20%); box-sizing: border-box; }
+.ax-panel[hidden] { display: none; }
+.ax-panel .ax-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid #e8eef1; }
+.ax-panel .ax-title strong { font-size: 14px; font-weight: 600; color: #19334f; }
+.ax-panel .ax-close { width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: #e3f3f4; color: #0b747c; font-size: 16px; line-height: 1; cursor: pointer; }
+.ax-panel .ax-label { margin: 4px 0 8px; font-size: 11px; color: #71808c; }
+.ax-panel .ax-option { display: flex; flex-direction: row; align-items: center; gap: 9px; margin: 0; padding: 6px 0; border-radius: 8px; font-size: 12px; font-weight: 400; color: #243b52; cursor: pointer; }
+.ax-panel .ax-option:hover { background: #f1f8f9; }
+.ax-panel .ax-option:has(input:checked) { background: #e4f3f5; }
+.ax-panel .ax-option input { flex: none; width: 14px; height: 14px; min-height: 0; margin: 0; padding: 0; accent-color: #0b747c; }
+.ax-panel .ax-option em { margin-left: auto; font-style: normal; font-size: 10.5px; color: #71808c; }
+.ax-panel hr { margin: 8px 0; border: 0; border-top: 1px solid #e8eef1; }
+.ax-panel .ax-submit { display: block; width: 100%; height: 32px; margin: 10px 0 0; padding: 0 14px; border: 0; border-radius: 6px; background: #0b747c; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ax-panel .ax-submit:hover { background: #09636a; }
+.ax-panel .ax-submit:disabled { opacity: .6; cursor: wait; }

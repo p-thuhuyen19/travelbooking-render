@@ -74,9 +74,10 @@
             <strong>{{ $orders->total() }} đơn đặt vé phù hợp</strong>
             <div class="table-tools">
                 <div class="popover-wrapper">
-                    <button class="btn-light" id="orderExport" data-url="{{ route('admin.orders.index', $scope + request()->only('status','search','trip','date') + ['export'=>1]) }}" title="Xuất CSV các dòng đã chọn hoặc toàn bộ kết quả lọc">
+                    <button type="button" class="btn-light" onclick="toggleMenuPanel('exportPanel')">
                         <x-icon name="download" :size="13"/> Xuất danh sách
                     </button>
+                    @include('partials.export-panel', ['url' => route('admin.orders.index', $scope + request()->only('status','search','trip','date') + ['export'=>1])])
                 </div>
                 <div class="popover-wrapper">
                     <button class="btn-light" data-column-page="orders"><x-icon name="columns" :size="13"/> Cột hiển thị</button>

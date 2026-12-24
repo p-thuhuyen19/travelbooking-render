@@ -404,69 +404,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.adminColumns('staff', $('[data-open="columns"]'), Object.fromEntries(columns), hidden, draw);
 
-  function exportRows() {
-    return $("#selected").checked ? rows.filter((row) => picked.has(row.id)) : list;
-  }
-
-  function previewExport() {
-    const count = exportRows().length;
-    $("#save").disabled = !count;
-    $("#save").textContent = `Xuất ${count} nhân viên`;
-  }
-
-  $("#export").addEventListener("click", () => {
-    $("#selected").disabled = !picked.size;
-    $("#download [name=scope]").checked = true;
-    $("#error").textContent = "";
-    previewExport();
-    openModal("download");
-  });
-
-  $("#download").addEventListener("change", previewExport);
-
-  $("#save").addEventListener("click", async () => {
-    if (!exportRows().length) return;
-    const fields = columns.filter(([key]) => !$("#only").checked || !hidden.has(key));
-    const matrix = [fields.map(([, label]) => label),
-      ...exportRows().map((row) => fields.map(([key]) => valueFor(row, key)))];
-    if ($("#pdf").checked) {
-      const table = document.createElement("table");
-      const head = table.createTHead();
-      const body = table.createTBody();
-      matrix.forEach((values, index) => {
-        const tr = (index === 0 ? head : body).insertRow();
-        values.forEach((value) => { tr.insertCell().textContent = value; });
-      });
-      $("#print").replaceChildren(table);
-      $("#download").close();
-      window.print();
-      return;
-    }
-    try {
-      $("#save").disabled = true;
-      if (!window.XLSX) {
-        await new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
-          script.onload = resolve;
-          script.onerror = reject;
-          document.head.append(script);
-        });
-      }
-      const book = XLSX.utils.book_new();
-      const sheet = XLSX.utils.aoa_to_sheet(matrix);
-      sheet["!cols"] = matrix[0].map((_, index) => ({
-        wch: Math.min(50, Math.max(...matrix.map((row) => String(row[index]).length)) + 5),
-      }));
-      XLSX.utils.book_append_sheet(book, sheet, "Nhân viên");
-      XLSX.writeFile(book, "Danh-sach-nhan-vien.xlsx");
-      $("#download").close();
-      showToast("Xuất danh sách thành công.");
-    } catch {
-      $("#error").textContent = "Không tải được thư viện Excel. Kiểm tra kết nối rồi thử lại.";
-    } finally {
-      previewExport();
-    }
+  window.adminExport($("#export"), {
+    title: "Danh sách nhân viên", unit: "nhân viên", sheet: "Nhân viên", file: "danh-sach-nhan-vien",
+    columns: Object.fromEntries(columns),
+    visible: (key) => !hidden.has(key),
+    cell: valueFor,
+    filtered: () => list,
+    selected: () => rows.filter((row) => picked.has(row.id)),
+    notify: showToast,
   });
 
   draw();

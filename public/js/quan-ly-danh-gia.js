@@ -547,65 +547,14 @@ document.addEventListener("DOMContentLoaded", () => {
       filter(false);
     }
   }
-  const scope = () =>
-    $("#selected").checked ? rows.filter((r) => picked.has(r[0])) : list;
-  function preview() {
-    $("#save").disabled = !scope().length;
-    $("#save").textContent = "Xuất " + scope().length + " đánh giá";
-  }
-  $("#download").onchange = preview;
-  $("#export").onclick = () => {
-    $("#selected").disabled = !picked.size;
-    $("[name=scope]").checked = true;
-    $("#qty").textContent = picked.size + " dòng";
-    $("#error").textContent = "";
-    preview();
-    openModal("download");
-  };
-  $("#save").onclick = async () => {
-    if (!scope().length) return;
-    const matrix = [labels, ...scope()].map((r) =>
-      r.filter((_, i) => i < 7 && (!$("#only").checked || visible(i))),
-    );
-    if ($("#pdf").checked) {
-      const table = document.createElement("table");
-      const head = table.createTHead();
-      const body = table.createTBody();
-      for (const [index, row] of matrix.entries()) {
-        const tr = (index === 0 ? head : body).insertRow();
-        for (const val of row) tr.insertCell().textContent = val;
-      }
-      $("#print").replaceChildren(table);
-      $("#download").close();
-      window.print();
-      return;
-    }
-    try {
-      $("#save").disabled = true;
-      if (!window.XLSX)
-        await new Promise((resolve, reject) => {
-          const s = document.createElement("script");
-          s.src =
-            "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
-          s.onload = resolve;
-          s.onerror = reject;
-          document.head.append(s);
-        });
-      const book = XLSX.utils.book_new(),
-        sheet = XLSX.utils.aoa_to_sheet(matrix);
-      sheet["!cols"] = matrix[0].map((_, i) => ({
-        wch: Math.max(...matrix.map((r) => r[i].length)) + 5,
-      }));
-      XLSX.utils.book_append_sheet(book, sheet, "Thanh toán");
-      XLSX.writeFile(book, "Danh-gia.xlsx");
-      $("#download").close();
-      showToast("Xuất danh sách thành công.");
-    } catch {
-      $("#error").textContent =
-        "Không tải được thư viện Excel. Kiểm tra kết nối rồi thử lại.";
-    } finally {
-      preview();
-    }
-  };
+  window.adminExport($("#export"), {
+    title: "Danh sách đánh giá", unit: "đánh giá", sheet: "Đánh giá", file: "danh-sach-danh-gia",
+    columns: { ...labels.slice(0, 7) },
+    visible,
+    cell: (row, key) => row[key],
+    filtered: () => list,
+    selected: () => rows.filter((row) => picked.has(row[0])),
+    notify: showToast,
+  });
 });
 

@@ -202,9 +202,6 @@
         $('rt-select-page').indeterminate = checked > 0 && checked < currentPageRows.length;
         $('rt-select-page').disabled = currentPageRows.length === 0;
 
-        $('rt-export-label').textContent = selected.size
-            ? 'Xuất đã chọn (' + selected.size + ')'
-            : 'Xuất danh sách';
     }
 
     function render() {
@@ -567,42 +564,22 @@
 
     window.adminColumns('routes', $('rt-columns'), columnNames, hiddenColumns, render);
 
-    $('rt-export').addEventListener('click', () => {
-        const rows = selected.size ? currentRows.filter(row => selected.has(row.id)) : currentRows;
-
-        if (!rows.length) {
-            notify('Không có dữ liệu để xuất.');
-            return;
-        }
-
-        const headings = [
-            'Mã tuyến', 'Tên tuyến', 'Điểm đi', 'Điểm đến', 'Phương tiện', 'Nhà cung cấp',
-            'Điểm đón', 'Điểm trả', 'Khoảng cách (km)', 'Thời gian (phút)', 'Trạng thái'
-        ];
-
-        function csvCell(value) {
-            let text = String(value);
-            if (/^\s*[=+@-]/u.test(text)) text = "'" + text;
-            return '"' + text.replace(/"/g, '""') + '"';
-        }
-
-        const data = rows.map(row => [
-            row.code, row.name, row.origin, row.destination, serviceNames[row.service],
-            row.supplier, row.pickup, row.dropoff, row.distance, row.duration, statusNames[row.status]
-        ]);
-
-        const csv = '\uFEFF' + [headings, ...data].map(row => row.map(csvCell).join(',')).join('\r\n');
-        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-        const link = document.createElement('a');
-
-        link.href = url;
-        link.download = 'danh-sach-tuyen.csv';
-        document.body.append(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        notify('Đã tạo CSV gồm ' + rows.length + ' tuyến.');
+    // Cột trong file => cột trên bảng, để lọc theo "Chỉ xuất các cột đang hiển thị".
+    const shownBy = {
+        code: 'code', name: 'journey', origin: 'journey', destination: 'journey', service: 'service', supplier: 'supplier',
+        pickup: 'stops', dropoff: 'stops', distance: 'journey', duration: 'journey', status: 'status'
+    };
+    window.adminExport($('rt-export'), {
+        title: 'Danh sách tuyến', unit: 'tuyến', sheet: 'Tuyến', file: 'danh-sach-tuyen',
+        columns: {
+            code: 'Mã tuyến', name: 'Tên tuyến', origin: 'Điểm đi', destination: 'Điểm đến', service: 'Phương tiện', supplier: 'Nhà cung cấp',
+            pickup: 'Điểm đón', dropoff: 'Điểm trả', distance: 'Khoảng cách (km)', duration: 'Thời gian (phút)', status: 'Trạng thái'
+        },
+        visible: key => !hiddenColumns.has(shownBy[key]),
+        cell: (row, key) => key === 'service' ? serviceNames[row.service] : key === 'status' ? statusNames[row.status] : row[key],
+        filtered: () => currentRows,
+        selected: () => currentRows.filter(row => selected.has(row.id)),
+        notify
     });
 
 

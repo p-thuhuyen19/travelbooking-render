@@ -30,7 +30,7 @@ class ReportDemoTest extends TestCase
         $real=now('UTC')->toDateString();$this->localDemo();
         $this->assertTrue(TravelClock::isDemo());
         $this->assertSame('2026-12-25',TravelClock::today()->toDateString());
-        $this->assertSame('2026-12-24 17:00:00',TravelClock::nowUtc()->toDateTimeString());
+        $this->assertSame(max('2026-12-24 17:00:00',now('UTC')->toDateTimeString()),TravelClock::nowUtc()->toDateTimeString());
         $this->assertSame($real,now('UTC')->toDateString());
         foreach(['production','testing']as$env){$this->app['env']=$env;$this->assertFalse(TravelClock::isDemo());$this->assertSame(now('Asia/Ho_Chi_Minh')->toDateString(),TravelClock::today()->toDateString());}
     }

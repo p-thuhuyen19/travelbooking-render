@@ -519,6 +519,10 @@ function exportXlsx(keys, rows) {
     XLSX.writeFile(book, cfg.exportFileName);
 }
 
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
 function exportPdf(win, keys, rows) {
     const cfg = getTableConfig();
     const head = keys.map(key => `<th>${escapeHtml(cfg.columnLabels[key])}</th>`).join('');
@@ -572,7 +576,9 @@ async function submitExport() {
             rows = [...document.querySelectorAll('.row-checkbox:checked')].map(cb => rowFromDom(cb.closest('tr')));
             if (rows.length === 0) throw new Error('Chưa chọn dòng nào để xuất.');
         } else {
-            const url = document.getElementById('exportPanel').dataset.url + window.location.search;
+            // Địa chỉ đã kèm sẵn bộ lọc thì dùng nguyên.
+            const base = document.getElementById('exportPanel').dataset.url;
+            const url = base.includes('?') ? base : base + window.location.search;
             const response = await fetch(url, {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
             });

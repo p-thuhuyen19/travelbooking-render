@@ -368,28 +368,13 @@ window.khoiTaoQuanLyChuyen = function () {
     $('ct-next').addEventListener('click', () => { page++; render(); });
 
     window.adminColumns('trips', $('ct-columns'), columns, hidden, render);
-    $('ct-export').addEventListener('click', () => {
-        const data = selected.size ? filtered.filter(row => selected.has(row.code)) : filtered;
-        if (!data.length) return notify('Không có chuyến để xuất.');
-        const escape = value => {
-            let text = String(value);
-            if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
-            return '"' + text.replace(/"/g, '""') + '"';
-        };
-        const lines = [Object.values(columns), ...data.map(row => [
-            row.code, row.routeName, services[row.service], row.plate,
-            row.supplier, dateLabel(row.date), times(row), statuses[row.status]
-        ])];
-        const csv = '\uFEFF' + lines.map(line => line.map(escape).join(',')).join('\r\n');
-        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'danh-sach-chuyen.csv';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        notify('Đã xuất danh sách CSV.');
+    window.adminExport($('ct-export'), {
+        title: 'Danh sách chuyến', unit: 'chuyến', sheet: 'Chuyến', file: 'danh-sach-chuyen', columns,
+        visible: key => !hidden.has(key),
+        cell: (row, key) => ({service: services[row.service], date: dateLabel(row.date), times: times(row), status: statuses[row.status]})[key] ?? row[key],
+        filtered: () => filtered,
+        selected: () => filtered.filter(row => selected.has(row.code)),
+        notify
     });
 
     loadRoutes();

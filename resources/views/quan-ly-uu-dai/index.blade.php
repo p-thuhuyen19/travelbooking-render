@@ -69,9 +69,10 @@
             <div class="table-tools">
                 <div class="popover-wrapper"><button type="button" class="btn-light" data-import-open><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 15v5h16v-5"/></svg> Nhập từ Excel</button></div>
                 <div class="popover-wrapper">
-                    <button class="btn-light" id="offerExport" data-url="{{ route('admin.offers.index', request()->only('status','search','service') + ['export'=>1]) }}" title="Xuất CSV các dòng đã chọn hoặc toàn bộ kết quả lọc">
+                    <button type="button" class="btn-light" onclick="toggleMenuPanel('exportPanel')">
                         <x-icon name="download" :size="13"/> Xuất danh sách
                     </button>
+                    @include('partials.export-panel', ['url' => route('admin.offers.index', request()->only('status','search','service') + ['export'=>1])])
                 </div>
                 <div class="popover-wrapper">
                     <button class="btn-light" data-column-page="offers"><x-icon name="columns" :size="13"/> Cột hiển thị</button>

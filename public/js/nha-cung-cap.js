@@ -519,6 +519,10 @@ function exportXlsx(keys, rows) {
     XLSX.writeFile(book, cfg.exportFileName);
 }
 
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
 function exportPdf(win, keys, rows) {
     const cfg = getTableConfig();
     const head = keys.map(key => `<th>${escapeHtml(cfg.columnLabels[key])}</th>`).join('');

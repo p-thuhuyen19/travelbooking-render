@@ -86,6 +86,16 @@ class TicketManagementTest extends TestCase
         $this->travelTo(\Carbon\CarbonImmutable::parse($t->ThoiGianKhoiHanh, 'UTC')->subMinute());
     }
 
+    public function test_orders_and_offers_export_rows_for_the_picker(): void
+    {
+        $this->admin();
+        $order = DB::table('DONDATVE')->orderByDesc('NgayDat')->orderByDesc('MaDon')->first();
+        $rows = $this->getJson('/admin/quan-ly-dat-dich-vu?export=1')->assertOk()->assertJsonPath('data.0.code', $order->MaTraCuu)->json('data');
+        $this->assertCount(DB::table('DONDATVE')->count(), $rows);
+        $this->getJson('/admin/quan-ly-dat-dich-vu?export=1&search='.$order->MaTraCuu)->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/admin/quan-ly-uu-dai?export=1')->assertOk()->assertJsonCount(DB::table('UUDAI')->count(), 'data');
+    }
+
     private function scan(string $code, bool $confirmed = false)
     {
         return $this->postJson('/admin/ve/soat-ve', compact('code', 'confirmed'))->assertOk();

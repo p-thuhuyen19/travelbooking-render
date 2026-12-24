@@ -19,7 +19,6 @@ class QuanLyUuDaiController extends Controller
             'service'=>['nullable',Rule::in(array_keys($services))],
             'status'=>['nullable',Rule::in(array_keys($states))],
             'search'=>'nullable|string|max:150',
-            'ids'=>'sometimes|array|max:7', 'ids.*'=>'integer',
         ]);
         $now = now('UTC');
         $base = DB::table('UUDAI')->select('*')->selectRaw(
@@ -61,18 +60,7 @@ class QuanLyUuDaiController extends Controller
             return $row;
         };
         if ($request->boolean('export')) {
-            if (!empty($filters['ids'])) {
-                $query->whereIn('MaUuDai',$filters['ids']);
-            }
-            return response()->streamDownload(function () use ($query,$columns,$format) {
-                $out = fopen('php://output','w');
-                fwrite($out,"\xEF\xBB\xBF");
-                fputcsv($out,array_values($columns));
-                foreach ($query->cursor() as $row) {
-                    fputcsv($out,array_map(fn ($v) => preg_match('/^\s*[=+@-]/',$v) ? "'".$v : $v, $format($row)->cells));
-                }
-                fclose($out);
-            },'uu-dai.csv',['Content-Type'=>'text/csv; charset=UTF-8']);
+            return response()->json(['data' => $query->get()->map(fn ($row) => $format($row)->cells)]);
         }
         $offers = $query->paginate(7)->withQueryString()->through($format);
         return view('quan-ly-uu-dai.index',compact('offers','states','services','columns','totals','status'));
