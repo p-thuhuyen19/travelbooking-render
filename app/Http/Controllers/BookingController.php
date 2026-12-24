@@ -134,7 +134,8 @@ class BookingController extends Controller
         $service->expire();
         $request->validate(['ma'=>'nullable|string|max:30','state'=>'nullable|in:waiting,active,done,closed']);
         $groups = ['waiting'=>['PendingConfirmation'],'active'=>['Confirmed'],'done'=>['Completed'],'closed'=>['Cancelled','Expired']];
-        $mine = DB::table('DONDATVE')->where('MaTaiKhoan',$request->user()->getKey());
+        $mine = DB::table('DONDATVE')->where('MaTaiKhoan',$request->user()->getKey())
+            ->where(fn($q) => $q->whereNull('LyDoHuy')->orWhere('LyDoHuy','<>',BookingService::EDITED));
         $hasAny = (clone $mine)->exists();
         $term = trim((string) $request->query('ma'));
         if ($term !== '') {

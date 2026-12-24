@@ -52,13 +52,15 @@ class TicketGate
             if ($row->Chuyen === 'Completed' || $row->ThoiGianDen < TravelClock::nowUtc()->toDateTimeString()) {
                 return $this->reply('invalid', 'Chuyến đã kết thúc', 'Vé này của chuyến '.$ticket['time'].'.', $ticket);
             }
-            if (!$confirmed) {
-                $day = $this->local($row->ThoiGianKhoiHanh);
-                if ($day->toDateString() !== TravelClock::today()->toDateString()) {
-                    return $this->reply('warning', 'Không phải chuyến hôm nay', 'Vé đi ngày '.$day->format('d/m/Y').'. Chỉ cho qua nếu bạn chắc chắn.', $ticket, true);
-                }
-                if (!$signed) return $this->reply('warning', 'Mã nhập tay', 'Đối chiếu họ tên với giấy tờ của khách trước khi cho qua.', $ticket, true);
+            // Mỗi vé chỉ xét đúng ngày đi của vé đó. Chuyến sát nửa đêm được soát trước hoặc sau 6 giờ.
+            $start = $this->local($row->ThoiGianKhoiHanh);
+            if (!$start->isSameDay(TravelClock::today()) && abs($start->diffInMinutes(TravelClock::nowUtc())) > 360) {
+                $leg = $row->KieuHanhTrinh === 'RoundTrip' ? ($row->ChieuDi === 'Return' ? 'Vé lượt về, đi' : 'Vé lượt đi, đi') : 'Vé đi';
+
+                return $this->reply('invalid', $start->gt(TravelClock::today()) ? 'Chưa tới ngày đi' : 'Đã qua ngày đi', $leg.' ngày '.$start->format('d/m/Y').'. Vé chưa bị tính là đã sử dụng.', $ticket);
             }
+            // Mã gõ tay không có chữ ký nên cần nhân viên xem giấy tờ.
+            if (!$signed && !$confirmed) return $this->reply('warning', 'Mã nhập tay', 'Đối chiếu họ tên với giấy tờ của khách trước khi cho qua.', $ticket, true);
 
             try {
                 DB::table('SOATVE')->insert(['MaVe' => $row->MaVe, 'MaNguoiSoat' => $staff, 'CachSoat' => $signed ? 'QR' : 'NhapTay', 'ThoiGianSoat' => now('UTC')->toDateTimeString()]);
@@ -85,12 +87,13 @@ class TicketGate
     {
         return DB::table('VE as v')->join('CHITIETDATVE as ct', 'ct.MaChiTiet', '=', 'v.MaChiTiet')
             ->join('DONDATVE as d', 'd.MaDon', '=', 'ct.MaDon')->join('HANHKHACH as hk', 'hk.MaHanhKhach', '=', 'ct.MaHanhKhach')
+            ->join('HANHTRINH as h', 'h.MaHanhTrinh', '=', 'ct.MaHanhTrinh')
             ->join('GHE as g', 'g.MaGhe', '=', 'ct.MaGhe')->join('CHUYEN as c', 'c.MaChuyen', '=', 'ct.MaChuyen')->join('TUYEN as t', 't.MaTuyen', '=', 'c.MaTuyen')
             ->join('NHACUNGCAP as n', 'n.MaNhaCungCap', '=', 't.MaNhaCungCap')
             ->join('DIEMDONTRA as a', 'a.MaDiem', '=', 't.MaDiemDon')->join('DIAPHUONG as pa', 'pa.MaDiaPhuong', '=', 'a.MaDiaPhuong')
             ->join('DIEMDONTRA as b', 'b.MaDiem', '=', 't.MaDiemTra')->join('DIAPHUONG as pb', 'pb.MaDiaPhuong', '=', 'b.MaDiaPhuong')
             ->leftJoin('SOATVE as s', 's.MaVe', '=', 'v.MaVe')->leftJoin('TAIKHOAN as tk', 'tk.MaTaiKhoan', '=', 's.MaNguoiSoat')
-            ->where('v.KyHieuVe', $code)->first(['v.MaVe', 'v.KyHieuVe', 'v.TrangThai as VeTrangThai', 'ct.TrangThai as ChiTiet', 'd.TrangThai as Don', 'd.MaTraCuu',
+            ->where('v.KyHieuVe', $code)->first(['v.MaVe', 'v.KyHieuVe', 'v.TrangThai as VeTrangThai', 'ct.TrangThai as ChiTiet', 'd.TrangThai as Don', 'd.MaTraCuu', 'd.KieuHanhTrinh', 'h.ChieuDi',
                 'hk.HoTen', 'g.KyHieuGhe', 'g.KhoangToa', 'c.TrangThai as Chuyen', 'c.KyHieuChuyen', 'c.ThoiGianKhoiHanh', 'c.ThoiGianDen', 'n.TenNhaCungCap',
                 'pa.TenDiaPhuong as Di', 'pb.TenDiaPhuong as Den', 's.ThoiGianSoat', 'tk.HoTen as NguoiSoat']);
     }

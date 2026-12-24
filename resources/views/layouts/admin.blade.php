@@ -8,6 +8,10 @@
     <title>@yield('title', 'Dashboard') · TravelBooking</title>
     <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
     @stack('styles')
+    @if(auth('travel')->user()?->VaiTro === 'Staff' && ($quyenModule = \App\Http\Middleware\AdminAccess::module(request()->route()->getName())))
+    <script>window.ADMIN_QUYEN = @json(['module' => $quyenModule, 'grants' => (object) (request()->attributes->get('adminGrants', [])[$quyenModule] ?? [])]);</script>
+    <script src="{{ asset('js/admin-quyen.js') }}?v={{ filemtime(public_path('js/admin-quyen.js')) }}"></script>
+    @endif
     <link rel="stylesheet" href="{{ asset('css/admin-columns.css') }}?v={{ filemtime(public_path('css/admin-columns.css')) }}">
     <script src="{{ asset('js/admin-columns.js') }}?v={{ filemtime(public_path('js/admin-columns.js')) }}"></script>
     <script>window.TravelCalendarToday = @json(now('Asia/Ho_Chi_Minh')->toDateString());</script>

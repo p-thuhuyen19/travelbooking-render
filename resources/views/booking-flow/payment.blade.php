@@ -70,6 +70,8 @@
             <h2 class="tt-section-title">Kiểm tra đơn đặt vé</h2>
             <div class="pay-reference"><span>Mã đặt chỗ</span><strong>{{ $order->MaTraCuu }}</strong></div>
             @include('thanh-toan.partials.summary')
+            @if($editable)<div class="pay-edit"><button type="submit" form="edit-order" name="to" value="info">Sửa thông tin</button><button type="submit" form="edit-order" name="to" value="seats">Đổi ghế</button></div>
+            <a class="tt-edit-link" href="{{ route('booking.show',['id'=>$order->MaDon,'review'=>1]) }}">Xem hoặc hủy đơn</a>@endif
             <div class="tt-agreement"><input type="checkbox" name="dong_y" value="1" id="agree" @checked(old('dong_y')) aria-describedby="agreement-error"><div><label for="agree">Tôi đã đọc và đồng ý</label> <button type="button" data-open-dialog="terms-dialog">Điều kiện đặt vé</button> và <button type="button" data-open-dialog="privacy-dialog">Chính sách bảo mật.</button></div></div>
             <p class="tt-field-error" id="agreement-error" role="alert" hidden></p>
             <button type="submit" class="tt-pay-button" id="pay-button">Thanh toán {{ $money($ve['tongTien']) }}</button>
@@ -78,6 +80,7 @@
             <a class="tt-edit-link" id="payment-renew" href="{{ route('booking.payment',$order->MaDon) }}" hidden>Kiểm tra và tải lại phiên thanh toán</a>
         </aside>
     </form>
+    @if($editable)<form id="edit-order" method="POST" action="{{ route('booking.payment.edit',$order->MaDon) }}">@csrf</form>@endif
 </main>
 <dialog class="tt-dialog tt-auth-dialog" id="otp-dialog" aria-labelledby="otp-title">
     <div class="tt-dialog-header"><h2 id="otp-title">Xác thực thẻ ngân hàng</h2><button type="button" data-close-dialog aria-label="Đóng"><x-payment-icon name="close"/></button></div>

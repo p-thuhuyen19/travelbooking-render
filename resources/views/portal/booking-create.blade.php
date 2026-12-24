@@ -7,7 +7,7 @@
 @endphp
 <div class="portal-wrap portal-inner db-booking">
     <h1>Thông tin đặt vé</h1><p>{{ \App\Support\PlaceLabel::display($outbound->NoiDi) }} → {{ \App\Support\PlaceLabel::display($outbound->NoiDen) }} · {{ $count }} hành khách</p>
-    <p>Giữ ghế tối đa 15 phút kể từ khi gửi đơn. Giá và thời hạn được kiểm tra lại tại server.</p>
+    <p>Giữ ghế tối đa 10 phút kể từ khi gửi đơn. Giá và thời hạn được kiểm tra lại tại server.</p>
     @if($errors->any())<div class="db-error" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
     <form action="{{ route('booking.create') }}" method="post" class="db-form">
         @csrf<input type="hidden" name="booking_token" value="{{ $token }}"><input type="hidden" name="outbound" value="{{ $outbound->MaChuyen }}">

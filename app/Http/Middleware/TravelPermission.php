@@ -63,8 +63,7 @@ final class TravelPermission
         }
 
         abort_unless(
-            $account->VaiTro === 'Staff'
-            && !in_array($module, Policy::RESERVED, true),
+            $account->VaiTro === 'Staff',
             403
         );
 
@@ -77,15 +76,16 @@ final class TravelPermission
             403
         );
 
-        $grants = DB::table('travel_role_permissions')
-            ->where('role_code', $role)
-            ->where('module', $module)
-            ->pluck('action')
-            ->all();
+        $grants = [];
+        foreach (DB::table('travel_role_permissions')->where('role_code', $role)->get(['module', 'action']) as $row) {
+            $grants[$row->module][$row->action] = true;
+        }
+        // Menu bên trái dùng để chỉ hiện những trang nhân viên được mở.
+        $request->attributes->set('staffLabel', Policy::ROLES[$role]);
+        $request->attributes->set('adminGrants', $grants);
 
         abort_unless(
-            in_array('view', $grants, true)
-            && in_array($action, $grants, true),
+            isset($grants[$module]['view'], $grants[$module][$action]),
             403,
             'Bạn không có quyền thực hiện thao tác này.'
         );

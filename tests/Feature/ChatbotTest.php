@@ -53,7 +53,7 @@ class ChatbotTest extends TestCase
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => 'Trả lời']]]]]])]);
         $this->assertSame('Trả lời', $this->ask('Thanh toán xong có hủy được không?'));
         Http::assertSent(fn ($r) => str_contains($text = $r['systemInstruction']['parts'][0]['text'], 'Đơn chưa thanh toán có thể hủy')
-            && str_contains($text, 'thanh toán thử'));
+            && str_contains($text, 'cổng thử nghiệm'));
     }
 
     public function test_gemini_error_falls_back_to_local_answer(): void

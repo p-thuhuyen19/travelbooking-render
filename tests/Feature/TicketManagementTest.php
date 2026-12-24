@@ -55,6 +55,24 @@ class TicketManagementTest extends TestCase
         $this->get($query(['status' => 'cancelled']))->assertOk()->assertSee($t->KyHieuVe);
     }
 
+    public function test_unpaid_orders_stay_in_orders_and_never_appear_as_tickets(): void
+    {
+        $id = app(BookingService::class)->create($this->bookingData($this->travelFixture()), null);
+        $order = DB::table('DONDATVE')->where('MaDon', $id)->first();
+        $detail = DB::table('CHITIETDATVE')->where('MaDon', $id)->value('MaChiTiet');
+        $this->admin();
+        $hidden = function () use ($order, $detail) {
+            $this->getJson('/admin/ve/export?search='.$order->MaTraCuu)->assertOk()->assertJsonCount(0, 'data');
+            $this->post("/admin/ve/$detail/phat-hanh")->assertNotFound();
+            $this->get('/admin/quan-ly-dat-dich-vu?search='.$order->MaTraCuu)->assertOk()->assertSee($order->MaTraCuu)->assertDontSee('>Đã hủy<', false);
+        };
+        $hidden();
+        DB::table('THANHTOAN')->insert(['MaDon' => $id, 'MaLanThu' => 'TEST-'.$order->MaTraCuu, 'SoTien' => $order->TongTien, 'PhuongThuc' => 'EWallet', 'CongThanhToan' => 'MoMo', 'TrangThai' => 'Failed']);
+        DB::table('DONDATVE')->where('MaDon', $id)->update(['TrangThai' => 'Cancelled', 'NgayHuy' => now('UTC'), 'LyDoHuy' => 'Thanh toán không thành công']);
+        DB::table('CHITIETDATVE')->where('MaDon', $id)->update(['TrangThai' => 'Released']);
+        $hidden();
+    }
+
     public function test_sending_does_not_claim_success_without_a_real_mailer(): void
     {
         $t = $this->ticket();
@@ -100,14 +118,49 @@ class TicketManagementTest extends TestCase
         $this->assertFalse(DB::table('SOATVE as s')->join('VE as v', 'v.MaVe', '=', 's.MaVe')->where('v.KyHieuVe', $t->KyHieuVe)->exists());
     }
 
-    public function test_wrong_day_and_typed_codes_need_staff_confirmation(): void
+    public function test_wrong_day_is_refused_without_asking_and_typed_codes_need_confirmation(): void
     {
         $t = $this->ticket();
         $this->admin();
-        $this->scan(TicketGate::token($t->KyHieuVe))->assertJsonPath('status', 'warning')->assertJsonPath('confirm', true);
+        $scans = fn () => DB::table('SOATVE')->whereIn('MaVe', DB::table('VE')->where('KyHieuVe', $t->KyHieuVe)->select('MaVe'))->count();
+        // Chưa tới ngày: không hỏi, xác nhận cũng không qua, vé vẫn còn nguyên.
+        foreach ([false, true] as $confirmed) {
+            $this->scan(TicketGate::token($t->KyHieuVe), $confirmed)->assertJsonPath('status', 'invalid')->assertJsonPath('confirm', false)->assertJsonPath('title', 'Chưa tới ngày đi');
+        }
+        $this->assertSame(0, $scans());
+        // Đúng ngày quét lại thì qua bình thường; mã gõ tay phải đối chiếu giấy tờ.
         $this->today($t);
-        $this->scan(strtolower($t->KyHieuVe))->assertJsonPath('status', 'warning');
+        $this->scan(strtolower($t->KyHieuVe))->assertJsonPath('status', 'warning')->assertJsonPath('confirm', true);
         $this->scan($t->KyHieuVe, true)->assertJsonPath('status', 'ok');
+        $this->assertSame(1, $scans());
+    }
+
+    public function test_a_trip_just_after_midnight_can_be_scanned_the_evening_before(): void
+    {
+        $t = $this->ticket();
+        $this->admin();
+        $start = \Carbon\CarbonImmutable::parse($t->ThoiGianKhoiHanh, 'UTC');
+        $this->travelTo($start->subHours(5));
+        $this->scan(TicketGate::token($t->KyHieuVe))->assertJsonPath('status', 'ok');
+    }
+
+    public function test_round_trip_tickets_are_checked_one_by_one(): void
+    {
+        $service = app(BookingService::class);
+        $f = $this->travelFixture();
+        $data = $this->bookingData($f);
+        $id = $service->create(['return_trip' => $f['trips'][1], 'return_seats' => $data['seats']] + $data, null);
+        $service->payLocal($id);
+        $rows = DB::table('VE as v')->join('CHITIETDATVE as c', 'c.MaChiTiet', '=', 'v.MaChiTiet')->join('HANHTRINH as h', 'h.MaHanhTrinh', '=', 'c.MaHanhTrinh')
+            ->join('CHUYEN as t', 't.MaChuyen', '=', 'c.MaChuyen')->where('c.MaDon', $id)->get(['v.KyHieuVe', 'h.ChieuDi', 't.ThoiGianKhoiHanh'])->keyBy('ChieuDi');
+        $out = \Carbon\CarbonImmutable::parse($rows['Outbound']->ThoiGianKhoiHanh, 'UTC');
+        $this->admin();
+        $this->travelTo($out->subMinute());
+        $this->scan(TicketGate::token($rows['Outbound']->KyHieuVe))->assertJsonPath('status', 'ok');
+        $this->travelTo(\Carbon\CarbonImmutable::parse($rows['Return']->ThoiGianKhoiHanh, 'UTC')->subDays(2));
+        $this->assertStringContainsString('Vé lượt về', $this->scan(TicketGate::token($rows['Return']->KyHieuVe))->assertJsonPath('title', 'Chưa tới ngày đi')->json('message'));
+        $this->travelTo(\Carbon\CarbonImmutable::parse($rows['Return']->ThoiGianKhoiHanh, 'UTC')->subMinute());
+        $this->scan(TicketGate::token($rows['Return']->KyHieuVe))->assertJsonPath('status', 'ok');
     }
 
     public function test_only_staff_can_scan(): void

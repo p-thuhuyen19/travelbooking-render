@@ -40,7 +40,7 @@ class SeatHoldTest extends TestCase
     {
         [$a, $b] = [$this->customer(), $this->customer()];
         $seat = $this->f['seats'][0];
-        $this->assertEqualsWithDelta(300, $this->click($a, $seat)->assertOk()->json('remaining'), 2);
+        $this->assertEqualsWithDelta(600, $this->click($a, $seat)->assertOk()->json('remaining'), 2);
         $this->click($b, $seat)->assertStatus(422)->assertJsonValidationErrors('booking');
         $view = fn ($s) => $this->withSession($s)->getJson(route('trip.seats', $this->f['trips'][0]))->assertOk()->json();
         $this->assertSame([$seat], $view($a)['mine']);
@@ -51,11 +51,11 @@ class SeatHoldTest extends TestCase
         $this->click($b, $seat)->assertOk();
     }
 
-    public function test_hold_ends_after_five_minutes_and_more_seats_do_not_extend_it(): void
+    public function test_hold_ends_after_ten_minutes_and_more_seats_do_not_extend_it(): void
     {
         [$a, $b] = [$this->customer(2), $this->customer()];
         $this->click($a, $this->f['seats'][0])->assertOk();
-        $this->travel(4)->minutes();
+        $this->travel(9)->minutes();
         $this->assertLessThanOrEqual(60, $this->click($a, $this->f['seats'][1])->assertOk()->json('remaining'));
         $this->click($b, $this->f['seats'][0])->assertStatus(422);
         $this->travel(61)->seconds();
@@ -115,29 +115,46 @@ class SeatHoldTest extends TestCase
 
     public function test_opening_a_payment_code_keeps_the_seat_longer_than_the_code(): void
     {
-        $id = $this->orderAged(14);
-        $this->assertEqualsWithDelta(1, $this->minutesLeft($id), .1);
-        $this->assertEqualsWithDelta(600, now()->diffInSeconds(BookingService::openGateway($id)), 3);
+        $id = $this->orderAged(8);
+        $this->assertEqualsWithDelta(2, $this->minutesLeft($id), .1);
+        $this->assertEqualsWithDelta(600, now()->diffInSeconds(self::open($id)), 3);
         $this->assertEqualsWithDelta(12, $this->minutesLeft($id), .1);
     }
 
-    public function test_opening_early_never_shortens_the_hold(): void
+    /** Mở mã thành công: tính hạn mã rồi mới cộng giờ giữ ghế. */
+    private static function open(int $id): ?\Carbon\CarbonImmutable
     {
-        $id = $this->orderAged(1);
-        $this->assertEqualsWithDelta(600, now()->diffInSeconds(BookingService::openGateway($id)), 3);
-        $this->assertEqualsWithDelta(14, $this->minutesLeft($id), .1);
+        $until = BookingService::codeUntil($id);
+
+        return $until && BookingService::extendHold($id) ? $until : null;
+    }
+
+    public function test_time_is_added_only_after_the_code_is_opened(): void
+    {
+        $id = $this->orderAged(8);
+        $this->assertNotNull(BookingService::codeUntil($id));
+        $this->assertEqualsWithDelta(2, $this->minutesLeft($id), .1);
+
+        // MoMo lỗi: không có mã thì không được cộng giờ.
+        config(['services.momo' => ['partner_code' => 'P', 'access_key' => 'A', 'secret_key' => 'S', 'create_url' => 'https://momo.test/create', 'ipn_url' => null]]);
+        \Illuminate\Support\Facades\Http::fakeSequence()->push(['resultCode' => 11])->push(['resultCode' => 0, 'payUrl' => 'https://momo.test/pay']);
+        $pay = fn () => $this->withSession(['guest_orders' => [$id]])->post("/dat-ve/thanh-toan/$id", ['phuong_thuc' => 'wallet', 'vi_demo' => 'momo', 'dong_y' => 1]);
+        $pay()->assertRedirect(route('booking.payment', $id));
+        $this->assertEqualsWithDelta(2, $this->minutesLeft($id), .1);
+        $pay()->assertRedirect(route('momo.qr', $id));
+        $this->assertEqualsWithDelta(12, $this->minutesLeft($id), .1);
     }
 
     public function test_total_hold_is_capped_at_thirty_minutes(): void
     {
-        $id = $this->orderAged(14);
-        // Phút 24: gia hạn chỉ tới phút 30, mã còn 4 phút.
-        $this->shift($id, 10);
-        $this->assertEqualsWithDelta(240, now()->diffInSeconds(BookingService::openGateway($id)), 5);
+        $id = $this->orderAged(9);
+        // Đơn đã tạo 14 phút: chỉ còn được giữ thêm 6 phút, mã còn 4 phút.
+        $this->shift($id, 5);
+        $this->assertEqualsWithDelta(240, now()->diffInSeconds(self::open($id)), 5);
         $this->assertEqualsWithDelta(6, $this->minutesLeft($id), .1);
         // Còn dưới 3 phút của mức tối đa thì không mở mã nữa.
         $this->travel(4)->minutes();
-        $this->assertNull(BookingService::openGateway($id));
+        $this->assertNull(self::open($id));
         config(['services.vnpay' => ['tmn_code' => 'T', 'hash_secret' => 'S', 'url' => 'https://vnpay.test/pay']]);
         $this->withSession(['guest_orders' => [$id]])->post("/dat-ve/thanh-toan/$id", ['phuong_thuc' => 'bank', 'dong_y' => 1])
             ->assertRedirect(route('booking.payment', $id))->assertSessionHas('error', BookingService::TOO_LATE);
@@ -151,24 +168,95 @@ class SeatHoldTest extends TestCase
 
     public function test_database_refuses_extending_beyond_the_rule(): void
     {
-        $id = $this->orderAged(14);
+        $id = $this->orderAged(9);
         $this->expectException(\Illuminate\Database\QueryException::class);
         DB::table('CHITIETDATVE')->where('MaDon', $id)->update(['HetHanGiuGhe' => DB::raw('UTC_TIMESTAMP() + INTERVAL 20 MINUTE')]);
     }
 
-    public function test_filling_the_form_gets_its_own_ten_minutes_once(): void
+    public function test_one_clock_runs_from_the_first_seat_to_the_payment_page(): void
+    {
+        $a = $this->customer();
+        [$first, $second] = $this->f['seats'];
+        $key = $a['database_booking']['key'];
+        $this->click($a, $first)->assertOk();
+        // Bỏ hết ghế rồi chọn ghế khác cũng không được tính giờ lại.
+        $this->travel(2)->minutes();
+        $this->click($a, $first, false)->assertOk();
+        $this->assertEqualsWithDelta(480, $this->click($a, $second)->assertOk()->json('remaining'), 2);
+        // Sang trang điền thông tin, quay lại rồi đi tiếp: đồng hồ vẫn chạy tiếp.
+        $next = fn () => $this->post(route('chon-ghe.tiep-tuc', 'xe-khach'), ['flow_key' => $key, 'seats' => [$second]])->assertSessionHasNoErrors();
+        $next();
+        $this->travel(3)->minutes();
+        $next();
+        $this->assertEqualsWithDelta(300, SeatHold::remaining($key), 2);
+        $this->travelBack();
+        DB::table('GIUGHETAM')->where('MaPhien', $key)->update(['HetHan' => DB::raw('UTC_TIMESTAMP() + INTERVAL 4 MINUTE')]);
+        // Đơn nhận đúng 4 phút còn lại, không phải 10 phút mới.
+        $this->post(route('dien-thong-tin.store', 'xe-khach'), ['flow_key' => $key, 'contact_name' => 'Khách A', 'contact_email' => 'a@example.test', 'contact_phone' => '0901234567'])->assertSessionHasNoErrors();
+        $this->assertEqualsWithDelta(4, $this->minutesLeft((int) DB::table('DONDATVE')->max('MaDon')), .1);
+    }
+
+    /** Đi tới trang thanh toán và trả về mã đơn; đồng hồ còn đúng số phút cho trước. */
+    private function reachPayment(string $key, int $seat, int $minutes): int
+    {
+        $this->post(route('chon-ghe.tiep-tuc', 'xe-khach'), ['flow_key' => $key, 'seats' => [$seat]])->assertSessionHasNoErrors();
+        DB::table('GIUGHETAM')->where('MaPhien', $key)->update(['HetHan' => DB::raw("UTC_TIMESTAMP() + INTERVAL $minutes MINUTE")]);
+        $this->post(route('dien-thong-tin.store', 'xe-khach'), ['flow_key' => $key, 'contact_name' => 'Khách A', 'contact_email' => 'a@example.test', 'contact_phone' => '0901234567'])->assertSessionHasNoErrors();
+
+        return (int) DB::table('DONDATVE')->max('MaDon');
+    }
+
+    public function test_going_back_from_payment_keeps_the_seat_the_details_and_the_clock(): void
+    {
+        $a = $this->customer();
+        [$first, $second] = $this->f['seats'];
+        $key = $a['database_booking']['key'];
+        $this->click($a, $first)->assertOk();
+        $id = $this->reachPayment($key, $first, 4);
+        $info = route('dien-thong-tin.index', ['phuongTien' => 'xe-khach', 'flow' => $key]);
+        $this->get(route('booking.payment', $id))->assertOk()->assertSee('Sửa thông tin')->assertSee('Đổi ghế');
+        $this->post(route('booking.payment.edit', $id), ['to' => 'info'])->assertRedirect($info);
+        $this->get($info)->assertOk()->assertSee('Khách A');
+        $this->assertEqualsWithDelta(240, SeatHold::remaining($key), 3);
+        $this->assertSame([$first], SeatHold::mine($key, $this->f['trips'][0]));
+        $this->assertSame(BookingService::EDITED, DB::table('DONDATVE')->where('MaDon', $id)->value('LyDoHuy'));
+
+        // Đổi sang ghế khác rồi thanh toán lại: vẫn đồng hồ cũ, ghế đầu được nhả.
+        $new = $this->reachPayment($key, $second, 3);
+        $this->assertNotSame($id, $new);
+        $this->post(route('booking.payment.edit', $new), ['to' => 'seats'])->assertRedirect($a['database_booking']['seatUrl']);
+        $this->assertEqualsWithDelta(180, SeatHold::remaining($key), 3);
+        $session = session()->all();
+        $this->click($session, $second, false)->assertOk();
+        $this->assertEqualsWithDelta(180, $this->click($session, $first)->assertOk()->json('remaining'), 3);
+    }
+
+    public function test_order_cannot_be_edited_while_a_payment_code_is_alive_or_by_others(): void
+    {
+        $a = $this->customer();
+        $key = $a['database_booking']['key'];
+        $this->click($a, $this->f['seats'][0])->assertOk();
+        $id = $this->reachPayment($key, $this->f['seats'][0], 4);
+        $this->withSession(["gateway.$id" => time() + 300])->post(route('booking.payment.edit', $id), ['to' => 'info'])
+            ->assertRedirect(route('booking.payment', $id))->assertSessionHas('error');
+        $this->assertSame('PendingConfirmation', DB::table('DONDATVE')->where('MaDon', $id)->value('TrangThai'));
+        $this->flushSession();
+        $this->post(route('booking.payment.edit', $id), ['to' => 'info'])->assertNotFound();
+    }
+
+    public function test_time_out_requires_choosing_again_and_keeps_the_details(): void
     {
         $a = $this->customer();
         $seat = $this->f['seats'][0];
         $key = $a['database_booking']['key'];
-        $this->click($a, $seat)->assertOk();
-        $this->travel(4)->minutes();
-        $next = fn () => $this->post(route('chon-ghe.tiep-tuc', 'xe-khach'), ['flow_key' => $key, 'seats' => [$seat]])->assertSessionHasNoErrors();
-        $next();
-        $this->assertEqualsWithDelta(600, SeatHold::remaining($key), 2);
-        $this->travel(4)->minutes();
-        $next();
-        $this->assertEqualsWithDelta(360, SeatHold::remaining($key), 2);
+        $this->withSession($a)->post(route('chon-ghe.tiep-tuc', 'xe-khach'), ['flow_key' => $key, 'seats' => [$seat]])->assertSessionHasNoErrors();
+        $this->travel(601)->seconds();
+        $this->post(route('dien-thong-tin.store', 'xe-khach'), ['flow_key' => $key, 'intent' => 'edit-seats', 'contact_name' => 'Khách A'])
+            ->assertRedirect($a['database_booking']['seatUrl'])->assertSessionHasErrors('booking');
+        $this->assertSame('Khách A', session("booking_drafts.$key.contact_name"));
+        $this->assertSame(0, DB::table('CHITIETDATVE')->where('MaChuyen', $this->f['trips'][0])->count());
+        // Chọn lại thì có đủ 10 phút mới.
+        $this->assertEqualsWithDelta(600, $this->click(session()->all(), $seat)->assertOk()->json('remaining'), 2);
     }
 
     public function test_losing_the_seat_while_typing_returns_to_the_map_and_keeps_the_details(): void

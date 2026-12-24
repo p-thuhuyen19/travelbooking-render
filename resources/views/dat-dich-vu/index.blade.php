@@ -10,7 +10,7 @@
 @php
     $cards = [
         'all'=>['Tất cả','grid'], 'pending'=>['Chờ xác nhận','clock'],
-        'confirmed'=>['Đã xác nhận','check-circle'], 'cancelled'=>['Đã hủy','x-circle']
+        'confirmed'=>['Đã xác nhận','check-circle'], 'cancelled'=>['Hết hạn','x-circle']
     ];
     $url = route('admin.orders.index');
     $scope = request('dashboard') === 'orders' ? request()->only('dashboard','from','to','service','task') : request()->only('service');
@@ -114,7 +114,7 @@
                         @endforeach
                         <td>
                             <button class="icon-button" data-detail="{{ $order->MaDon }}" aria-label="Xem {{ $order->MaTraCuu }}"><x-icon name="eye" :size="14"/></button>
-                            @if(in_array($order->TrangThai, ['PendingConfirmation','Confirmed'], true) && (request()->user('travel')?->VaiTro === 'Admin' || (request()->attributes->get('moduleGrants', [])['edit'] ?? false)))
+                            @if(in_array($order->TrangThai, ['PendingConfirmation','Confirmed'], true))
                                 <button class="icon-button" data-actions="{{ $order->MaDon }}" aria-label="Thao tác với {{ $order->MaTraCuu }}"><x-icon name="more" :size="14"/></button>
                             @endif
                         </td>

@@ -33,8 +33,11 @@ final class TravelPermissionPolicy
         'delete' => 'Xóa',
     ];
 
-    // Không cho nhân viên tự quản lý tài khoản nội bộ hoặc quyền.
-    public const RESERVED = ['staff', 'permissions'];
+    /** Ô không có chức năng tương ứng trên trang, bảng phân quyền hiện dấu gạch. */
+    public const UNUSED = [
+        'offers' => ['delete'], 'bookings' => ['create'], 'reviews' => ['create'],
+        'payments' => ['create', 'delete'], 'permissions' => ['create', 'delete'],
+    ];
 
     public static function emptyMatrix(bool $admin = false): array
     {
@@ -67,14 +70,6 @@ final class TravelPermissionPolicy
 
         foreach (self::MODULES as $module => $label) {
             $row = $matrix[$module] ?? [];
-
-            if (
-                in_array($module, self::RESERVED, true)
-                && in_array(true, $row, true)
-            ) {
-                $errors["permissions.$module"] =
-                    "$label chỉ dành cho quản trị viên.";
-            }
 
             if (
                 empty($row['view'])

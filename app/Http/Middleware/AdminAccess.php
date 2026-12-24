@@ -11,13 +11,18 @@ class AdminAccess
     private const MODULES = [
         'transport-routes'=>'routes','transport-trips'=>'trips','nha-cung-cap'=>'suppliers',
         'khach-hang'=>'customers','orders'=>'bookings','payments'=>'payments',
-        'reviews'=>'reviews','offers'=>'offers','ve'=>'tickets',
+        'reviews'=>'reviews','offers'=>'offers','ve'=>'tickets','staff'=>'staff','permissions'=>'permissions',
     ];
+
+    /** Trang đang mở thuộc chức năng nào trong bảng phân quyền. */
+    public static function module(string $route): ?string
+    {
+        return self::MODULES[explode('.',preg_replace('/^admin\./','',$route))[0]] ?? null;
+    }
 
     public static function canOpen(string $route, array $grants): bool
     {
-        $prefix = explode('.',preg_replace('/^admin\./','',$route))[0];
-        return isset($grants[self::MODULES[$prefix] ?? '']['view']);
+        return isset($grants[self::module($route) ?? '']['view']);
     }
 
     public static function checkChange(string $action): void
@@ -62,15 +67,18 @@ class AdminAccess
             return redirect()->route('login')->withErrors(['identity'=>'Chưa được cấp quyền xem trang quản lý.']);
         }
         abort_unless(self::canOpen($route,$grants),403);
-        $prefix = explode('.',preg_replace('/^admin\./','',$route))[0];
-        $module = self::MODULES[$prefix];
+        $module = self::module($route);
         $request->attributes->set('moduleGrants',$grants[$module]);
         if (!$request->isMethodSafe() && !in_array($module,['routes','trips'],true)) {
             $action = match (true) {
                 $request->isMethod('DELETE'), $module==='reviews' && $request->input('action')==='delete',
                 // Vé: hủy = Xóa, phát hành = Thêm, soát vé và gửi lại email = Sửa.
-                $route==='admin.ve.cancel'=>'delete',
-                str_ends_with($route,'.store'), $route==='admin.ve.issue', $module==='offers' && !$request->route('id')=>'create',
+                $route==='admin.ve.cancel',
+                // Đặt dịch vụ: hủy đơn = Xóa, xác nhận đơn = Sửa.
+                $module==='bookings' && $request->input('action')==='cancel',
+                // Nhân viên: khóa hoặc mở khóa tài khoản = Xóa.
+                $module==='staff' && $request->input('action')==='toggle'=>'delete',
+                str_ends_with($route,'.store'), $route==='admin.ve.issue', $module==='offers' && !$request->route('id'), $module==='staff' && $request->input('action')==='create'=>'create',
                 default=>'edit',
             };
             self::checkChange($action);

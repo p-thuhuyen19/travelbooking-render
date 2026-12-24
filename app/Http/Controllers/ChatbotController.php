@@ -33,7 +33,7 @@ class ChatbotController extends Controller
         '(web|website)\b.*(lam gi|de lam|dung de|la gi|co gi|co nhung gi|ve gi)|travelbooking la gi|ban la (ai|gi)\b|ban (co the )?(giup|lam) (duoc )?(gi|nhung gi)'
             => 'TravelBooking là website đặt vé xe khách, máy bay và tàu hỏa. Mình là chatbot hỗ trợ: tìm chuyến, xem giá vé và ưu đãi, hướng dẫn đặt vé, thanh toán, tài khoản và tra cứu đơn.',
         'chuc nang|tinh nang|gioi thieu'
-            => "TravelBooking là website đặt vé xe khách, máy bay và tàu hỏa. Các chức năng:\n- Tìm chuyến theo nơi đi, nơi đến, ngày đi; vé một chiều hoặc khứ hồi.\n- Chọn ghế (giữ tối đa 15 phút), nhập thông tin hành khách, dùng mã ưu đãi.\n- Thanh toán thử trong trang chi tiết đơn.\n- Đăng ký, đăng nhập, lấy lại mật khẩu, tra cứu đơn.\n- Đánh giá chuyến đã đi và gửi yêu cầu tới Trung tâm hỗ trợ.",
+            => "TravelBooking là website đặt vé xe khách, máy bay và tàu hỏa. Các chức năng:\n- Tìm chuyến theo nơi đi, nơi đến, ngày đi; vé một chiều hoặc khứ hồi.\n- Chọn ghế, nhập thông tin hành khách, dùng mã ưu đãi.\n- Thanh toán bằng MoMo, VNPay hoặc thẻ (cổng thử nghiệm).\n- Đăng ký, đăng nhập, lấy lại mật khẩu, tra cứu đơn.\n- Đánh giá chuyến đã đi và gửi yêu cầu tới Trung tâm hỗ trợ.",
         // Hủy, hoàn vé
         '\b(huy|hoan)( lai)? (ve|don|tien|chuyen|cho)\b|\btra (lai )?ve\b|\btra lai tien|\b(ve|don)\b.*\bhuy\b|\bhuy\b.*\b(ve|don)\b|\b(hoan|huy) (huy|duoc)\b|chinh sach (huy|hoan)|refund|cancel'
             => self::CANCEL,
@@ -45,13 +45,13 @@ class ChatbotController extends Controller
         'dang (ky|nhap)|tao tai khoan|\blog ?in\b'
             => 'Bạn dùng email hoặc số điện thoại để đăng ký và đăng nhập. Đăng nhập rồi thì bạn hỏi "đơn của tôi" để xem đơn đã đặt.',
         '(thanh toan|tra tien).*(loi|that bai|khong (duoc|thanh cong))|(loi|khong) .*thanh toan'
-            => "Thanh toán lỗi thường do:\n- Hết 15 phút giữ ghế: bạn đặt đơn mới.\n- Chưa chọn đủ ghế cho mọi hành khách, mọi chiều đi và về.\n- Chuyến đã khởi hành hoặc ngừng bán.\n- Đơn đang có một giao dịch khác hoặc đã thanh toán: xem lại trạng thái đơn, đừng bấm thanh toán nhiều lần.\nWebsite chỉ thanh toán thử nên không trừ tiền thật. Vẫn lỗi thì bạn gửi mã đơn và ảnh lỗi tới Trung tâm hỗ trợ.",
+            => "Thanh toán lỗi thường do:\n- Hết 10 phút giữ ghế: bạn đặt đơn mới.\n- Chưa chọn đủ ghế cho mọi hành khách, mọi chiều đi và về.\n- Chuyến đã khởi hành hoặc ngừng bán.\n- Đơn đang có một giao dịch khác hoặc đã thanh toán: xem lại trạng thái đơn, đừng bấm thanh toán nhiều lần.\nWebsite chỉ thanh toán thử nên không trừ tiền thật. Vẫn lỗi thì bạn gửi mã đơn và ảnh lỗi tới Trung tâm hỗ trợ.",
         '^(?!.*(loi|that bai|khong (duoc|thanh cong|thanh toan))).*(thanh toan|tra tien|chuyen khoan|momo|zalopay|\bvisa\b|vi dien tu)'
-            => 'Website hiện chỉ có thanh toán thử trong trang chi tiết đơn, chưa thu tiền thật.',
+            => 'Bạn thanh toán được bằng MoMo, VNPay hoặc thẻ. Đây là cổng thử nghiệm nên không trừ tiền thật.',
         '(cach|huong dan|lam sao|lam the nao|muon).*(dat|mua) ?(ve|cho)|(dat|mua) ve (nhu )?(the nao|sao)|khu hoi'
             => 'Bạn chọn nơi đi, nơi đến, ngày đi, bấm tìm kiếm, chọn chuyến và ghế rồi nhập thông tin hành khách. Website hỗ trợ vé một chiều và khứ hồi.',
         'giu (ghe|cho)|(chon|doi) (ghe|cho)|(ghe|cho).*giu'
-            => 'Bạn chọn ghế sau khi chọn chuyến. Ghế được giữ tối đa 15 phút; hết thời gian mà chưa thanh toán thì đơn hết hạn và bạn cần đặt lại.',
+            => 'Ghế được giữ 10 phút từ lúc bạn chọn ghế đầu tiên, và tự giữ thêm khi bạn mở mã MoMo hoặc VNPay, tối đa 30 phút.',
         'hanh ly|ky gui|xach tay'
             => 'Mức hành lý xách tay và ký gửi tùy từng chuyến. Bạn cho mình biết nơi đi và nơi đến để xem chuyến cụ thể.',
         'danh gia|review'
@@ -134,6 +134,8 @@ class ChatbotController extends Controller
                 ."Về hủy vé chỉ nói đúng chính sách dưới đây, không hứa hoàn tiền. "
                 ."Số ghế trống trong danh sách chuyến là tại thời điểm hỏi và có thể thay đổi. Bạn không tự đặt, đổi, hủy vé hay thanh toán. "
                 ."Không cung cấp thông tin tài khoản, khách hàng, thanh toán, đơn vé của người khác, doanh thu hay dữ liệu nội bộ. "
+                ."Khi nêu chuyến: tối đa 3 chuyến, mỗi chuyến cách nhau một dòng trống, chỉ gồm tuyến, hãng, ngày giờ, giá và số ghế còn; "
+                ."không chép nguyên dòng dữ liệu có dấu | và bỏ chữ (mẫu). "
                 ."Khách muốn tìm chuyến mà chưa rõ nơi đi, nơi đến thì hỏi lại.\n"
                 ."THÔNG TIN WEBSITE:\n".$this->context($plain, $scope);
             $reply = $this->clean($gemini ? $this->askGemini($system, $contents) : $this->askOpenAi($system, $contents));
@@ -261,7 +263,8 @@ class ChatbotController extends Controller
 
         $orders = DB::table('DONDATVE as d')->join('HANHTRINH as h', 'h.MaDon', '=', 'd.MaDon')
             ->join('CHUYEN as c', 'c.MaChuyen', '=', 'h.MaChuyen')->join('TUYEN as t', 't.MaTuyen', '=', 'c.MaTuyen')
-            ->where('d.MaTaiKhoan', Auth::id())->orderByDesc('d.MaDon')->orderBy('c.ThoiGianKhoiHanh')->limit(10)
+            ->where('d.MaTaiKhoan', Auth::id())
+            ->where(fn ($q) => $q->whereNull('d.LyDoHuy')->orWhere('d.LyDoHuy', '<>', \App\Services\BookingService::EDITED))->orderByDesc('d.MaDon')->orderBy('c.ThoiGianKhoiHanh')->limit(10)
             ->get(['d.MaTraCuu', 'd.TrangThai', 'd.TongTien', 't.TenTuyen', 'c.ThoiGianKhoiHanh']);
         if ($orders->isEmpty()) return 'Tài khoản của bạn chưa có đơn đặt vé nào.';
 
@@ -285,15 +288,13 @@ class ChatbotController extends Controller
         $answers = $this->faq($plain);
         try {
             if ($this->asksCoupons($plain)) {
-                $coupons = $this->coupons();
-                $answers[] = $coupons ? "Ưu đãi đang có:\n{$coupons}" : 'Hiện chưa có ưu đãi nào.';
+                $answers[] = $this->showCoupons();
             }
-            $sections = $this->sections($plain);
+            $sections = array_map(fn ($text) => $this->shorten($text, $scope), $this->sections($plain));
             array_push($answers, ...$sections);
             // Hỏi cách làm, chính sách hoặc thông tin khác thì không kèm danh sách chuyến.
             if (preg_match('/'.self::TRIP_ASK.'/', $plain) && !$sections || !$answers && $this->cities($plain)) {
-                $trips = $this->trips($scope, 5);
-                $answers[] = $trips ? "Một số chuyến sắp tới:\n{$trips}" : 'Hiện chưa có chuyến phù hợp sắp khởi hành.';
+                $answers[] = $this->showTrips($scope);
             }
         } catch (\Throwable $e) {
             report($e);
@@ -360,7 +361,7 @@ class ChatbotController extends Controller
 
     // Mọi truy vấn công khai bên dưới chỉ chọn đúng cột được phép hiển thị. Không đọc TAIKHOAN,
     // DATLAIMATKHAU, LIENKETDANGNHAP, HANHKHACH, THANHTOAN, VE; bảng đặt ghế chỉ dùng để đếm.
-    private function trips(string $plain, int $limit): string
+    private function findTrips(string $plain, int $limit): array
     {
         $now = \App\Support\TravelClock::nowUtc()->format('Y-m-d H:i:s');
         $where = "c.TrangThai = 'Scheduled' and c.ThoiGianKhoiHanh > ? and t.HoatDong = 1 and n.HoatDong = 1";
@@ -396,7 +397,7 @@ class ChatbotController extends Controller
         ]));
         if ($types) $where .= ' and '.$in('t.LoaiPhuongTien', $types);
 
-        $rows = DB::select("select t.LoaiPhuongTien, da.TenDiaPhuong as NoiDi, db.TenDiaPhuong as NoiDen,
+        return DB::select("select t.LoaiPhuongTien, da.TenDiaPhuong as NoiDi, db.TenDiaPhuong as NoiDen,
                 a.TenDiem as DiemDon, b.TenDiem as DiemTra, c.ThoiGianKhoiHanh, c.ThoiGianDen, c.GiaVe,
                 c.HanhLyXachTay, c.HanhLyKyGui, n.TenNhaCungCap,
                 (select count(*) from GHETHEOCHUYEN g where g.MaChuyen = c.MaChuyen and g.MoBan = 1
@@ -408,8 +409,79 @@ class ChatbotController extends Controller
             join DIEMDONTRA a on a.MaDiem = t.MaDiemDon join DIAPHUONG da on da.MaDiaPhuong = a.MaDiaPhuong
             join DIEMDONTRA b on b.MaDiem = t.MaDiemTra join DIAPHUONG db on db.MaDiaPhuong = b.MaDiaPhuong
             where {$where} order by {$order} limit {$limit}", $bindings);
+    }
 
-        return collect($rows)->map(fn ($t) => implode(' | ', array_filter([
+    // Bản gọn cho khách đọc: mỗi chuyến 3 dòng, tối đa 3 chuyến.
+    private function showTrips(string $scope): string
+    {
+        $rows = $this->findTrips($scope, 4);
+        if (!$rows) return 'Hiện chưa có chuyến phù hợp sắp khởi hành.';
+        $lines = [];
+        foreach (array_slice($rows, 0, 3) as $i => $t) {
+            $vehicle = self::VEHICLES[$t->LoaiPhuongTien] ?? $t->LoaiPhuongTien;
+            $provider = $this->short($t->TenNhaCungCap);
+            [$date, $start] = explode(' ', $this->time($t->ThoiGianKhoiHanh));
+            [$endDate, $end] = explode(' ', $this->time($t->ThoiGianDen));
+            $line = ($i + 1).'. '.$this->short($t->NoiDi).' → '.$this->short($t->NoiDen)
+                ."\n".(str_starts_with($provider, $vehicle) ? '' : $vehicle.' · ').$provider
+                ."\n".$date.', '.$start.' - '.$end.($endDate === $date ? '' : ' ('.substr($endDate, 0, 5).')')
+                ."\nTừ ".$this->money($t->GiaVe).' · Còn '.$t->GheTrong.' ghế';
+            if (preg_match('/hanh ly|ky gui|xach tay/', $scope)) {
+                $line .= "\nXách tay ".(float) $t->HanhLyXachTay.' kg · Ký gửi '.(float) $t->HanhLyKyGui.' kg';
+            }
+            $lines[] = $line;
+        }
+        $more = !$this->cities($scope) ? 'Bạn cho mình biết nơi đi, nơi đến và ngày đi để tìm đúng chuyến hơn nhé.'
+            : (count($rows) > 3 ? 'Còn chuyến khác, bạn xem đầy đủ ở trang Tìm chuyến.' : '');
+
+        return "Chuyến sắp tới:\n\n".implode("\n\n", $lines).($more ? "\n\n{$more}" : '');
+    }
+
+    private function showCoupons(): string
+    {
+        $rows = $this->findCoupons();
+        if (!$rows) return 'Hiện chưa có ưu đãi nào.';
+        $lines = array_map(fn ($o) => $o->MaApDung.': giảm '
+            .($o->LoaiGiamGia === 'Percentage' ? (float) $o->GiaTriGiam.'%' : $this->money($o->GiaTriGiam))
+            .($o->GiamToiDa ? ', tối đa '.$this->money($o->GiamToiDa) : '')
+            ."\n".($o->LoaiPhuongTien ? self::VEHICLES[$o->LoaiPhuongTien] : 'Mọi phương tiện')
+            .' · Đến '.substr($this->time($o->NgayKetThuc), 0, 10), array_slice($rows, 0, 4));
+
+        return "Ưu đãi đang có:\n\n".implode("\n\n", $lines)
+            .(count($rows) > 4 ? "\n\nCòn ".(count($rows) - 4).' mã khác, bạn xem ở trang Ưu đãi.' : '');
+    }
+
+    // Danh sách dài chỉ hiện 5 mục, bỏ ghi chú nội bộ và mục trùng.
+    private function shorten(string $text, string $scope): string
+    {
+        [$title, $body] = explode("\n", $this->nearby($text, $scope, 500), 2);
+        $items = array_values(array_unique(array_map(fn ($item) => preg_replace(
+            ['/: Điểm (phục vụ|đón bổ sung).*$/u', '/, chính sách: .*$/u', '/ · \w+(?= \()/u', '/\((Xe khách|Máy bay|Tàu hỏa), \1 /u'],
+            ['', '', '', '($1 '], $this->short($item)), explode("\n", $body))));
+
+        return $title."\n- ".implode("\n- ", array_slice($items, 0, 5))
+            .(count($items) > 5 ? "\n\nCòn nhiều mục khác, bạn hỏi kèm tên cụ thể để mình lọc giúp." : '');
+    }
+
+    // Có nhắc địa phương thì chỉ giữ các dòng của địa phương đó.
+    private function nearby(string $text, string $scope, int $max): string
+    {
+        [$title, $body] = explode("\n", $text, 2);
+        $items = explode("\n", $body);
+        $match = array_filter($items, fn ($item) => Str::contains($item, $this->cities($scope)));
+
+        return $title."\n".implode("\n", array_slice($match ?: $items, 0, $max));
+    }
+
+    private function short(string $name): string
+    {
+        return str_replace([' (mẫu)', 'Thành phố Hồ Chí Minh'], ['', 'TP. Hồ Chí Minh'], $name);
+    }
+
+    // Bản đầy đủ, chỉ dùng làm dữ liệu cho AI đọc.
+    private function trips(string $plain, int $limit): string
+    {
+        return collect($this->findTrips($plain, $limit))->map(fn ($t) => implode(' | ', array_filter([
             self::VEHICLES[$t->LoaiPhuongTien] ?? $t->LoaiPhuongTien, $t->NoiDi.' đi '.$t->NoiDen,
             'đón tại '.$t->DiemDon, 'trả tại '.$t->DiemTra,
             'đi '.$this->time($t->ThoiGianKhoiHanh), 'đến '.$this->time($t->ThoiGianDen),
@@ -423,7 +495,7 @@ class ChatbotController extends Controller
     private function points(): string
     {
         return $this->section('Điểm đón trả', DB::select('select d.TenDiem, d.DiaChi, d.LoaiPhuongTien, p.TenDiaPhuong
-            from DIEMDONTRA d join DIAPHUONG p on p.MaDiaPhuong = d.MaDiaPhuong order by p.TenDiaPhuong, d.LoaiPhuongTien limit 60'),
+            from DIEMDONTRA d join DIAPHUONG p on p.MaDiaPhuong = d.MaDiaPhuong order by p.TenDiaPhuong, d.LoaiPhuongTien limit 500'),
             fn ($d) => $d->TenDiem.' ('.self::VEHICLES[$d->LoaiPhuongTien].', '.$d->TenDiaPhuong.')'.($d->DiaChi ? ': '.$d->DiaChi : ''));
     }
 
@@ -435,7 +507,7 @@ class ChatbotController extends Controller
                     join CHUYEN c on c.MaChuyen = h.MaChuyen join TUYEN t on t.MaTuyen = c.MaTuyen
                     where dg.TrangThai = 'Published' and t.MaNhaCungCap = n.MaNhaCungCap and t.LoaiPhuongTien = v.LoaiPhuongTien) as Sao
             from NHACUNGCAP n join DICHVUNHACUNGCAP v on v.MaNhaCungCap = n.MaNhaCungCap
-            where n.HoatDong = 1 order by n.TenNhaCungCap limit 60"),
+            where n.HoatDong = 1 order by n.TenNhaCungCap limit 500"),
             fn ($n) => $n->TenNhaCungCap.' ('.self::VEHICLES[$n->LoaiPhuongTien].')'
                 .($n->SoDienThoai ? ', điện thoại '.$n->SoDienThoai : '')
                 .($n->Sao ? ', đánh giá '.round($n->Sao, 1).'/5 sao' : '')
@@ -446,10 +518,10 @@ class ChatbotController extends Controller
     {
         return $this->section('Các tuyến', DB::select('select t.TenTuyen, t.LoaiPhuongTien, t.KhoangCachKm, t.ThoiGianDuKien, n.TenNhaCungCap
             from TUYEN t join NHACUNGCAP n on n.MaNhaCungCap = t.MaNhaCungCap
-            where t.HoatDong = 1 and n.HoatDong = 1 order by t.TenTuyen limit 60'),
+            where t.HoatDong = 1 and n.HoatDong = 1 order by t.TenTuyen limit 500'),
             fn ($t) => $t->TenTuyen.' ('.self::VEHICLES[$t->LoaiPhuongTien].', '.$t->TenNhaCungCap.')'
                 .($t->KhoangCachKm ? ', '.$t->KhoangCachKm.' km' : '')
-                .($t->ThoiGianDuKien ? ', khoảng '.intdiv($t->ThoiGianDuKien, 60).' giờ'.($t->ThoiGianDuKien % 60 ? ' '.($t->ThoiGianDuKien % 60).' phút' : '') : ''));
+                .($t->ThoiGianDuKien ? ', khoảng '.trim(($t->ThoiGianDuKien >= 60 ? intdiv($t->ThoiGianDuKien, 60).' giờ ' : '').($t->ThoiGianDuKien % 60 ? ($t->ThoiGianDuKien % 60).' phút' : '')) : ''));
     }
 
     private function seatTypes(): string
@@ -457,17 +529,21 @@ class ChatbotController extends Controller
         return $this->section('Phương tiện và loại ghế', DB::select('select n.TenNhaCungCap, p.KieuPhuongTien, g.LoaiGhe, count(*) as SoGhe
             from PHUONGTIEN p join NHACUNGCAP n on n.MaNhaCungCap = p.MaNhaCungCap join GHE g on g.MaPhuongTien = p.MaPhuongTien
             where p.HoatDong = 1 and n.HoatDong = 1
-            group by p.MaPhuongTien, n.TenNhaCungCap, p.KieuPhuongTien, g.LoaiGhe limit 60'),
-            fn ($g) => $g->TenNhaCungCap.': '.$g->KieuPhuongTien.', '.$g->SoGhe.' ghế '.$g->LoaiGhe);
+            group by p.MaPhuongTien, n.TenNhaCungCap, p.KieuPhuongTien, g.LoaiGhe limit 500'),
+            fn ($g) => $g->TenNhaCungCap.': '.$g->KieuPhuongTien.', '.$g->SoGhe.' chỗ '.Str::lower(\App\Support\SeatClassLabels::label($g->LoaiGhe)));
+    }
+
+    private function findCoupons(): array
+    {
+        $now = \App\Support\TravelClock::nowUtc()->format('Y-m-d H:i:s');
+
+        return DB::select('select MaApDung, TenUuDai, LoaiPhuongTien, LoaiGiamGia, GiaTriGiam, GiamToiDa, GiaTriDonToiThieu, NgayKetThuc
+            from UUDAI where HoatDong = 1 and NgayBatDau <= ? and NgayKetThuc > ? limit 30', [$now, $now]);
     }
 
     private function coupons(): string
     {
-        $now = \App\Support\TravelClock::nowUtc()->format('Y-m-d H:i:s');
-
-        return collect(DB::select('select MaApDung, TenUuDai, LoaiPhuongTien, LoaiGiamGia, GiaTriGiam, GiamToiDa, GiaTriDonToiThieu, NgayKetThuc
-            from UUDAI where HoatDong = 1 and NgayBatDau <= ? and NgayKetThuc > ? limit 30', [$now, $now]))
-            ->map(fn ($o) => $o->MaApDung.': '.$o->TenUuDai.', giảm '
+        return collect($this->findCoupons())->map(fn ($o) => $o->MaApDung.': '.$o->TenUuDai.', giảm '
                 .($o->LoaiGiamGia === 'Percentage' ? (float) $o->GiaTriGiam.'%' : $this->money($o->GiaTriGiam))
                 .($o->LoaiPhuongTien ? ', cho '.Str::lower(self::VEHICLES[$o->LoaiPhuongTien]) : '')
                 .($o->GiamToiDa ? ', tối đa '.$this->money($o->GiamToiDa) : '')
@@ -489,7 +565,7 @@ class ChatbotController extends Controller
     private function context(string $plain, string $scope): string
     {
         $parts = ['Hôm nay: '.\App\Support\TravelClock::nowUtc()->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
-            'TravelBooking bán vé xe khách, máy bay và tàu hỏa; giữ ghế tối đa 15 phút; chỉ thanh toán thử.',
+            'TravelBooking bán vé xe khách, máy bay và tàu hỏa. Bạn thanh toán được bằng MoMo, VNPay hoặc thẻ. Đây là cổng thử nghiệm nên không trừ tiền thật. Ghế được giữ 10 phút từ lúc bạn chọn ghế đầu tiên, và tự giữ thêm khi bạn mở mã MoMo hoặc VNPay, tối đa 30 phút.',
             'Chính sách hủy vé: '.self::CANCEL, ...array_diff($this->faq($plain), [self::CANCEL])];
         if ($this->cities($scope) || preg_match('/'.self::TRIP_ASK.'|\b(chuyen|ve|xe|tau|may bay)\b/', $plain)) {
             $trips = $this->trips($scope, self::AI_TRIPS);
@@ -499,6 +575,6 @@ class ChatbotController extends Controller
         }
         if ($this->asksCoupons($plain)) $parts[] = "ƯU ĐÃI:\n".($this->coupons() ?: 'Hiện chưa có ưu đãi nào.');
 
-        return Str::limit(implode("\n", [...$parts, ...$this->sections($plain)]), 7000);
+        return Str::limit(implode("\n", [...$parts, ...array_map(fn ($text) => $this->nearby($text, $scope, 60), $this->sections($plain))]), 7000);
     }
 }

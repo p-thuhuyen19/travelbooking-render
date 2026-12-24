@@ -117,6 +117,9 @@
             event.target.value = event.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
         });
         $('agree').addEventListener('change', () => { if ($('agree').checked) $('agreement-error').hidden = true; });
+        // Nút Quay lại ở đầu trang cũng đưa về trang điền thông tin.
+        const editInfo = document.querySelector('[form=edit-order][value=info]');
+        if (editInfo) document.querySelector('.booking-back')?.addEventListener('click', event => { event.preventDefault(); editInfo.click(); });
         form.addEventListener('submit', event => {
             if (submitting) { event.preventDefault(); return; }
             if (!validate()) { event.preventDefault(); return; }

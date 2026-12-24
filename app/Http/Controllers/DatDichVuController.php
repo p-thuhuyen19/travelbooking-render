@@ -66,6 +66,8 @@ class DatDichVuController extends Controller
             ->leftJoin('DIAPHUONG as y', 'y.MaDiaPhuong', '=', 'b.MaDiaPhuong')
             ->select('d.*', 'x.TenDiaPhuong as origin', 'y.TenDiaPhuong as destination',
                 'a.TenDiem as pickup', 'b.TenDiem as dropoff', 'c.ThoiGianKhoiHanh')
+            // "Đã hủy" chỉ dành cho đơn từng thanh toán thành công; chưa trả tiền thì là "Hết hạn".
+            ->selectRaw("EXISTS(SELECT 1 FROM THANHTOAN tt WHERE tt.MaDon = d.MaDon AND (tt.TrangThai = 'Success' OR (tt.TrangThai IN ('RefundPending','Refunded') AND tt.DaXacNhanDon = 1))) as DaTra")
             ->orderByDesc('d.NgayDat')->orderByDesc('d.MaDon');
 
         $columns = ['code'=>'Mã đơn','name'=>'Khách hàng','service'=>'Phương tiện','date'=>'Ngày đặt',
@@ -78,7 +80,7 @@ class DatDichVuController extends Controller
                 'route'=>$row->origin ? $row->origin.($row->KieuHanhTrinh === 'RoundTrip' ? ' ↔ ' : ' → ').$row->destination : '—',
                 'amount'=>number_format($row->TongTien, 0, ',', '.').' đ',
                 'status'=>['PendingConfirmation'=>'Chờ xác nhận','Confirmed'=>'Đã xác nhận','Completed'=>'Đã hoàn thành',
-                    'Cancelled'=>'Đã hủy','Expired'=>'Hết hạn'][$row->TrangThai],
+                    'Cancelled'=>$row->DaTra ? 'Đã hủy' : 'Hết hạn','Expired'=>'Hết hạn'][$row->TrangThai],
             ];
             return $row;
         };

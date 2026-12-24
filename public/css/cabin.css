@@ -280,3 +280,6 @@
 .real-booking .cabin.real-vehicle-tau-hoa.has-berths .flow-seat input:checked+span{background:#087487;color:white}
 .real-booking .cabin.real-vehicle-tau-hoa.has-berths .flow-seat.is-unavailable>span{background:#e3ebed;border-color:#738995;color:#526977}
 .real-booking.tau-hoa .real-legend>span{display:inline-flex;align-items:center;gap:8px}
+.real-payment .pay-edit{display:flex;gap:10px;margin:14px 0}
+.real-payment .pay-edit button{flex:1;padding:9px 10px;border:1px solid #0b627b;border-radius:9px;background:#fff;color:#0b627b;font:inherit;font-weight:600;cursor:pointer}
+.real-payment .pay-edit button:hover{background:#eaf7fa}

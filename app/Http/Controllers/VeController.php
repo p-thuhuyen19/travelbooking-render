@@ -40,6 +40,10 @@ class VeController extends Controller
             ->join('DIAPHUONG as p2', 'p2.MaDiaPhuong', '=', 'tra.MaDiaPhuong')
             ->join('GHE as g', 'g.MaGhe', '=', 'ct.MaGhe')
             ->leftJoin('VE as v', 'v.MaChiTiet', '=', 'ct.MaChiTiet')
+            // Chỉ đơn đã thanh toán mới có vé. Đơn chưa trả tiền chỉ nằm ở Quản lý đặt dịch vụ.
+            ->where(fn ($q) => $q->whereNotNull('v.MaVe')->orWhereExists(fn ($p) => $p->selectRaw('1')->from('THANHTOAN as tt')->whereColumn('tt.MaDon', 'd.MaDon')
+                ->where(fn ($s) => $s->where('tt.TrangThai', 'Success')
+                    ->orWhere(fn ($r) => $r->whereIn('tt.TrangThai', ['RefundPending', 'Refunded'])->where('tt.DaXacNhanDon', 1)))))
             ->when(TicketGate::ready(), fn ($q) => $q->leftJoin('SOATVE as sv', 'sv.MaVe', '=', 'v.MaVe')->leftJoin('TAIKHOAN as ns', 'ns.MaTaiKhoan', '=', 'sv.MaNguoiSoat'));
     }
 

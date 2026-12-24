@@ -50,6 +50,7 @@
 @endsection
 
 @push('scripts')
+<!-- Nút mở chat ở trang chủ, nhúng khung chat -->
 <button type="button" class="portal-quick-support travel-launcher" aria-controls="chatbot" aria-expanded="false" aria-label="Mở trò chuyện">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-12.7 8.2L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg>
 </button>

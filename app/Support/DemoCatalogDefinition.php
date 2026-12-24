@@ -139,9 +139,9 @@ class DemoCatalogDefinition
     public static function providers(): array
     {
         return [
-            'Flight'=>['Bắc Việt Air (mẫu)','Biển Xanh Air (mẫu)','Cánh Việt Air (mẫu)'],
-            'Bus'=>['Xe khách Hành Trình Việt (mẫu)','Xe khách Bình Minh (mẫu)','Xe khách Miền Xanh (mẫu)','Xe khách Bắc Nam (mẫu)'],
-            'Train'=>['Đường sắt Bắc Nam (mẫu)','Đường sắt Di Sản (mẫu)'],
+            'Flight'=>['Bắc Việt Air','Biển Xanh Air','Cánh Việt Air'],
+            'Bus'=>['Xe khách Hành Trình Việt','Xe khách Bình Minh','Xe khách Miền Xanh','Xe khách Bắc Nam'],
+            'Train'=>['Đường sắt Bắc Nam','Đường sắt Di Sản'],
         ];
     }
 }

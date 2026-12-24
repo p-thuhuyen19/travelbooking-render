@@ -3,13 +3,14 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class BookingService
 {
-    public const TOO_LATE = 'Thời gian giữ ghế còn dưới 3 phút, không đủ để thanh toán an toàn. Bấm Quay lại, hủy đơn này rồi đặt lại để có thêm thời gian.';
+    public const TOO_LATE = 'Đã hết giờ giữ ghế hoặc không còn đủ thời gian để thanh toán an toàn. Vui lòng chọn lại ghế.';
 
     private function fail(string $message): never
     {
@@ -127,49 +128,59 @@ class BookingService
                 'TienVe'=>$fare, 'PhiBoSung'=>$extra, 'TienGiam'=>$discount]);
             $journeys = [];
             foreach ($tripIds as $index=>$id) $journeys[$id] = DB::table('HANHTRINH')->insertGetId(['MaDon'=>$order,'MaChuyen'=>$id,'ChieuDi'=>$index?'Return':'Outbound']);
+            // Đơn đếm tiếp đồng hồ đã chạy từ lúc chọn ghế, không tính lại từ đầu.
+            $until = SeatHold::ready() && !empty($data['hold_key']) ? SeatHold::until($data['hold_key']) : null;
             $passengers = [];
             foreach ($data['passengers'] as $p) $passengers[] = DB::table('HANHKHACH')->insertGetId(['MaDon'=>$order,'HoTen'=>$p['name'],
                 'NgaySinh'=>$p['birth_date'] ?? null,'GioiTinh'=>$p['gender'] ?? null,'QuocTich'=>$p['nationality'] ?? null, 'LoaiGiayTo'=>$p['document_type'] ?? null, 'GiayToMaHoa'=>$bus ? null : Crypt::encryptString($p['document'])]);
             foreach ($tripIds as $id) foreach ($passengers as $index=>$passenger) {
                 $seat = $selected[$id][$index];
                 DB::table('CHITIETDATVE')->insert(['MaDon'=>$order,'MaHanhTrinh'=>$journeys[$id],'MaHanhKhach'=>$passenger,
-                    'MaChuyen'=>$id,'MaGhe'=>$seat->MaGhe,'GiaVeLucDat'=>$trips[$id]->GiaVe,'PhuThuGhe'=>$seat->PhuThu,
+                    'MaChuyen'=>$id,'MaGhe'=>$seat->MaGhe,'HetHanGiuGhe'=>$until,'GiaVeLucDat'=>$trips[$id]->GiaVe,'PhuThuGhe'=>$seat->PhuThu,
                     'HanhLyMuaThem'=>isset($baggage[$id][$index]) ? 23 : 0,
                     'PhiHanhLy'=>$baggage[$id][$index] ?? 0]);
             }
+            if (!empty($data['hold_key']) && $cap = SeatHold::cap($data['hold_key'])) Cache::put("order-cap:$order", $cap, now()->addMinutes(SeatHold::MAX_MINUTES));
             SeatHold::release($data['hold_key'] ?? null);
             return $order;
         }, 3);
     }
 
-    /**
-     * Khách mở mã thanh toán: khóa ghế thêm cho đủ 12 phút, còn mã sống tối đa 10 phút.
-     * Tổng cộng không quá 30 phút từ lúc đặt đơn, để không ai giữ ghế mãi.
-     *
-     * @return ?\Carbon\CarbonImmutable hạn của mã; null khi không còn đủ thời gian để trả an toàn
-     */
-    public static function openGateway(int $id): ?\Carbon\CarbonImmutable
+    /** Giờ nhả ghế nếu mở mã ngay lúc này: thêm cho đủ 12 phút, tổng cộng không quá 30 phút từ ghế đầu tiên. */
+    private static function extended(int $id): string
     {
-        $until = 'LEAST(UTC_TIMESTAMP() + INTERVAL 12 MINUTE, d.NgayDat + INTERVAL 30 MINUTE, c.ThoiGianKhoiHanh)';
+        // Không nhớ được giờ chọn ghế đầu tiên thì tính 20 phút từ lúc tạo đơn (đơn tạo muộn nhất ở phút 10).
+        $cap = Cache::get("order-cap:$id");
+        $cap = $cap ? DB::getPdo()->quote($cap) : 'd.NgayDat + INTERVAL 20 MINUTE';
+
+        return "GREATEST(ct.HetHanGiuGhe, LEAST(UTC_TIMESTAMP() + INTERVAL 12 MINUTE, $cap, d.NgayDat + INTERVAL 30 MINUTE, c.ThoiGianKhoiHanh))";
+    }
+
+    private const HELD = "CHITIETDATVE ct JOIN DONDATVE d ON d.MaDon = ct.MaDon JOIN CHUYEN c ON c.MaChuyen = ct.MaChuyen";
+    private const HELD_WHERE = "ct.MaDon = ? AND ct.TrangThai = 'Held' AND d.TrangThai = 'PendingConfirmation' AND ct.HetHanGiuGhe > UTC_TIMESTAMP()";
+
+    /**
+     * Hạn của mã thanh toán nếu mở lúc này: tối đa 10 phút và sớm hơn giờ nhả ghế 2 phút.
+     * Chưa cộng giờ cho ghế. Trả về null khi ghế đã hết giờ hoặc không còn đủ 3 phút để trả an toàn.
+     */
+    public static function codeUntil(int $id): ?\Carbon\CarbonImmutable
+    {
+        $hold = DB::selectOne('SELECT MIN('.self::extended($id).') AS hold FROM '.self::HELD.' WHERE '.self::HELD_WHERE, [$id])->hold;
+        if (!$hold) return null;
+        $hold = \Carbon\CarbonImmutable::parse($hold,'UTC');
+        return $hold->lt(now('UTC')->addMinutes(3)) ? null : $hold->subMinutes(2)->min(now('UTC')->addMinutes(10));
+    }
+
+    /** Đã mở được mã: giữ ghế thêm để ghế luôn khóa lâu hơn mã. False khi ghế vừa hết giờ, không được đưa mã cho khách. */
+    public static function extendHold(int $id): bool
+    {
         try {
-            DB::update("UPDATE CHITIETDATVE ct JOIN DONDATVE d ON d.MaDon = ct.MaDon JOIN CHUYEN c ON c.MaChuyen = ct.MaChuyen
-                SET ct.HetHanGiuGhe = $until WHERE ct.MaDon = ? AND ct.TrangThai = 'Held' AND d.TrangThai = 'PendingConfirmation'
-                AND ct.HetHanGiuGhe > UTC_TIMESTAMP() AND ct.HetHanGiuGhe < $until", [$id]);
+            DB::update('UPDATE '.self::HELD.' SET ct.HetHanGiuGhe = '.self::extended($id).' WHERE '.self::HELD_WHERE.' AND ct.HetHanGiuGhe < '.self::extended($id), [$id]);
         } catch (\Illuminate\Database\QueryException $error) {
             // 1644: database chưa chạy migration cho phép dời giờ; vẫn dùng giờ giữ ban đầu.
             if (($error->errorInfo[1] ?? 0) !== 1644) throw $error;
         }
-        $until = self::payUntil($id);
-        return $until ? $until->min(now('UTC')->addMinutes(10)) : null;
-    }
-
-    /** Sớm hơn giờ nhả ghế 2 phút; null khi còn dưới 3 phút. */
-    private static function payUntil(int $id): ?\Carbon\CarbonImmutable
-    {
-        $hold = DB::table('CHITIETDATVE')->where(['MaDon'=>$id,'TrangThai'=>'Held'])->min('HetHanGiuGhe');
-        if (!$hold) return null;
-        $hold = \Carbon\CarbonImmutable::parse($hold,'UTC');
-        return $hold->lt(now('UTC')->addMinutes(3)) ? null : $hold->subMinutes(2);
+        return DB::selectOne('SELECT COUNT(*) AS n FROM '.self::HELD.' WHERE '.self::HELD_WHERE, [$id])->n > 0;
     }
 
     public function payLocal(int $id, string $method = 'BankTransfer'): void
@@ -244,15 +255,32 @@ class BookingService
         }, 3);
     }
 
-    public function cancel(int $id): void
+    /** Lý do của đơn được đóng lại vì khách quay lại sửa; những đơn này không hiện trong Đơn của tôi. */
+    public const EDITED = 'Khách quay lại sửa trước khi thanh toán';
+
+    /** Đóng đơn chưa trả để khách sửa thông tin hoặc đổi ghế. Ghế vẫn được giữ, đồng hồ không tính lại. */
+    public function reopen(int $id, string $key): void
     {
-        DB::transaction(function () use ($id) {
+        DB::transaction(function () use ($id, $key) {
+            $trips = DB::table('HANHTRINH')->where('MaDon',$id)->pluck('MaChuyen');
+            // Khóa chuyến như lúc giữ ghế, để không ai chen vào giữa lúc nhả và giữ lại.
+            DB::table('CHUYEN')->whereIn('MaChuyen',$trips)->orderBy('MaChuyen')->lockForUpdate()->get(['MaChuyen']);
+            $seats = DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->where('HetHanGiuGhe','>',now('UTC')->toDateTimeString())->lockForUpdate()->get();
+            if ($seats->isEmpty()) $this->fail('Đơn đã hết giờ giữ ghế. Vui lòng chọn lại ghế.');
+            $this->cancel($id, self::EDITED);
+            SeatHold::restore($key, $seats->groupBy('MaChuyen')->map(fn ($rows) => $rows->pluck('MaGhe')->all())->all(), $seats->min('HetHanGiuGhe'));
+        }, 3);
+    }
+
+    public function cancel(int $id, string $reason = 'Khách yêu cầu hủy trước thanh toán'): void
+    {
+        DB::transaction(function () use ($id, $reason) {
             $order = DB::table('DONDATVE')->where('MaDon',$id)->lockForUpdate()->first();
             abort_unless($order,404);
             if (in_array($order->TrangThai,['Cancelled','Expired'])) return;
             if ($order->TrangThai !== 'PendingConfirmation') $this->fail('Đơn đã thanh toán cần chính sách hủy và quy trình hoàn tiền; chưa hỗ trợ hủy tự động.');
             if (DB::table('THANHTOAN')->where('MaDon',$id)->whereIn('TrangThai',['Pending','Processing','Success'])->exists()) $this->fail('Đang có giao dịch, cần đối soát trước khi hủy.');
-            DB::table('DONDATVE')->where('MaDon',$id)->update(['TrangThai'=>'Cancelled','NgayHuy'=>now('UTC'),'LyDoHuy'=>'Khách yêu cầu hủy trước thanh toán']);
+            DB::table('DONDATVE')->where('MaDon',$id)->update(['TrangThai'=>'Cancelled','NgayHuy'=>now('UTC'),'LyDoHuy'=>$reason]);
             DB::table('CHITIETDATVE')->where('MaDon',$id)->where('TrangThai','Held')->update(['TrangThai'=>'Released']);
         }, 3);
     }

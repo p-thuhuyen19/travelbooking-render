@@ -112,6 +112,14 @@ class DatabaseBookingController extends Controller
         return $legs;
     }
 
+    private const HOLD_ENDED = 'Đã hết '.SeatHold::MINUTES.' phút giữ ghế. Vui lòng chọn lại ghế, thông tin đã điền vẫn còn.';
+
+    /** Hết giờ thì phải chọn lại ghế, kể cả khi chưa ai lấy ghế đó. */
+    private function requireHold(array $flow): void
+    {
+        if (SeatHold::ready() && !SeatHold::remaining($flow['key'])) $this->fail(self::HOLD_ENDED);
+    }
+
     private function validateSeats(array $flow, array $selected, Catalog $catalog): void
     {
         foreach ($this->legs($flow, $catalog) as $leg) {
@@ -130,11 +138,7 @@ class DatabaseBookingController extends Controller
         $this->validateSeats($flow, $selected, $catalog);
         $seats = $this->selection($flow, $selected);
         foreach ($seats as $trip => $ids) SeatHold::release($flow['key'], $trip, null, $ids);
-        // Đi tới đi lui giữa hai trang trong cùng một lượt giữ không được thêm giờ.
-        $continued = !empty($flow['form_started']) && SeatHold::remaining($flow['key']) > 0;
         SeatHold::take($flow['key'], $seats, $flow['count']);
-        if (!$continued) SeatHold::restart($flow['key']);
-        $flow['form_started'] = true;
         $flow['selected'] = $selected;
         $request->session()->put('database_booking', $flow);
         return redirect()->route('dien-thong-tin.index', ['phuongTien'=>$type,'flow'=>$flow['key']]);
@@ -146,6 +150,7 @@ class DatabaseBookingController extends Controller
         if ($id = $request->session()->get('database_booking_orders.'.$flow['key'])) return redirect()->route('booking.payment', compact('id'));
         if (empty($flow['selected'])) return redirect($flow['seatUrl']);
         try {
+            $this->requireHold($flow);
             $this->validateSeats($flow, $flow['selected'], $catalog);
         } catch (ValidationException $error) {
             // Ghế đã mất thì về sơ đồ chọn lại; quay lại chính trang này sẽ lặp vô tận.
@@ -193,6 +198,7 @@ class DatabaseBookingController extends Controller
                 'passengers.*.nationality'=>'nullable|string|max:50','passengers.*.document_type'=>'nullable|in:CCCD,Passport','passengers.*.document'=>'nullable|string|max:50',
             ]);
             $request->session()->put('booking_drafts.'.$flow['key'],$draft+['saved_at'=>time()]);
+            if (SeatHold::ready() && !SeatHold::remaining($flow['key'])) return redirect($flow['seatUrl'])->withErrors(['booking'=>self::HOLD_ENDED]);
             return redirect($flow['seatUrl']);
         }
 
@@ -229,6 +235,7 @@ class DatabaseBookingController extends Controller
             'passengers.*.nationality.regex'=>'Quốc tịch không hợp lệ.',
         ]);
         try {
+            $this->requireHold($flow);
             $this->validateSeats($flow, $flow['selected'], $catalog);
         } catch (ValidationException $error) {
             // Giữ lại thông tin đã điền để khách chỉ phải chọn ghế khác.
@@ -244,7 +251,8 @@ class DatabaseBookingController extends Controller
         if (!$request->user()) $request->session()->put('guest_orders', array_slice(array_unique([...$request->session()->get('guest_orders', []), $id]), -50));
         $request->session()->put('database_booking_orders.'.$flow['key'], $id);
         $request->session()->forget('portal_search.coupon');
-        $request->session()->forget('booking_drafts.'.$flow['key']);
+        // Giữ lại để khách từ trang thanh toán quay lại sửa không phải điền từ đầu.
+        $request->session()->put('booking_drafts.'.$flow['key'], $request->only(['contact_name','contact_email','contact_phone','coupon','extras','passengers'])+['saved_at'=>time()]);
         return redirect()->route('booking.payment', ['id'=>$id]);
     }
 
@@ -291,7 +299,36 @@ class DatabaseBookingController extends Controller
             'chiTietGia'=>['Tiền vé'=>(int)$order->TienVe,'Thuế'=>(int)$order->Thue,...\App\Support\PassengerExtras::breakdown($order),'Ưu đãi'=>-(int)$order->TienGiam],
             'tongTien'=>(int)$order->TongTien,'chonUrl'=>route('booking.show',$id)];
         $expiresAt=$expires?CarbonImmutable::parse($expires,'UTC')->timestamp:time();$maDatCho=$order->MaTraCuu;$token=(string)$id;
-        return view('booking-flow.payment', compact('order','journeys','expires','ve','dichVu','expiresAt','maDatCho','token'));
+        return view('booking-flow.payment', compact('order','journeys','expires','ve','dichVu','expiresAt','maDatCho','token') + ['editable'=>(bool)$this->editing($request, $id)]);
+    }
+
+    /** Lượt đặt trong phiên này đã tạo ra đơn; null khi đơn được mở từ nơi khác nên không còn thông tin để sửa. */
+    private function editing(Request $request, int $id): ?array
+    {
+        $flow = $request->session()->get('database_booking');
+
+        return $flow && (int)$request->session()->get('database_booking_orders.'.$flow['key']) === $id ? $flow : null;
+    }
+
+    /** Từ trang thanh toán quay lại sửa thông tin hoặc đổi ghế, vẫn tính chung đồng hồ giữ ghế. */
+    public function edit(Request $request, int $id, BookingService $bookings)
+    {
+        $this->order($request, $id);
+        $to = $request->validate(['to'=>'required|in:info,seats'])['to'];
+        $payment = redirect()->route('booking.payment', $id);
+        if (!$flow = $this->editing($request, $id)) return $payment;
+        $until = max((int)$request->session()->get("momo.$id.until"), (int)$request->session()->get("gateway.$id"));
+        if ($until > time()) {
+            return $payment->with('error', 'Mã thanh toán vừa mở còn hiệu lực tới '.CarbonImmutable::createFromTimestamp($until, 'Asia/Ho_Chi_Minh')->format('H:i').' nên chưa sửa đơn được. Bạn thanh toán bằng mã đó, hoặc hủy đơn để đặt lại.');
+        }
+        try {
+            $bookings->reopen($id, $flow['key']);
+        } catch (ValidationException $error) {
+            return $payment->withErrors($error->errors());
+        }
+        $request->session()->forget(['database_booking_orders.'.$flow['key'], "momo.$id", "gateway.$id"]);
+
+        return $to === 'seats' ? redirect($flow['seatUrl']) : redirect()->route('dien-thong-tin.index', ['phuongTien'=>$flow['type'],'flow'=>$flow['key']]);
     }
 
     public function pay(Request $request, int $id, BookingService $bookings)
@@ -303,7 +340,10 @@ class DatabaseBookingController extends Controller
         if($request->input('phuong_thuc')==='card' && !config('services.vnpay.hash_secret'))$rules['otp_demo']='required|in:123456';
         $data = $request->validate($rules);
         // Có khóa trong .env thì dùng cổng thật; chưa có thì vẫn thanh toán mô phỏng.
-        if ($data['method'] === 'BankTransfer' && config('services.sepay.key')) return redirect()->route('sepay.qr', $id);
+        if ($data['method'] === 'BankTransfer' && config('services.sepay.key')) {
+            $request->session()->put("gateway.$id", time() + 600);
+            return redirect()->route('sepay.qr', $id);
+        }
         if ($data['method'] === 'EWallet' && $request->input('vi_demo') === 'momo' && config('services.momo.secret_key')) return MomoController::start($id, $bookings);
         if (config('services.vnpay.hash_secret')) {
             if ($data['method'] === 'Card') return VnpayController::start($request, $id, $bookings, $request->input('loai_the') === 'quoc-te' ? 'INTCARD' : 'VNBANK');
@@ -327,6 +367,8 @@ class DatabaseBookingController extends Controller
             'tenChuyen'=>$legs[0]['ten'].($dichVu === 'xe-khach' ? '' : ' · '.$legs[0]['soHieu']),
             'hanhKhach'=>$names->count() === 1 ? $names->first() : $names->count().' hành khách'];
         $payment = \App\Support\PaymentLabels::latest($id);
+        // Trả tiền xong thì không giữ thông tin hành khách trong phiên nữa.
+        if ($order->TrangThai === 'Confirmed' && $flow = $this->editing($request, $id)) $request->session()->forget('booking_drafts.'.$flow['key']);
 
         return view('booking-flow.result', compact('order','ve','dichVu','payment'));
     }

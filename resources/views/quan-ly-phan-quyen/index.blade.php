@@ -23,7 +23,6 @@
         data-matrix="{{ json_encode($matrix, JSON_UNESCAPED_UNICODE) }}"
         data-roles="{{ json_encode($roles, JSON_UNESCAPED_UNICODE) }}"
         data-versions="{{ json_encode($versions) }}"
-        data-reserved="{{ json_encode($reserved) }}"
         >
 
         <!-- 03. DANH SÁCH VAI TRÒ -->
@@ -67,12 +66,14 @@
                             <tr>
                                 <th scope="row">{{ $label }}</th>
                                 @foreach ($actions as $action => $actionLabel)
-                                    <td>
-                                        <input type="checkbox" data-function="{{ $key }}"
+                                    @php $unused = in_array($action, \App\Support\TravelPermissionPolicy::UNUSED[$key] ?? [], true); @endphp
+                                    <td @if($unused) title="Trang này không có chức năng {{ $actionLabel }}" @endif>
+                                        @if($unused)<span aria-label="Không có chức năng này" style="color:#9aa9b5">—</span>@endif
+                                        <input type="checkbox" @if($unused) style="display:none" @endif data-function="{{ $key }}"
                                             data-action="{{ $action }}"
                                             aria-label="{{ $label }} — {{ $actionLabel }}"
                                             @checked($matrix['admin'][$key][$action])
-                                            @disabled(in_array($key, $reserved, true))>
+                                            disabled>
                                     </td>
                                 @endforeach
                             </tr>
@@ -143,8 +144,8 @@
         <h2 id="permissionInfoTitle">Thông tin phân quyền</h2>
         <button type="button" class="close-btn" data-close aria-label="Đóng"><i data-lucide="x"></i></button>
     </div>
-    <p>Quản trị viên có toàn quyền. Quyền quản lý nhân viên và phân quyền chỉ dành cho quản trị viên.</p>
-    <p class="permission-modal-note">Thêm, Sửa và Xóa yêu cầu quyền Xem. Quyền được lưu trong cơ sở dữ liệu và thực thi trên các route đã gắn middleware tương ứng.</p>
+    <p>Quản trị viên có toàn quyền. Vai trò được Sửa ở Quản lý phân quyền có thể tự cấp thêm quyền cho mình, nên chỉ cấp cho người tin cậy.</p>
+    <p class="permission-modal-note">Thêm, Sửa và Xóa yêu cầu quyền Xem. Nhập từ Excel, phát hành vé tính là Thêm. Tạm ngưng, xác nhận, duyệt, soát vé tính là Sửa. Hủy đơn, hủy vé, khóa nhân viên tính là Xóa. Nút nào vai trò không có quyền sẽ bị làm xám; dấu — là trang không có chức năng đó.</p>
     <div class="modal-actions"><button type="button" class="outline-btn" data-close>Đóng</button></div>
 </dialog>
 

@@ -14,7 +14,7 @@ window.seatHold = (() => {
     function draw() {
         const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
         box.classList.toggle('is-low', left < 60);
-        if (left <= 60 && left > 0 && !warned) { warned = true; seatWarn(box.dataset.late ? 'Còn 1 phút giữ ghế. Bạn hoàn tất thông tin để không mất chỗ nhé.' : 'Còn 1 phút giữ ghế. Bấm Tiếp tục để có thêm 10 phút điền thông tin.'); }
+        if (left <= 60 && left > 0 && !warned) { warned = true; seatWarn(box.dataset.late ? 'Còn 1 phút giữ ghế. Bạn hoàn tất thông tin để không mất chỗ nhé.' : 'Còn 1 phút giữ ghế. Hết giờ bạn sẽ phải chọn lại ghế.'); }
         if (left) box.querySelector('b').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
         else {
             clearInterval(timer);
@@ -40,6 +40,8 @@ window.seatHold = (() => {
 }
 (() => {
  const form=document.querySelector('[data-passenger-form]');if(!form)return;
+ // Hết giờ thì lưu thông tin đang điền rồi về trang chọn ghế.
+ document.addEventListener('seat-hold-ended',()=>form.requestSubmit(form.querySelector('[name=intent]')));
  const back=document.querySelector('.booking-back');
  if(back)back.addEventListener('click',event=>{event.preventDefault();form.requestSubmit(form.querySelector('[name=intent]'))});
  form.addEventListener('submit',event=>{if(event.submitter?.name==='intent'||!form.checkValidity())return;const submit=form.querySelector('.tt-pay-button');if(submit){submit.disabled=true;submit.textContent='Đang tạo đơn…'}});

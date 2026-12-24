@@ -753,7 +753,7 @@
     <!-- ======================================
          12. NÚT MỞ LẠI CHAT KHI THU NHỎ
     ======================================= -->
-
+<!-- Nút mở chat & nhúng khung chat ở trung tâm hỗ trợ -->
     <button
         type="button"
         class="chat-floating-btn"

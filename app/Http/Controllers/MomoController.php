@@ -21,7 +21,7 @@ class MomoController extends Controller
 
         // Mã cũ còn hạn thì dùng tiếp để không trả hai lần.
         if ((session("momo.$id.until") ?? 0) > time()) return redirect()->route('momo.qr', $id);
-        if (!$until = BookingService::openGateway($id)) return redirect()->route('booking.payment', $id)->with('error', BookingService::TOO_LATE);
+        if (!$until = BookingService::codeUntil($id)) return redirect()->route('booking.payment', $id)->with('error', BookingService::TOO_LATE);
         $minutes = max(1, (int) round(($until->getTimestamp() - time()) / 60));
 
         $momo = config('services.momo');
@@ -48,6 +48,8 @@ class MomoController extends Controller
                 ->retry(3, 1000, fn ($e) => $e instanceof \Illuminate\Http\Client\RequestException && $e->response->status() === 403, throw: false)
                 ->post($momo['create_url'], $body);
             if ($response->successful() && $response->json('resultCode') === 0 && $response->json('payUrl')) {
+                // Chỉ cộng giờ giữ ghế khi MoMo đã mở được mã.
+                if (!BookingService::extendHold($id)) return redirect()->route('booking.payment', $id)->with('error', BookingService::TOO_LATE);
                 session(["momo.$id" => ['order' => $sign['orderId'], 'url' => $response->json('payUrl'), 'until' => time() + $minutes * 60 - 30]]);
 
                 return redirect()->route('momo.qr', $id);

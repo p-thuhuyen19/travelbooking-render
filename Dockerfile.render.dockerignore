@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+vendor
+node_modules
+storage
+tests
+docs
+Claude outputs
+24520715_*
+**/*.zip
+**/*.rar
+**/*.docx
+**/*.doc
+bootstrap/cache/*.php

@@ -26,7 +26,7 @@
             <label>Số giấy tờ<input name="passengers[{{ $i }}][document]" value="{{ $value('passengers.'.$i.'.document') }}" required minlength="6" maxlength="50" autocomplete="off"></label>
         </section>
         @endfor
-        <section class="tt-panel flow-fields"><label>Mã ưu đãi<input name="coupon" value="{{ $value('coupon') }}" maxlength="30" placeholder="Không bắt buộc"></label><p class="tt-form-note">Giấy tờ được mã hóa khi lưu. Ghế được giữ tối đa 15 phút kể từ khi tạo đơn.</p></section>
+        <section class="tt-panel flow-fields"><label>Mã ưu đãi<input name="coupon" value="{{ $value('coupon') }}" maxlength="30" placeholder="Không bắt buộc"></label><p class="tt-form-note">Giấy tờ được mã hóa khi lưu. Ghế được giữ 10 phút kể từ khi chọn ghế đầu tiên.</p></section>
     </div>
     <aside class="tt-panel tt-summary"><h2 class="tt-section-title">Hành trình đã chọn</h2>@include('booking-flow.journey')
         @foreach($legs as $leg)<p>{{ $leg['label'] }}: {{ $leg['seats']->whereIn('MaGhe',$flow['selected'][$leg['field']])->map(fn($s)=>(!empty($s->KhoangToa)?'Toa '.$s->KhoangToa.' · ':'').'Ghế '.$s->KyHieuGhe)->join(', ') }}</p>@endforeach

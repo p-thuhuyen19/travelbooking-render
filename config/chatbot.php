@@ -1,4 +1,5 @@
 <?php
+// AI, model sử dụng & các nút mở chat
 
 // CHATBOT_PROVIDER=gemini (mặc định) hoặc openai (Groq, OpenRouter, Ollama...).
 $gemini = env('CHATBOT_PROVIDER', 'gemini') === 'gemini';

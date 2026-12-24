@@ -35,16 +35,18 @@ class DemoCatalogSeeder
                 $places[$code]=$find('DIAPHUONG',['TenDiaPhuong'=>$city],[])->MaDiaPhuong;
                 $definitions=[];
                 if($airport)$definitions['Flight']='Sân bay '.$airport;
-                if($code!=='PQC')$definitions['Bus']='Bến xe '.$city.' (mẫu)';
+                if($code!=='PQC')$definitions['Bus']=(DB::table('DIEMDONTRA')->where(['LoaiPhuongTien'=>'Bus','TenDiem'=>'Bến xe '.$city])->where('KyHieuDiem','<>',$prefix.'-'.$code.'-B')->exists()?'Bến xe khách ':'Bến xe ').$city;
                 if($station)$definitions['Train']='Ga '.$station;
-                foreach($definitions as $mode=>$name){$row=$find('DIEMDONTRA',['LoaiPhuongTien'=>$mode,'KyHieuDiem'=>$prefix.'-'.$code.'-'.$mode[0]],['TenDiem'=>$name,'MaDiaPhuong'=>$places[$code],'DiaChi'=>'Điểm phục vụ khu vực '.$city.' · Dữ liệu đồ án']);$points[$code][$mode]=$row->MaDiem;}
-                if(in_array($code,['HAN','SGN','DAD','VCA','CXR','DLI'],true))$find('DIEMDONTRA',['LoaiPhuongTien'=>'Bus','KyHieuDiem'=>$prefix.'-'.$code.'-B2'],['TenDiem'=>'Bến xe trung tâm '.$city.' (mẫu)','MaDiaPhuong'=>$places[$code],'DiaChi'=>'Điểm đón bổ sung trong bộ dữ liệu đồ án']);
+                foreach($definitions as $mode=>$name){$row=$find('DIEMDONTRA',['LoaiPhuongTien'=>$mode,'KyHieuDiem'=>$prefix.'-'.$code.'-'.$mode[0]],['TenDiem'=>$name,'MaDiaPhuong'=>$places[$code],'DiaChi'=>'Khu vực '.$city]);$points[$code][$mode]=$row->MaDiem;}
+                if(in_array($code,['HAN','SGN','DAD','VCA','CXR','DLI'],true))$find('DIEMDONTRA',['LoaiPhuongTien'=>'Bus','KyHieuDiem'=>$prefix.'-'.$code.'-B2'],['TenDiem'=>'Bến xe trung tâm '.$city,'MaDiaPhuong'=>$places[$code],'DiaChi'=>'Trung tâm '.$city]);
             }
             foreach(Definition::providers() as $mode=>$names)foreach($names as $i=>$name){
-                $n=$find('NHACUNGCAP',['KyHieuNhaCungCap'=>$prefix.'-'.$mode[0].'-'.($i+1)],['TenNhaCungCap'=>$name,'MaDiaPhuong'=>$places[$i%2?'SGN':'HAN'],'HoatDong'=>1]);
+                // Mã và số điện thoại nối tiếp 10 nhà cung cấp có sẵn trong presentation.sql.
+                $order=['Flight'=>11,'Bus'=>14,'Train'=>18][$mode]+$i;
+                $n=$find('NHACUNGCAP',['KyHieuNhaCungCap'=>$prefix==='SMP'?'NCC-0'.$order:$prefix.'-'.$mode[0].'-'.($i+1)],['TenNhaCungCap'=>$name,'SoDienThoai'=>'02812345'.$order,'MaDiaPhuong'=>$places[$i%2?'SGN':'HAN'],'HoatDong'=>1]);
                 $providers[$mode][$i]=$n->MaNhaCungCap;
                 if(!DB::table('DICHVUNHACUNGCAP')->where(['MaNhaCungCap'=>$n->MaNhaCungCap,'LoaiPhuongTien'=>$mode])->exists()){
-                    DB::table('DICHVUNHACUNGCAP')->insert(['MaNhaCungCap'=>$n->MaNhaCungCap,'LoaiPhuongTien'=>$mode,'ChinhSach'=>'Lịch và giá mẫu phục vụ kiểm thử đồ án. Không phải lịch hoặc báo giá thương mại. Kiểm tra điều kiện đặt vé trước khi xác nhận.']);$counts['DICHVUNHACUNGCAP']++;
+                    DB::table('DICHVUNHACUNGCAP')->insert(['MaNhaCungCap'=>$n->MaNhaCungCap,'LoaiPhuongTien'=>$mode,'ChinhSach'=>'Xem điều kiện đổi, hủy và hành lý trước khi đặt vé.']);$counts['DICHVUNHACUNGCAP']++;
                 }
             }
             $completed=0;
@@ -53,7 +55,7 @@ class DemoCatalogSeeder
                 $routeCode=$prefix.'-'.$pair['key'].($reverse?'R':'O');
                 $route=$find('TUYEN',['KyHieuTuyen'=>$routeCode],['TenTuyen'=>Definition::places()[$a][0].' → '.Definition::places()[$b][0].' · '.$pair['variant'],
                     'MaNhaCungCap'=>$supplier,'LoaiPhuongTien'=>$mode,'MaDiemDon'=>$points[$a][$mode],'MaDiemTra'=>$points[$b][$mode],
-                    'KhoangCachKm'=>$pair['km'],'ThoiGianDuKien'=>$pair['minutes'],'HoatDong'=>1,'GhiChu'=>'CATALOG_SAMPLE · Lịch, giá và nhà cung cấp mô phỏng; không ghi đè khi nạp lại.']);
+                    'KhoangCachKm'=>$pair['km'],'ThoiGianDuKien'=>$pair['minutes'],'HoatDong'=>1]);
                 if($route->MaNhaCungCap!=$supplier||$route->LoaiPhuongTien!==$mode||$route->MaDiemDon!=$points[$a][$mode]||$route->MaDiemTra!=$points[$b][$mode])throw new RuntimeException('Tuyến mẫu '.$routeCode.' đã được thay đổi cấu hình. Không tự ghi đè.');
                 $cycles=max(1,(int)ceil(($pair['minutes']+180)/1440));$fleet=[];
                 for($cycle=0;$cycle<$cycles;$cycle++){
@@ -93,7 +95,7 @@ class DemoCatalogSeeder
 
     private function vehicleLabel(string $variant): string
     {
-        return ['Air'=>'Máy bay mẫu 120 ghế','Standard'=>'Xe ghế ngồi 45 chỗ','Sleeper'=>'Xe giường nằm 34 chỗ','Limousine'=>'Limousine 9 chỗ','Rail'=>'Tàu mẫu 8 toa'][ $variant ];
+        return ['Air'=>'Máy bay 120 ghế','Standard'=>'Xe ghế ngồi 45 chỗ','Sleeper'=>'Xe giường nằm 34 chỗ','Limousine'=>'Limousine 9 chỗ','Rail'=>'Tàu 8 toa'][ $variant ];
     }
 
     private function seats(int $vehicle,string $variant,array &$counts): void

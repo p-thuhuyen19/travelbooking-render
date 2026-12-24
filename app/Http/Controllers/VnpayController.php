@@ -17,7 +17,7 @@ class VnpayController extends Controller
         $bookings->expire();
         $order = DB::table('DONDATVE')->where('MaDon', $id)->first();
         if (!$order || $order->TrangThai !== 'PendingConfirmation') return redirect()->route('booking.result', $id);
-        if (!$until = BookingService::openGateway($id)) return redirect()->route('booking.payment', $id)->with('error', BookingService::TOO_LATE);
+        if (!($until = BookingService::codeUntil($id)) || !BookingService::extendHold($id)) return redirect()->route('booking.payment', $id)->with('error', BookingService::TOO_LATE);
 
         $data = array_filter([
             'vnp_Version' => '2.1.0',
@@ -37,6 +37,9 @@ class VnpayController extends Controller
             // Mã đơn cộng 8 ký tự ngẫu nhiên, vì VNPay không cho trùng mã trong ngày.
             'vnp_TxnRef' => $order->MaTraCuu.Str::random(8),
         ], fn ($value) => $value !== null);
+
+        // Mã còn hạn thì chưa cho sửa đơn, tránh khách trả tiền vào đơn đã đóng.
+        session(["gateway.$id" => $until->getTimestamp()]);
 
         return redirect()->away(config('services.vnpay.url').'?'.self::query($data).'&vnp_SecureHash='.self::hash($data));
     }
@@ -60,6 +63,7 @@ class VnpayController extends Controller
         $this->record($request, $bookings);
         $id = DB::table('DONDATVE')->where('MaTraCuu', $this->code($request))->value('MaDon');
         abort_unless($id, 404);
+        $request->session()->forget("gateway.$id");
 
         return $this->paid($request)
             ? redirect()->route('booking.result', $id)

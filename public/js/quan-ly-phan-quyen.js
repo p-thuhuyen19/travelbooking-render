@@ -104,7 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const roles = JSON.parse(host.dataset.roles);
   const matrix = JSON.parse(host.dataset.matrix);
   const versions = JSON.parse(host.dataset.versions);
-  const reserved = JSON.parse(host.dataset.reserved);
   let memberRole = null;
   let pendingRole = null;
   const inputs = $$(".permission-table input[type=checkbox]");
@@ -133,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
     resetButton.disabled = busy || !editable || !inputs.some(input => input.checked !== defaultChecked(input));
     saveButton.disabled = busy || !editable || !dirty;
     inputs.forEach((input) => {
-      input.disabled = busy || !editable || reserved.includes(input.dataset.function);
+      input.disabled = busy || !editable;
     });
     notice.textContent = !editable
       ? "Quản trị viên có toàn quyền và không thể bị thu hồi quyền tại đây."

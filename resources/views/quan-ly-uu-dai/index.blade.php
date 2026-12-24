@@ -108,7 +108,7 @@
                         <td>
                             <button class="icon-button" data-detail="{{ $offer->MaUuDai }}" aria-label="Xem {{ $offer->MaApDung }}"><x-icon name="eye" :size="14"/></button>
                             <button class="icon-button" data-edit="{{ $offer->MaUuDai }}" aria-label="Sửa {{ $offer->MaApDung }}"><x-icon name="pencil" :size="14"/></button>
-                            @if($offer->state !== 'expired' && (request()->user('travel')?->VaiTro === 'Admin' || (request()->attributes->get('moduleGrants', [])['edit'] ?? false)))
+                            @if($offer->state !== 'expired')
                                 <button class="icon-button" data-actions="{{ $offer->MaUuDai }}" aria-label="Thao tác với {{ $offer->MaApDung }}"><x-icon name="more" :size="14"/></button>
                             @endif
                         </td>

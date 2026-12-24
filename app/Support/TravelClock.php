@@ -9,7 +9,7 @@ class TravelClock
 {
     private static function presentationDate(): ?CarbonImmutable
     {
-        if (!app()->environment('local') || !config('travel_demo.enabled')) return null;
+        if (!(app()->environment('local') || config('travel_demo.on_server')) || !config('travel_demo.enabled')) return null;
         $value = config('travel_demo.date');
         if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) return null;
         try {

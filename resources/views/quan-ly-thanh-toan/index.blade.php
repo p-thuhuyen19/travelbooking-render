@@ -22,7 +22,7 @@
     </div>
         <nav id="tabs" aria-label="Phương tiện"></nav>
     </header>
-    <section class="payments" data-url="{{ route('admin.payments.update') }}" data-rows="{{ json_encode($rows) }}" data-actions="{{ json_encode((request()->user('travel')?->VaiTro === 'Admin' || (request()->attributes->get('moduleGrants', [])['edit'] ?? false)) ? $actions : []) }}">
+    <section class="payments" data-url="{{ route('admin.payments.update') }}" data-rows="{{ json_encode($rows) }}" data-actions="{{ json_encode($actions) }}">
         <div id="stats"></div>
         <form id="filters" style="--admin-filter-fields:3">
             <label>Tìm giao dịch<span class="au-filter-search"><x-icon name="search" :size="16" /><input id="query" type="search" maxlength="100" placeholder="Mã giao dịch, mã đặt vé, tên khách..."></span></label>

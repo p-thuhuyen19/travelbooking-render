@@ -14,8 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Giữ HTTPS cho link ngrok đang dùng, qua proxy local/mạng Docker.
         $middleware->trustProxies(
-            at: ['127.0.0.1', '::1', '172.16.0.0/12'],
-            headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO
+            // Trên Render, mọi yêu cầu đều đi qua proxy của Render nên cần tin proxy đó để giữ HTTPS và IP khách.
+            at: getenv('RENDER') ? '*' : ['127.0.0.1', '::1', '172.16.0.0/12'],
+            headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO | (getenv('RENDER') ? \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR : 0)
         );
         $middleware->web(append: [\Illuminate\Session\Middleware\AuthenticateSession::class, \App\Http\Middleware\EnsureAccountActive::class]);
     })

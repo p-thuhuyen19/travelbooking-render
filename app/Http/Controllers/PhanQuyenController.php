@@ -11,10 +11,11 @@ use Illuminate\Validation\ValidationException;
 
 final class PhanQuyenController extends Controller
 {
-    private function admin(Request $request, bool $lock = false): object
+    /** Người đang thao tác. Quyền Xem hoặc Sửa đã được middleware TravelPermission kiểm tra. */
+    private function actor(Request $request, bool $lock = false): object
     {
         $account = TravelPermission::account($request, $lock);
-        abort_unless($account->VaiTro === 'Admin', 403);
+        abort_unless(in_array($account->VaiTro, ['Admin', 'Staff'], true), 403);
         return $account;
     }
 
@@ -25,7 +26,7 @@ final class PhanQuyenController extends Controller
             return $matrix;
         }
         foreach (DB::table('travel_role_permissions')->where('role_code', $role)->get() as $row) {
-            if (Policy::validTarget($row->module, $row->action) && !in_array($row->module, Policy::RESERVED, true)) {
+            if (Policy::validTarget($row->module, $row->action)) {
                 $matrix[$row->module][$row->action] = true;
             }
         }
@@ -50,7 +51,7 @@ final class PhanQuyenController extends Controller
 
     public function index(Request $request)
     {
-        $account = $this->admin($request);
+        $account = $this->actor($request);
         $data = DB::transaction(function () use ($account) {
             $roles = [
                 'admin' => ['label' => 'Quản trị viên', 'icon' => 'shield', 'members' => []],
@@ -93,7 +94,6 @@ final class PhanQuyenController extends Controller
                 'taiKhoan' => ['HoTen' => $account->HoTen], 'roles' => $roles,
                 'functions' => Policy::MODULES, 'actions' => Policy::ACTIONS,
                 'matrix' => $matrix, 'versions' => $versions, 'staff' => $staff,
-                'reserved' => Policy::RESERVED,
             ];
         });
         return response()->view('quan-ly-phan-quyen.index', $data)->header('Cache-Control', 'no-store');
@@ -101,7 +101,7 @@ final class PhanQuyenController extends Controller
 
     public function update(Request $request)
     {
-        $this->admin($request);
+        $this->actor($request);
         $rules = [
             'role' => ['required', 'string', Rule::in(array_keys(Policy::ROLES))],
             'version' => ['required', 'integer', 'min:0', 'max:4294967294'],
@@ -126,7 +126,7 @@ final class PhanQuyenController extends Controller
         }
 
         return DB::transaction(function () use ($request, $data, $matrix) {
-            $actor = $this->admin($request, true);
+            $actor = $this->actor($request, true);
             $role = DB::table('travel_roles')->where('code', $data['role'])->lockForUpdate()->first();
             abort_unless($role, 404);
             abort_if((int) $role->version !== (int) $data['version'], 409,
@@ -157,14 +157,14 @@ final class PhanQuyenController extends Controller
 
     public function assign(Request $request)
     {
-        $this->admin($request);
+        $this->actor($request);
         $data = $request->validate([
             'account_id' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'role' => ['required', 'string', Rule::in(array_keys(Policy::ROLES))],
             'expected_role' => ['present', 'nullable', 'string', Rule::in(array_keys(Policy::ROLES))],
         ]);
         return DB::transaction(function () use ($request, $data) {
-            $actor = $this->admin($request, true);
+            $actor = $this->actor($request, true);
             $target = DB::table('TAIKHOAN')->where('MaTaiKhoan', $data['account_id'])->lockForUpdate()->first();
             abort_unless($target && $target->VaiTro === 'Staff', 422, 'Chỉ được gán vai trò cho tài khoản Staff.');
             abort_if($data['role'] !== null && $target->TrangThai !== 'Active', 422, 'Không cấp quyền cho tài khoản bị khóa.');

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -10,9 +11,10 @@ use Illuminate\Validation\ValidationException;
 /** Khóa ghế ngay khi khách bấm chọn, trước khi có đơn. Tạo đơn xong thì CHITIETDATVE giữ tiếp. */
 class SeatHold
 {
-    /** Phút giữ ghế lúc chọn trên sơ đồ, và lúc điền thông tin. */
-    public const MINUTES = 5;
-    public const FORM_MINUTES = 10;
+    /** Phút giữ ghế, tính từ lúc bấm ghế đầu tiên tới khi mở được mã thanh toán. Cả ba trang dùng chung đồng hồ này. */
+    public const MINUTES = 10;
+    /** Tổng thời gian giữ tối đa kể từ ghế đầu tiên, tính cả phần cộng thêm khi mở mã. */
+    public const MAX_MINUTES = 30;
     private static ?bool $ready = null;
 
     /** Bảng có thể chưa được tạo trên máy vừa cập nhật code. */
@@ -30,7 +32,7 @@ class SeatHold
 
     /**
      * Khóa một hay nhiều ghế, được hết hoặc không được ghế nào.
-     * Mọi ghế của một lượt đặt chung một đồng hồ, nên chọn thêm ghế không được cộng giờ.
+     * Mọi ghế của một lượt đặt chung một đồng hồ: chọn thêm hay đổi ghế đều không được cộng giờ.
      */
     public static function take(string $key, array $seats, int $limit): void
     {
@@ -40,7 +42,7 @@ class SeatHold
             // Khóa dòng chuyến giống lúc tạo đơn, để hai người bấm cùng lúc phải lần lượt.
             DB::table('CHUYEN')->whereIn('MaChuyen', array_keys($seats))->orderBy('MaChuyen')->lockForUpdate()->get(['MaChuyen']);
             $now = self::now();
-            $until = self::until($key) ?? CarbonImmutable::parse($now, 'UTC')->addMinutes(self::MINUTES)->toDateTimeString();
+            $until = self::until($key) ?? self::start($key);
             foreach ($seats as $trip => $ids) {
                 DB::table('GIUGHETAM')->where('MaChuyen', $trip)->where('HetHan', '<=', $now)->delete();
                 $free = DB::table('GHETHEOCHUYEN as s')->join('GHE as g', 'g.MaGhe', '=', 's.MaGhe')->where('s.MaChuyen', $trip)->whereIn('s.MaGhe', $ids)->where('s.MoBan', 1)
@@ -59,10 +61,34 @@ class SeatHold
         }, 3);
     }
 
-    /** Khách qua bước điền thông tin: tính lại giờ từ đầu. Nơi gọi bảo đảm mỗi lượt giữ chỉ gọi một lần. */
-    public static function restart(string $key): void
+    /** Mốc hết giờ được nhớ riêng, để bỏ hết ghế rồi chọn lại cũng không được tính giờ từ đầu. */
+    private static function start(string $key): string
     {
-        if (self::ready()) DB::table('GIUGHETAM')->where('MaPhien', $key)->update(['HetHan' => now('UTC')->addMinutes(self::FORM_MINUTES)->toDateTimeString()]);
+        $until = now('UTC')->addMinutes(self::MINUTES);
+        if (Cache::add("seat-hold:$key", $until->toDateTimeString(), $until)) {
+            $cap = now('UTC')->addMinutes(self::MAX_MINUTES);
+            Cache::put("seat-cap:$key", $cap->toDateTimeString(), $cap);
+        }
+        $saved = Cache::get("seat-hold:$key");
+
+        return $saved > self::now() ? $saved : $until->toDateTimeString();
+    }
+
+    /** Giờ muộn nhất được giữ của lượt đặt này. */
+    public static function cap(string $key): ?string
+    {
+        return Cache::get("seat-cap:$key");
+    }
+
+    /** Khách từ trang thanh toán quay lại sửa: ghế của đơn về lại lượt giữ tạm, đồng hồ vẫn chạy tiếp. */
+    public static function restore(string $key, array $seats, string $until): void
+    {
+        if (!self::ready()) return;
+        Cache::put("seat-hold:$key", $until, CarbonImmutable::parse($until, 'UTC'));
+        foreach ($seats as $trip => $ids) {
+            DB::table('GIUGHETAM')->where('MaChuyen', $trip)->whereIn('MaGhe', $ids)->delete();
+            DB::table('GIUGHETAM')->insert(array_map(fn ($id) => ['MaChuyen' => $trip, 'MaGhe' => $id, 'MaPhien' => $key, 'HetHan' => $until], $ids));
+        }
     }
 
     /** Nhả một ghế, các ghế không nằm trong danh sách, hoặc cả lượt đặt. */
@@ -93,7 +119,8 @@ class SeatHold
         if (self::ready()) DB::table('GIUGHETAM')->where('HetHan', '<=', self::now())->delete();
     }
 
-    private static function until(string $key): ?string
+    /** Mốc hết giờ của lượt giữ; null là chưa giữ ghế nào hoặc đã hết giờ. */
+    public static function until(string $key): ?string
     {
         return DB::table('GIUGHETAM')->where('MaPhien', $key)->where('HetHan', '>', self::now())->min('HetHan');
     }
