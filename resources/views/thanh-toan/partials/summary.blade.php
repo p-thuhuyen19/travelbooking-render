@@ -1,5 +1,5 @@
 @php($money = fn($v) => number_format($v, 0, ',', '.').' đ')
-<div class="tt-summary-heading">@if($ve['icon'] !== 'bus')<x-payment-icon :name="$ve['icon']"/>@endif<span>Hành trình của bạn</span></div>
+<div class="tt-summary-heading">@if($ve['icon'] !== 'bus')<x-payment-icon :name="$ve['icon']"/>@else<x-icon name="bus-front" :size="20"/>@endif<span>Hành trình của bạn</span></div>
 @foreach($ve['luot'] as $leg)
     <div class="tt-summary-leg">
         <h2>{{ $leg['ten'] }}{{ $dichVu === 'may-bay' ? ' · '.preg_replace('/^SMP-(.+)-\d{8}$/', '$1', $leg['soHieu']) : '' }}</h2>

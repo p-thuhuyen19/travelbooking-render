@@ -124,3 +124,39 @@
 .passenger-live .summary-card .summary-date { margin:0 0 12px }
 .passenger-live .summary-card .seat-info { margin:9px 0 }
 .passenger-live .summary-card .seat-info + h2 { margin-top:16px }
+
+/* Khung "Hành trình của bạn" theo Figma. Đặt cuối tệp để thắng các quy tắc cũ ở trên. */
+.passenger-live .summary-card { padding:22px 20px; border:1.5px solid #7f9aa8; border-radius:14px }
+.passenger-live .summary-card .summary-heading { gap:9px; color:#15394b; font-size:16px; font-weight:700 }
+.passenger-live .summary-card .summary-heading svg { width:20px; height:20px; color:#0b627b }
+.passenger-live .summary-card h2 { margin:14px 0 6px; padding:0; border:0; color:#142c3b; font-size:20px; font-weight:700; line-height:1.3 }
+.passenger-live .summary-card .pax-route { display:block; margin:0; color:#142c3b; font-size:15px; font-weight:700; line-height:1.4 }
+.passenger-live .summary-card .pax-route span { margin:0; color:inherit; font-weight:400 }
+.passenger-live .summary-card .summary-date { margin:3px 0 0; color:#2b4453; font-size:14px }
+.passenger-live .summary-card .summary-divider { height:1px; margin:22px 0 16px; background:#e3ebef }
+.passenger-live .summary-card .seat-info { min-height:42px; margin:0; padding:9px 13px; border-radius:7px; background:#e4f5f7; color:#0b627b; font-size:14px; font-weight:600 }
+.passenger-live .summary-card .seat-info + .seat-info { margin-top:8px }
+.passenger-live .summary-card .seat-info + h2 { margin-top:20px; padding-top:18px; border-top:1px solid #e3ebef }
+.passenger-live .summary-card .price-list { gap:16px; margin-top:18px }
+.passenger-live .summary-card .price-row { font-size:14px }
+.passenger-live .summary-card .price-row[hidden] { display:none }
+.passenger-live .summary-card .discount-row,.passenger-live .summary-card .discount-row > strong { color:#0b7a5a }
+.passenger-live .summary-card .promo-area { margin-top:16px }
+.passenger-live .summary-card .promo-area label { display:block; margin-bottom:7px; color:#15394b; font-size:14px; font-weight:700 }
+.passenger-live .summary-card .promo-input { display:flex; gap:9px }
+.passenger-live .summary-card .promo-input input { flex:1; width:100%; min-width:0; height:40px; padding:0 13px; border:1.5px solid #7f9aa8; border-radius:7px; background:#fff; font-size:14px }
+.passenger-live .summary-card .promo-input button { flex:none; min-width:100px; height:40px; padding:0 14px; border:0; border-radius:7px; background:#e4f5f7; color:#0b627b; font-size:14px; font-weight:600; cursor:pointer }
+.passenger-live .summary-card .promo-input button:hover { background:#cfedf1 }
+.passenger-live .summary-card .promo-input button:disabled { opacity:.6; cursor:wait }
+.passenger-live .summary-card .promo-message { margin:7px 0 0; color:#b42333; font-size:13px; line-height:1.45 }
+.passenger-live .summary-card .promo-message.success { color:#0b7a5a }
+.passenger-live .summary-card .promo-message[hidden] { display:none }
+.passenger-live .summary-card .total-box { display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:5px; margin-top:18px; padding:13px 16px; border-radius:9px; background:#eff9fa }
+.passenger-live .summary-card .total-box span { color:#15394b; font-size:14px; font-weight:700 }
+.passenger-live .summary-card .total-box strong { align-self:flex-end; color:#0b627b; font-size:26px; font-weight:700; line-height:1.2 }
+.passenger-live .summary-card .continue-btn { width:100%; min-height:48px; margin-top:18px; border-radius:9px; font-size:16px; font-weight:700 }
+.passenger-live .summary-card .ticket-note { display:flex; align-items:center; gap:7px; margin:13px 0 0; color:#4d6877; font-size:12.5px; line-height:1.4 }
+.passenger-live .summary-card .ticket-note svg { flex:none }
+.passenger-live .summary-card .summary-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; padding-top:12px; border-top:1px solid #e3ebef }
+.passenger-live .summary-card .summary-foot :is(.seat-hold,.edit-seats) { width:auto; margin:0; padding:0; border:0; background:none; font-size:13px; text-align:left }
+.passenger-live .summary-card .summary-foot .edit-seats { margin-left:auto; font-weight:600 }

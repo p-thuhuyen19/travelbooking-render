@@ -34,10 +34,10 @@ class Catalog
         $coupons = $offers->map(function ($o) {
             $discount = $o->LoaiGiamGia === 'Percentage' ? (float)$o->GiaTriGiam.'%' : number_format($o->GiaTriGiam, 0, ',', '.').' đ';
             return [$o->MaApDung, array_search($o->LoaiPhuongTien, self::TYPES, true) ?: 'all',
-                'Giảm '.$discount, 'Đơn từ '.number_format($o->GiaTriDonToiThieu, 0, ',', '.').' đ',
+                'Giảm '.$discount, $o->GiaTriDonToiThieu > 0 ? 'Đơn từ '.number_format($o->GiaTriDonToiThieu, 0, ',', '.').' đ' : 'Áp dụng cho mọi đơn',
                 $o->TenUuDai, CarbonImmutable::parse($o->NgayKetThuc, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
                 $o->GiamToiDa ? 'Tối đa '.number_format($o->GiamToiDa, 0, ',', '.').' đ' : '',
-                $o->GioiHanMoiKhach ? 'Tối đa '.$o->GioiHanMoiKhach.' lượt/tài khoản' : 'Theo điều kiện của mã'];
+                $o->GioiHanMoiKhach ? 'Tối đa '.$o->GioiHanMoiKhach.' lượt/tài khoản' : ''];
         })->all();
         return ['services' => self::SERVICES, 'icons' => self::ICONS, 'destinations' => $destinations,
             'pairs' => $pairs, 'cities' => $cities, 'coupons' => $coupons];

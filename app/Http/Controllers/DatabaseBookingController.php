@@ -175,6 +175,23 @@ class DatabaseBookingController extends Controller
         return view('thong-tin-hanh-khach-'.$type, compact('flow','legs','type','draft','policies','hold'));
     }
 
+    /** Nút Áp dụng: xem trước số tiền giảm. Lúc tạo đơn mã vẫn được kiểm tra lại. */
+    public function coupon(Request $request, string $type, Catalog $catalog, BookingService $bookings)
+    {
+        $flow = $this->context($request, $type);
+        $code = $request->validate(['coupon' => 'required|string|max:30'], ['coupon.required' => 'Vui lòng nhập mã ưu đãi.'])['coupon'];
+        abort_if(empty($flow['selected']), 409);
+        $legs = $this->legs($flow, $catalog);
+        $subtotal = collect($legs)->sum(fn ($leg) => (int)$leg['trip']->GiaVe * $flow['count'] + $leg['seats']->whereIn('MaGhe', $flow['selected'][$leg['field']])->sum('PhuThu'));
+        try {
+            [$offer, $discount] = $bookings->discount($code, $legs[0]['trip']->LoaiPhuongTien, (int)$subtotal, $request->user()?->getKey());
+        } catch (ValidationException $error) {
+            return response()->json(['message' => collect($error->errors())->flatten()->first()], 422);
+        }
+
+        return response()->json(['discount' => $discount, 'message' => 'Đã áp dụng '.$offer->MaApDung.' · '.$offer->TenUuDai]);
+    }
+
     public function store(Request $request, string $type, Catalog $catalog, BookingService $bookings)
     {
         $flow = $this->context($request, $type);

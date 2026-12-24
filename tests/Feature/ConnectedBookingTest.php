@@ -135,6 +135,22 @@ class ConnectedBookingTest extends TestCase
         $this->get('/thanh-toan/tau-hoa')->assertRedirect(route('dien-thong-tin.index',['phuongTien'=>'tau-hoa','flow'=>$flow['key']]));
     }
 
+    public function test_coupon_can_be_previewed_before_the_order_is_created(): void
+    {
+        $f = $this->fixture('Train');
+        $this->get(route('chon-ghe.index', ['phuongTien' => 'tau-hoa', 'outbound' => $f['trips'][0], 'passengers' => 1]));
+        $key = session('database_booking')['key'];
+        $this->post(route('chon-ghe.tiep-tuc', 'tau-hoa'), ['flow_key' => $key, 'seats' => [$f['seats'][0]]]);
+        $code = 'TEST-'.substr(md5($key), 0, 10);
+        DB::table('UUDAI')->insert(['MaApDung' => $code, 'TenUuDai' => 'Thử', 'LoaiPhuongTien' => 'Train', 'LoaiGiamGia' => 'FixedAmount', 'GiaTriGiam' => 12000,
+            'GiaTriDonToiThieu' => 0, 'NgayBatDau' => now('UTC')->subDay(), 'NgayKetThuc' => now('UTC')->addWeek()]);
+        $apply = fn ($value, $flow) => $this->postJson(route('booking.coupon', 'tau-hoa'), ['flow_key' => $flow, 'coupon' => $value]);
+        $apply($code, $key)->assertOk()->assertJsonPath('discount', 12000);
+        $apply('KHONG-CO', $key)->assertStatus(422)->assertJsonPath('message', 'Mã ưu đãi không áp dụng cho đơn này.');
+        $apply($code, 'phien-khac')->assertStatus(419);
+        $this->assertNull(session('database_booking_orders.'.$key));
+    }
+
     public function test_legacy_booking_entry_redirects_to_the_same_seat_flow(): void
     {
         $f=$this->travelFixture();

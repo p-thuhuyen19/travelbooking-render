@@ -106,16 +106,17 @@
 @include('booking-flow.passenger.services')
 </div>
 <aside class="summary-card">
-<div class="summary-heading"><x-icon :name="$icon" :size="19" /> HÀNH TRÌNH CỦA BẠN</div>
+<div class="summary-heading"><x-icon :name="['may-bay'=>'send','xe-khach'=>'bus-front','tau-hoa'=>'train'][$type]" :size="20" /> Hành trình của bạn</div>
 @foreach($summaries as $summary)
     @php
         $trip=$summary['trip'];
         $dep=$summary['dep'];
         $arr=$summary['arr'];
     @endphp
-    <h2>{{ $trip->TenNhaCungCap }} · {{ $trip->KyHieuChuyen }}</h2>
-    <h3 class="pax-route"><span>{{ \App\Support\PlaceLabel::display($trip->DiemDi) }}</span><span aria-hidden="true">→</span><span>{{ \App\Support\PlaceLabel::display($trip->DiemDen) }}</span></h3>
-    <p class="summary-date">{{ $summary['label'] }} · {{ $dep->format('d/m/Y · H:i') }} → {{ $arr->format($arr->isSameDay($dep)?'H:i':'d/m/Y H:i') }}</p>
+    <h2>{{ $trip->TenNhaCungCap }}{{ $type==='may-bay' ? ' · '.preg_replace('/^SMP-(.+)-\d{8}$/', '$1', $trip->KyHieuChuyen) : '' }}</h2>
+    <h3 class="pax-route">{{ \App\Support\PlaceLabel::display($trip->NoiDi) }} <span aria-hidden="true">→</span> {{ \App\Support\PlaceLabel::display($trip->NoiDen) }}</h3>
+    <p class="summary-date">{{ count($summaries)>1 ? $summary['label'].' · ' : '' }}{{ $dep->format('d/m/Y · H:i') }} → {{ $arr->format($arr->isSameDay($dep)?'H:i':'H:i d/m') }}</p>
+    <div class="summary-divider"></div>
     @foreach($summary['selected'] as $seat)
         @php
             $kind=\App\Support\SeatClassLabels::label($seat->LoaiGhe);
@@ -126,26 +127,29 @@
         @endphp
         <div class="seat-info">
             <x-icon name="armchair" :size="16" />
-            <span>@if(!empty($seat->KhoangToa) && $type!=='may-bay'){{ $type==='tau-hoa'?'Toa':'Khoang' }} {{ $seat->KhoangToa }} · @endif{{ str_starts_with($seat->LoaiGhe,'Sleeper')?'Giường':'Ghế' }} {{ $seat->KyHieuGhe }} · {{ $kind }}</span>
-            <b>{{ $money($trip->GiaVe+$seat->PhuThu) }}</b>
+            <span>@if(!empty($seat->KhoangToa) && $type!=='may-bay'){{ $type==='tau-hoa'?'Toa':'Khoang' }} {{ $seat->KhoangToa }} · @endif{{ str_starts_with($seat->LoaiGhe,'Sleeper')?'Giường':'Ghế' }}: {{ $seat->KyHieuGhe }} – {{ $kind }}</span>
         </div>
     @endforeach
-    <div class="summary-divider"></div>
 @endforeach
 <div class="price-list">
-    <div class="price-row"><span>Giá vé · {{ $flow['count'] }} hành khách</span><strong>{{ $money($fare) }}</strong></div>
-    <div class="price-row"><span>Phụ thu ghế</span><strong>{{ $money($extra) }}</strong></div>
+    <div class="price-row"><span>Giá vé ({{ $flow['count'] }} người)</span><strong>{{ $money($fare) }}</strong></div>
+    <div class="price-row"><span>Phí dịch vụ</span><strong>{{ $money(0) }}</strong></div>
+    @if($extra)<div class="price-row"><span>Phụ thu ghế</span><strong>{{ $money($extra) }}</strong></div>@endif
 @foreach(\App\Support\PassengerExtras::catalog($legs[0]['trip']->LoaiPhuongTien) as $code=>$item)
     <div class="price-row" id="price-{{ $code }}" hidden><span>{{ $item[2] }}</span><strong></strong></div>
 @endforeach
+    <div class="price-row discount-row" id="price-discount" hidden><span>Ưu đãi</span><strong></strong></div>
 </div>
-<div class="promo-area"><label for="coupon">Mã ưu đãi</label>
-<div class="promo-input"><input id="coupon" name="coupon" maxlength="30" value="{{ $value('coupon') }}" placeholder="Không bắt buộc"></div>
-<small>Ưu đãi được kiểm tra khi tạo đơn.</small></div>
-<div class="total-box" aria-live="polite"><span>Tạm tính</span><strong data-base-fare="{{ $fare+$extra }}">{{ $money($fare+$extra) }}</strong></div>
+<div class="promo-area"><label for="coupon">Mã khuyến mãi</label>
+<div class="promo-input"><input id="coupon" name="coupon" maxlength="30" value="{{ $value('coupon') }}" placeholder="Nhập mã ưu đãi" autocomplete="off" aria-describedby="coupon-message"><button type="button" id="coupon-apply" data-url="{{ route('booking.coupon',$type) }}">Áp dụng</button></div>
+<p class="promo-message" id="coupon-message" role="status" hidden></p></div>
+<div class="total-box" aria-live="polite"><span>Tổng thanh toán</span><strong data-base-fare="{{ $fare+$extra }}">{{ $money($fare+$extra) }}</strong></div>
+<button type="submit" class="continue-btn tt-pay-button">Tiếp tục</button>
+<p class="ticket-note"><x-icon name="ticket" :size="16" /> Vé điện tử sẽ được gửi sau khi thanh toán thành công.</p>
+<div class="summary-foot">
 @if($hold !== null)<p class="seat-hold" data-seat-hold="{{ $hold }}" data-late="Đã hết giờ giữ ghế. Đang đưa bạn về trang chọn ghế…" role="timer">Giữ ghế cho bạn còn <b></b></p>@endif
-<button type="submit" class="continue-btn tt-pay-button">Tiếp tục thanh toán</button>
 <button type="submit" class="edit-seats" name="intent" value="edit-seats" formnovalidate>Đổi ghế</button>
+</div>
 </aside>
 </div>
 </form>

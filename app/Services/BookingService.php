@@ -42,6 +42,27 @@ class BookingService
             ->setTimezone('Asia/Ho_Chi_Minh')->subYearsNoOverflow(14)->toDateString();
     }
 
+    /** Kiểm tra mã ưu đãi và tính số tiền giảm. Nút Áp dụng xem trước bằng hàm này, lúc tạo đơn tính lại có khóa dòng. */
+    public function discount(string $code, string $service, int $subtotal, ?int $accountId, bool $lock = false): array
+    {
+        $query = DB::table('UUDAI')->where('MaApDung',trim($code));
+        $offer = ($lock ? $query->lockForUpdate() : $query)->first();
+        if (!$offer || !$offer->HoatDong || $offer->NgayBatDau > now('UTC')->toDateTimeString() || $offer->NgayKetThuc <= \App\Support\TravelClock::nowUtc()->toDateTimeString()
+            || ($offer->LoaiPhuongTien && $offer->LoaiPhuongTien !== $service) || $subtotal < $offer->GiaTriDonToiThieu) $this->fail('Mã ưu đãi không áp dụng cho đơn này.');
+        $used = DB::table('DONDATVE as d')->where('d.MaUuDai',$offer->MaUuDai)->where(function($q) {
+            $q->whereIn('d.TrangThai',['Confirmed','Completed'])->orWhere(function($q) {
+                $q->where('d.TrangThai','PendingConfirmation')->whereExists(fn($s) => $s->selectRaw('1')->from('CHITIETDATVE as ct')
+                    ->whereColumn('ct.MaDon','d.MaDon')->where('ct.TrangThai','Held')->where('ct.HetHanGiuGhe','>',now('UTC')));
+            });
+        });
+        if ($offer->GioiHanLuotDung && (clone $used)->count() >= $offer->GioiHanLuotDung) $this->fail('Mã ưu đãi đã hết lượt sử dụng.');
+        if ($offer->GioiHanMoiKhach && (!$accountId || (clone $used)->where('d.MaTaiKhoan',$accountId)->count() >= $offer->GioiHanMoiKhach)) $this->fail('Vui lòng đăng nhập hoặc kiểm tra giới hạn mã theo tài khoản.');
+        $discount = $offer->LoaiGiamGia === 'Percentage' ? (int)floor($subtotal * (float)$offer->GiaTriGiam / 100) : (int)$offer->GiaTriGiam;
+        $discount = min($discount, $offer->GiamToiDa ?? $discount, $subtotal);
+
+        return [$offer, $discount];
+    }
+
     public function create(array $data, ?int $accountId): int
     {
         $this->expire();
@@ -94,22 +115,7 @@ class BookingService
                 }
             }
             $offer = null; $discount = 0;
-            if (!empty($data['coupon'])) {
-                $offer = DB::table('UUDAI')->where('MaApDung',trim($data['coupon']))->lockForUpdate()->first();
-                $subtotal = $fare + $extra;
-                if (!$offer || !$offer->HoatDong || $offer->NgayBatDau > now('UTC')->toDateTimeString() || $offer->NgayKetThuc <= \App\Support\TravelClock::nowUtc()->toDateTimeString()
-                    || ($offer->LoaiPhuongTien && $offer->LoaiPhuongTien !== $out->LoaiPhuongTien) || $subtotal < $offer->GiaTriDonToiThieu) $this->fail('Mã ưu đãi không áp dụng cho đơn này.');
-                $used = DB::table('DONDATVE as d')->where('d.MaUuDai',$offer->MaUuDai)->where(function($q) {
-                    $q->whereIn('d.TrangThai',['Confirmed','Completed'])->orWhere(function($q) {
-                        $q->where('d.TrangThai','PendingConfirmation')->whereExists(fn($s) => $s->selectRaw('1')->from('CHITIETDATVE as ct')
-                            ->whereColumn('ct.MaDon','d.MaDon')->where('ct.TrangThai','Held')->where('ct.HetHanGiuGhe','>',now('UTC')));
-                    });
-                });
-                if ($offer->GioiHanLuotDung && (clone $used)->count() >= $offer->GioiHanLuotDung) $this->fail('Mã ưu đãi đã hết lượt sử dụng.');
-                if ($offer->GioiHanMoiKhach && (!$accountId || (clone $used)->where('d.MaTaiKhoan',$accountId)->count() >= $offer->GioiHanMoiKhach)) $this->fail('Vui lòng đăng nhập hoặc kiểm tra giới hạn mã theo tài khoản.');
-                $discount = $offer->LoaiGiamGia === 'Percentage' ? (int)floor($subtotal * (float)$offer->GiaTriGiam / 100) : (int)$offer->GiaTriGiam;
-                $discount = min($discount, $offer->GiamToiDa ?? $discount, $subtotal);
-            }
+            if (!empty($data['coupon'])) [$offer, $discount] = $this->discount((string)$data['coupon'], $out->LoaiPhuongTien, $fare + $extra, $accountId, true);
             $services = \App\Support\PassengerExtras::quote($out->LoaiPhuongTien, $tripIds, count($data['passengers']), $data['extras'] ?? []);
             $fees = 0;
             $baggage = [];

@@ -26,6 +26,6 @@
     window.addEventListener('pageshow', () => {
         const button = document.querySelector('.continue-btn');
         button.disabled = false;
-        button.textContent = 'Tiếp tục thanh toán';
+        button.textContent = 'Tiếp tục';
     });
 })();
