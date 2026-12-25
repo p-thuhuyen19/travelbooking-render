@@ -104,12 +104,13 @@
     </div>
     <form id="staffForm">
         <input type="hidden" name="id">
-        <label>Họ và tên <input name="name" required maxlength="100" placeholder="Nhập họ và tên"></label>
-        <label>Email <input name="email" type="email" required maxlength="150" placeholder="Nhập email"></label>
-        <label>Số điện thoại <input name="phone" type="tel" maxlength="16" placeholder="Nhập số điện thoại"></label>
+        <label>Họ và tên * <input name="name" required maxlength="100" placeholder="Nhập họ và tên"></label>
+        <label>Email * <input name="email" type="email" required maxlength="150" placeholder="Nhập email"></label>
+        <label>Số điện thoại <input name="phone" type="tel" data-phone maxlength="16" pattern="\+?[0-9]{8,15}" title="Từ 8 đến 15 chữ số" placeholder="Ví dụ 0901234567"></label>
         <label>
-            Vai trò
+            Vai trò *
             <select name="role" required>
+                <option value="">Chọn vai trò</option>
                 @foreach ($roles as $role)
                     <option value="{{ $role }}">{{ $role }}</option>
                 @endforeach

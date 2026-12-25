@@ -17,7 +17,7 @@
     const initialRoutes = [];
 
     const limits = {
-        id: 100, code: 24, name: 150, origin: 100, destination: 100,
+        id: 100, code: 20, name: 150, origin: 100, destination: 100,
         service: 20, supplier: 100, pickup: 150, dropoff: 150, status: 20, note: 1000
     };
 
@@ -121,44 +121,50 @@
     const boot=window.transportBoot;
     let version=boot.version;
     routes=boot.rows;
-    async function save(next,message){
+    async function save(next,message,onError=notify){
         try{
             const previousRows=new Map(routes.map(row=>[row.id,row])),nextKeys=new Set(next.map(row=>row.id));
             const response=await fetch(boot.url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:JSON.stringify({version,changes:next.filter(row=>{const previous=previousRows.get(row.id);return !previous||JSON.stringify(previous)!==JSON.stringify(row)}),removed:routes.filter(row=>!nextKeys.has(row.id)).map(row=>String(row.id))})});
             const data=await response.json();if(!response.ok)throw Error(Object.values(data.errors||{}).flat()[0]||'Không lưu được dữ liệu.');
             routes=data.rows;version=data.version;refreshOptions();render();notify(message);return true;
-        }catch(error){notify(error.message||'Mất kết nối. Thay đổi chưa được lưu.');return false}
+        }catch(error){onError(error.message||'Mất kết nối. Thay đổi chưa được lưu.');return false}
     }
 
     const journey = row => row.origin + ' → ' + row.destination;
 
     function fillOptions(select, values) {
-        const previous = select.value;
-        const options = [...new Set([...values, previous])]
+        const previous = values.includes(select.value) ? select.value : '';
+        const options = [...new Set(values)]
             .filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi'));
 
         select.replaceChildren(new Option('Tất cả', ''));
         options.forEach(value => select.add(new Option(value, value)));
         select.value = previous;
+        select.dispatchEvent(new Event('input'));
     }
 
     function refreshOptions() {
-        fillOptions($('rt-origin'), routes.map(row => row.origin));
-        fillOptions($('rt-destination'), routes.map(row => row.destination));
-        fillOptions($('rt-supplier'), routes.map(row => row.supplier));
+        // Đang xem phương tiện nào thì ô lọc chỉ có dữ liệu của phương tiện đó.
+        const shown = routes.filter(row => service === 'all' || row.service === service);
+        fillOptions($('rt-origin'), shown.map(row => row.origin));
+        fillOptions($('rt-destination'), shown.map(row => row.destination));
+        fillOptions($('rt-supplier'), shown.map(row => row.supplier));
+    }
 
-        const locations = [...new Set(routes.flatMap(row => [row.origin, row.destination]))];
-        const suppliers = [...new Set(routes.map(row => row.supplier))];
+    /* 450 phút => "7 giờ 30 phút" */
+    function durationLabel(minutes) {
+        const hours = Math.floor(minutes / 60), rest = minutes % 60;
+        return [hours && hours + ' giờ', rest && rest + ' phút'].filter(Boolean).join(' ');
+    }
 
-        for (const [id, values] of [['rt-location-list', locations], ['rt-supplier-list', suppliers]]) {
-            $(id).replaceChildren();
-
-            values.forEach(value => {
-                const option = document.createElement('option');
-                option.value = value;
-                $(id).append(option);
-            });
-        }
+    /* Ô bảng hai dòng: dòng chính và dòng phụ nhỏ hơn. */
+    function twoLineCell(main, sub, column) {
+        const cell = textCell(main.replaceAll('Thành phố Hồ Chí Minh', 'TP. Hồ Chí Minh'), column);
+        const line = document.createElement('small');
+        line.className = 'rt-cell-sub';
+        line.textContent = line.title = sub;
+        cell.append(line);
+        return cell;
     }
 
     function textCell(value, column, className = '') {
@@ -249,10 +255,10 @@
             tr.append(
                 selectCell,
                 textCell(row.code, 'code', 'rt-code'),
-                textCell(journey(row), 'journey'),
+                twoLineCell(journey(row), [row.distance && new Intl.NumberFormat('vi-VN').format(row.distance) + ' km', durationLabel(row.duration)].filter(Boolean).join(' · '), 'journey'),
                 textCell(serviceNames[row.service], 'service'),
                 textCell(row.supplier, 'supplier'),
-                textCell(row.pickup + ' → ' + row.dropoff, 'stops')
+                twoLineCell('Đón: ' + row.pickup, 'Trả: ' + row.dropoff, 'stops')
             );
 
             const badgeCell = document.createElement('td');
@@ -338,6 +344,57 @@
         });
     });
 
+    /* ---------- Các ô chọn của form, lấy từ danh mục có sẵn ---------- */
+    const stopNames = { Bus: 'bến xe', Train: 'ga tàu', Flight: 'sân bay' };
+    const field = name => form.elements.namedItem(name);
+    const lockedFields = ['service', 'supplier', 'origin', 'destination', 'pickup', 'dropoff'];
+    let autoName = true;
+
+    function fill(name, values, placeholder, wanted = field(name).value) {
+        const select = field(name);
+        const list = [...new Set(values)];
+        select.replaceChildren(new Option(placeholder, ''), ...list.map(value => new Option(value, value)));
+        select.value = list.includes(wanted) ? wanted : list.length === 1 ? list[0] : '';
+        select.dispatchEvent(new Event('input'));
+    }
+
+    function pointsIn(city) {
+        return boot.points.filter(point => point.service === field('service').value && point.city === city).map(point => point.name);
+    }
+
+    function fillStop(name, cityField, wanted) {
+        const city = field(cityField).value;
+        const stop = stopNames[field('service').value];
+        const points = pointsIn(city);
+        fill(name, points, city ? 'Chọn ' + stop + ' ở ' + city : 'Chọn ' + (cityField === 'origin' ? 'điểm đi' : 'điểm đến') + ' trước', wanted || field(name).value || points[0]);
+        if (city && !field(name).value) { field(name).value = points[0] || ''; field(name).dispatchEvent(new Event('input')); }
+    }
+
+    function fillCities(values = {}) {
+        const service = field('service').value;
+        const cities = [...new Set(boot.points.filter(point => point.service === service).map(point => point.city))]
+            .sort((a, b) => a.localeCompare(b, 'vi'));
+        const origin = values.origin ?? field('origin').value, destination = values.destination ?? field('destination').value;
+        fill('origin', cities.filter(city => city !== destination), 'Chọn điểm đi', origin);
+        fill('destination', cities.filter(city => city !== origin), 'Chọn điểm đến', destination);
+        fillStop('pickup', 'origin', values.pickup);
+        fillStop('dropoff', 'destination', values.dropoff);
+        if (autoName) field('name').value = field('origin').value && field('destination').value
+            ? field('origin').value + ' → ' + field('destination').value : '';
+    }
+
+    function fillService(values = {}) {
+        const service = field('service').value;
+        fill('supplier', boot.suppliers.filter(item => item.service === service).map(item => item.name),
+            'Chọn nhà cung cấp ' + serviceNames[service].toLowerCase(), values.supplier);
+        fillCities(values);
+    }
+
+    field('service').addEventListener('change', () => fillService());
+    field('origin').addEventListener('change', () => fillCities());
+    field('destination').addEventListener('change', () => fillCities());
+    field('name').addEventListener('input', () => { autoName = !field('name').value.trim(); });
+
     function openEditor(id = null) {
         const row = id ? routes.find(item => item.id === id) : null;
         if (id && !row) return;
@@ -361,6 +418,24 @@
             if (input) input.value = value;
         });
 
+        autoName = !row;
+        $('rt-hours').value = row ? Math.floor(row.duration / 60) : '';
+        $('rt-minutes').value = row ? row.duration % 60 : '';
+        const locked = Boolean(row && boot.locked.includes(row.id));
+        fillService(row || {});
+        if (row) lockedFields.forEach(key => {
+            const select = field(key);
+            if (select.value === row[key]) return;
+            // Giá trị cũ không còn trong danh mục (ví dụ nhà cung cấp tạm ngưng): vẫn hiện đúng.
+            select.add(new Option(row[key], row[key]));
+            select.value = row[key];
+        });
+        lockedFields.forEach(key => {
+            field(key).disabled = locked;
+            field(key).dispatchEvent(new Event('input'));
+        });
+        $('rt-locked').hidden = !locked;
+
         $('rt-editor-title').textContent = row ? 'Sửa tuyến ' + row.code : 'Thêm tuyến mới';
         $('rt-save').textContent = row ? 'Lưu thay đổi' : 'Lưu tuyến';
         openDialog('rt-editor');
@@ -383,7 +458,7 @@
             ['Nhà cung cấp', row.supplier],
             ['Điểm đón / trả', row.pickup + ' → ' + row.dropoff],
             ['Khoảng cách', new Intl.NumberFormat('vi-VN').format(row.distance) + ' km'],
-            ['Thời gian dự kiến', row.duration + ' phút'],
+            ['Thời gian dự kiến', durationLabel(row.duration)],
             ['Trạng thái', statusNames[row.status]],
             ['Ghi chú', row.note || '—']
         ];
@@ -407,39 +482,53 @@
         event.preventDefault();
         if (!form.reportValidity()) return;
 
-        const input = new FormData(form);
         const row = { id: editingId || crypto.randomUUID() };
 
         for (const key of Object.keys(limits)) {
-            if (key !== 'id') row[key] = String(input.get(key) ?? '').trim();
+            if (key !== 'id') row[key] = field(key).value.trim();
         }
 
         row.code = row.code.toUpperCase();
-        row.distance = Number(input.get('distance') || 0);
-        row.duration = Number(input.get('duration'));
+        row.distance = Number(field('distance').value || 0);
+        row.duration = Number($('rt-hours').value || 0) * 60 + Number($('rt-minutes').value || 0);
 
         let error = '';
 
-        if (!validRoutes([row])) {
-            error = 'Vui lòng kiểm tra dữ liệu. Điểm đi và điểm đến phải khác nhau.';
-        }
+        const twin = routes.find(item => item.id !== editingId && lockedFields.every(key => item[key] === row[key]));
 
         if (routes.some(item => item.id !== editingId && item.code.toUpperCase() === row.code)) {
-            error = 'Mã tuyến đã tồn tại.';
+            error = 'Mã tuyến ' + row.code + ' đã được dùng. Nhập mã khác.';
+        } else if (twin && !boot.locked.includes(editingId)) {
+            error = row.supplier + ' đã có tuyến ' + twin.code + ' cùng điểm đón và điểm trả.';
+        } else if (!row.duration) {
+            error = 'Nhập thời gian chạy của tuyến.';
+        } else if (!validRoutes([row])) {
+            error = 'Thông tin tuyến chưa hợp lệ. Kiểm tra mã tuyến, khoảng cách và thời gian.';
         }
 
-        if (error) {
-            $('rt-form-error').textContent = error;
+        const showError = message => {
+            $('rt-form-error').textContent = message;
             $('rt-form-error').hidden = false;
-            return;
-        }
+            $('rt-form-error').scrollIntoView({ block: 'nearest' });
+        };
+        if (error) return showError(error);
+        $('rt-form-error').hidden = true;
 
         const edited = Boolean(editingId);
         const next = edited
             ? routes.map(item => item.id === editingId ? row : item)
             : [...routes, row];
 
-        if(await save(next, edited ? 'Đã cập nhật tuyến.' : 'Đã thêm tuyến mới.')) $('rt-editor').close();
+        const button = $('rt-save');
+        button.disabled = true;
+        const saved = await save(next, edited ? 'Đã cập nhật tuyến.' : 'Đã thêm tuyến ' + row.code + '.', showError);
+        button.disabled = false;
+        if (!saved) return;
+        $('rt-editor').close();
+        if (!edited) {
+            page = Math.floor(currentRows.findIndex(item => item.code === row.code) / pageSize) + 1;
+            render();
+        }
     });
 
     $('rt-add').addEventListener('click', () => openEditor());
@@ -453,6 +542,8 @@
             if (serviceButton) {
                 service = serviceButton.dataset.service;
                 status = 'all';
+                refreshOptions();
+                for (const key of ['origin', 'destination', 'supplier']) filters[key] = $('rt-' + key).value;
             } else {
                 status = statusButton.dataset.status;
             }
@@ -501,6 +592,7 @@
         filters = { search: '', origin: '', destination: '', supplier: '' };
         service = 'all';
         status = 'all';
+        refreshOptions();
         page = 1;
         selected.clear();
         render();

@@ -3,7 +3,7 @@
 @section('heading', 'Quản lý tuyến')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/quan-ly-tuyen.css') }}">
+<link rel="stylesheet" href="{{ asset('css/quan-ly-tuyen.css') }}?v={{ filemtime(public_path('css/quan-ly-tuyen.css')) }}">
 @endpush
 @section('content')
 <script>window.transportBoot = @json($transportBoot);</script>
@@ -226,6 +226,7 @@
         </header>
 
         <div class="rt-dialog-body">
+            <p class="rt-note" id="rt-locked" hidden>Tuyến đã có chuyến nên phương tiện, nhà cung cấp, hành trình và điểm đón, trả được giữ nguyên. Cần đổi thì thêm tuyến mới.</p>
             <h3>Phương tiện & nhà cung cấp</h3>
             <div class="rt-form-grid">
                 <label>Phương tiện *
@@ -236,44 +237,47 @@
                     </select>
                 </label>
                 <label>Nhà cung cấp *
-                    <input name="supplier" list="rt-supplier-list" required maxlength="100">
+                    <select name="supplier" required></select>
                 </label>
             </div>
 
-            <h3>Thông tin tuyến</h3>
+            <h3>Hành trình</h3>
             <div class="rt-form-grid">
-                <label>Mã tuyến *
-                    <input name="code" required maxlength="24" pattern="[A-Za-z0-9_-]+" autocomplete="off">
-                </label>
-                <label>Tên tuyến *
-                    <input name="name" required maxlength="150" placeholder="Ví dụ · TP.HCM → Đà Lạt">
-                </label>
                 <label>Điểm đi *
-                    <input name="origin" list="rt-location-list" required maxlength="100">
+                    <select name="origin" required></select>
                 </label>
                 <label>Điểm đến *
-                    <input name="destination" list="rt-location-list" required maxlength="100">
+                    <select name="destination" required></select>
                 </label>
             </div>
 
             <h3>Điểm đón & điểm trả</h3>
             <div class="rt-form-grid">
                 <label>Điểm đón *
-                    <input name="pickup" required maxlength="150">
+                    <select name="pickup" required></select>
                 </label>
                 <label>Điểm trả *
-                    <input name="dropoff" required maxlength="150">
+                    <select name="dropoff" required></select>
                 </label>
             </div>
 
-            <h3>Cài đặt tuyến</h3>
-            <div class="rt-form-grid rt-form-three">
+            <h3>Thông tin tuyến</h3>
+            <div class="rt-form-grid">
+                <label>Mã tuyến *
+                    <input name="code" required maxlength="20" title="Chỉ dùng chữ không dấu, số, dấu gạch ngang và gạch dưới" pattern="[A-Za-z0-9_\-]+" autocomplete="off">
+                </label>
+                <label>Tên tuyến *
+                    <input name="name" required maxlength="150" placeholder="Tự điền theo điểm đi và điểm đến">
+                </label>
+            </div>
+            <div class="rt-form-grid rt-form-three rt-form-more">
                 <label>Khoảng cách (km)
-                    <input name="distance" type="number" min="0" max="100000" step="0.1">
+                    <input name="distance" type="number" min="0" max="100000" step="1">
                 </label>
-                <label>Thời gian (phút) *
-                    <input name="duration" type="number" min="1" max="100000" step="1" required>
-                </label>
+                <div class="tf-field" role="group"><span>Thời gian chạy *</span>
+                    <span class="rt-duration"><input id="rt-hours" type="number" min="0" max="1600" step="1" aria-label="Số giờ chạy" placeholder="0"> giờ
+                    <input id="rt-minutes" type="number" min="0" max="59" step="1" aria-label="Số phút chạy" placeholder="0"> phút</span>
+                </div>
                 <label>Trạng thái *
                     <select name="status" required>
                         <option value="Active">Đang hoạt động</option>
@@ -333,8 +337,6 @@
     </div>
 </dialog>
 
-<datalist id="rt-location-list"></datalist>
-<datalist id="rt-supplier-list"></datalist>
 <div class="rt-toast" id="rt-toast" role="status" hidden></div>
 
 <script src="{{ asset('js/quan-ly-tuyen.js') }}?v={{ filemtime(public_path('js/quan-ly-tuyen.js')) }}" defer></script>

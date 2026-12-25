@@ -371,7 +371,7 @@
 
                     <div class="form-group f-phone">
                         <label for="formPhone"><span id="phoneLabelText">Liên hệ</span> <span class="req">*</span></label>
-                        <input type="text" name="SoDienThoai" id="formPhone" required maxlength="16" placeholder="Nhập số điện thoại liên hệ">
+                        <input type="tel" name="SoDienThoai" id="formPhone" data-phone required maxlength="16" pattern="\+?[0-9]{8,15}" title="Từ 8 đến 15 chữ số" placeholder="Ví dụ 02838123456">
                         @error('SoDienThoai')<small class="field-error">{{ $message }}</small>@enderror
                     </div>
 

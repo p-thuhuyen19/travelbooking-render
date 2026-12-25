@@ -93,7 +93,8 @@ class QuanLyUuDaiController extends Controller
             'MaApDung.unique'=>'Mã ưu đãi đã tồn tại.',
             'NgayKetThuc.after'=>'Thời điểm kết thúc phải sau thời điểm bắt đầu.',
             'GiaTriGiam.*'=>'Kiểm tra mức giảm. Phần trăm tối đa 100%, số tiền phải là số nguyên dương.',
-        ]);
+        ], ['MaApDung'=>'Mã ưu đãi','TenUuDai'=>'Tên chương trình','LoaiPhuongTien'=>'Phương tiện áp dụng','LoaiGiamGia'=>'Hình thức giảm','GiamToiDa'=>'Giảm tối đa',
+            'GiaTriDonToiThieu'=>'Giá trị đơn tối thiểu','GioiHanLuotDung'=>'Tổng lượt dùng','GioiHanMoiKhach'=>'Lượt dùng mỗi khách','NgayBatDau'=>'Thời điểm bắt đầu','NgayKetThuc'=>'Thời điểm kết thúc','HoatDong'=>'Trạng thái']);
         foreach (['NgayBatDau','NgayKetThuc'] as $key) {
             $data[$key] = CarbonImmutable::parse($data[$key],self::ZONE)->utc();
         }

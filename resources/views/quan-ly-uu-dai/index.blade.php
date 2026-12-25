@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{{ asset('css/quan-ly-uu-dai.css') }}?v={{ filemtime(public_path('css/quan-ly-uu-dai.css')) }}">
 @endpush
 @push('scripts')
-<script src="{{ asset('js/quan-ly-uu-dai.js') }}" defer></script>
+<script src="{{ asset('js/quan-ly-uu-dai.js') }}?v={{ filemtime(public_path('js/quan-ly-uu-dai.js')) }}" defer></script>
 @endpush
 @section('content')
 @php
@@ -142,23 +142,24 @@
     <div class="modal-body">
         <form id="offerForm" action="{{ route('admin.offers.save') }}" method="post">
             @csrf
-            <div class="offer-fields" data-native-select>
-                <label>Mã ưu đãi<input required maxlength="30" name="MaApDung"></label>
-                <label>Tên chương trình<input required maxlength="150" name="TenUuDai"></label>
+            <div class="offer-fields">
+                <label>Mã ưu đãi *<span class="tf-code"><input required maxlength="30" name="MaApDung" pattern="[A-Z0-9_\-]+" title="Chữ không dấu, số, dấu gạch ngang hoặc gạch dưới" autocomplete="off" placeholder="Ví dụ TET2027"><button type="button" id="offerCode">Tạo mã</button></span></label>
+                <label>Tên chương trình *<input required maxlength="150" name="TenUuDai" placeholder="Ví dụ Ưu đãi Tết 2027"></label>
                 <label>Phương tiện áp dụng<select name="LoaiPhuongTien">
                     <option value="">Tất cả</option>
                     @foreach($services as $key=>$label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
                 </select></label>
                 <label>Trạng thái<select name="HoatDong"><option value="1">Kích hoạt</option><option value="0">Tạm dừng</option></select></label>
                 <label>Hình thức giảm<select name="LoaiGiamGia"><option value="Percentage">Phần trăm (%)</option><option value="FixedAmount">Số tiền (đ)</option></select></label>
-                <label>Mức giảm<input type="number" name="GiaTriGiam" required></label>
-                <label>Giá trị đơn tối thiểu (đ)<input name="GiaTriDonToiThieu" type="number" min="0" required value="0"></label>
-                <label>Giảm tối đa (đ)<input name="GiamToiDa" type="number" min="1" placeholder="Không giới hạn"></label>
-                <label>Bắt đầu<input name="NgayBatDau" type="datetime-local" step="1" required></label>
-                <label>Kết thúc<input name="NgayKetThuc" type="datetime-local" step="1" required></label>
+                <label><span id="offerValueLabel">Mức giảm (%) *</span><input type="number" name="GiaTriGiam" required><small class="tf-hint" data-money="GiaTriGiam"></small></label>
+                <label>Giá trị đơn tối thiểu (đ)<input name="GiaTriDonToiThieu" type="number" min="0" required value="0"><small class="tf-hint" data-money="GiaTriDonToiThieu"></small></label>
+                <label>Giảm tối đa (đ)<input name="GiamToiDa" type="number" min="1" placeholder="Không giới hạn"><small class="tf-hint" data-money="GiamToiDa"></small></label>
+                <div class="tf-field offer-time" role="group"><span>Bắt đầu *</span><input name="NgayBatDau" type="hidden" data-datetime-field data-required data-label="Bắt đầu"></div>
+                <div class="tf-field offer-time" role="group"><span>Kết thúc *</span><input name="NgayKetThuc" type="hidden" data-datetime-field data-required data-label="Kết thúc"></div>
                 <label>Tổng lượt dùng<input name="GioiHanLuotDung" type="number" min="1" placeholder="Không giới hạn"></label>
                 <label>Lượt dùng mỗi khách<input name="GioiHanMoiKhach" type="number" min="1" placeholder="Không giới hạn"></label>
             </div>
+            <p class="tf-error" id="offerError" role="alert" hidden></p>
             <button class="btn-primary" type="submit">Lưu ưu đãi</button>
         </form>
         <div id="offerDetails" hidden>

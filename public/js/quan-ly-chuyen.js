@@ -9,7 +9,7 @@ window.khoiTaoQuanLyChuyen = function () {
     const statuses = { Scheduled: 'Sắp khởi hành', Departed: 'Đã khởi hành', Completed: 'Đã hoàn thành', Cancelled: 'Đã hủy' };
     const columns = {
         code: 'Mã chuyến', routeName: 'Tuyến', service: 'Phương tiện', plate: 'Biển số / Số hiệu',
-        supplier: 'Nhà cung cấp', date: 'Ngày khởi hành', times: 'Giờ đi – Giờ đến', status: 'Trạng thái'
+        supplier: 'Nhà cung cấp', date: 'Ngày khởi hành', times: 'Giờ đi – Giờ đến', price: 'Giá vé', status: 'Trạng thái'
     };
     const routeSeed = [];
     const seed = [];
@@ -37,7 +37,7 @@ window.khoiTaoQuanLyChuyen = function () {
         if (!Array.isArray(data)) return false;
         const codes = new Set();
         return data.every(row => {
-            const fields = ['code', 'routeCode', 'routeName', 'service', 'supplier', 'plate', 'date', 'depart', 'arrive', 'status'];
+            const fields = ['code', 'service', 'supplier', 'plate', 'date', 'depart', 'arrive', 'status'];
             if (!row || !fields.every(name => typeof row[name] === 'string' && row[name].trim() && row[name].length <= 200)) return false;
             const [start, end] = interval(row);
             if (!services[row.service] || !statuses[row.status] || typeof row.nextDay !== 'boolean') return false;
@@ -50,15 +50,29 @@ window.khoiTaoQuanLyChuyen = function () {
     const boot=window.transportBoot;
     let version=boot.version;
     trips=boot.rows;
-    function loadRoutes(){catalog=boot.routes.map(row=>({...row}));}
-    async function save(next,message){
-        if(!valid(next))return notify('Dữ liệu không hợp lệ.'),false;
+    /* Chuyến sắp chạy đứng trước theo giờ đi, chuyến đã qua xếp sau. */
+    function sortTrips() {
+        const now = Date.now(), at = new Map(trips.map(row => [row, interval(row)[0]]));
+        trips.sort((a, b) => {
+            const x = at.get(a), y = at.get(b);
+            if ((x >= now) !== (y >= now)) return x >= now ? -1 : 1;
+            return x >= now ? x - y : y - x;
+        });
+    }
+    sortTrips();
+    let routeOf = new Map();
+    function loadRoutes(){catalog=boot.routes.map(row=>({...row}));routeOf=new Map(catalog.map(row=>[row.code,row]));}
+    const journey = row => row.origin + ' → ' + row.destination;
+    const tripJourney = row => { const route = routeOf.get(row.routeCode); return route ? journey(route) : row.routeName; };
+    const money = value => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+    async function save(next,message,onError=notify){
+        if(!valid(next))return onError('Dữ liệu không hợp lệ.'),false;
         try{
             const previousRows=new Map(trips.map(row=>[row.code,row])),nextKeys=new Set(next.map(row=>row.code));
             const response=await fetch(boot.url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:JSON.stringify({version,changes:next.filter(row=>{const previous=previousRows.get(row.code);return !previous||JSON.stringify(previous)!==JSON.stringify(row)}),removed:trips.filter(row=>!nextKeys.has(row.code)).map(row=>String(row.code))})});
             const data=await response.json();if(!response.ok)throw Error(Object.values(data.errors||{}).flat()[0]||'Không lưu được dữ liệu.');
-            trips=data.rows;boot.routes=data.routes;version=data.version;selected.clear();loadRoutes();refresh();render();notify(message);return true;
-        }catch(error){notify(error.message||'Mất kết nối. Thay đổi chưa được lưu.');return false}
+            trips=data.rows;sortTrips();boot.routes=data.routes;version=data.version;selected.clear();loadRoutes();refresh();render();notify(message);return true;
+        }catch(error){onError(error.message||'Mất kết nối. Thay đổi chưa được lưu.');return false}
     }
     function show(id) {
         const target = $(id);
@@ -86,8 +100,10 @@ window.khoiTaoQuanLyChuyen = function () {
         select.dispatchEvent(new Event('change'));
     }
     function refresh() {
-        options($('ct-route-filter'), trips.map(row => row.routeName));
-        options($('ct-supplier-filter'), trips.map(row => row.supplier));
+        // Đang xem phương tiện nào thì ô lọc chỉ có tuyến, nhà cung cấp của phương tiện đó.
+        const shown = trips.filter(row => service === 'all' || row.service === service);
+        options($('ct-route-filter'), shown.map(tripJourney));
+        options($('ct-supplier-filter'), shown.map(row => row.supplier));
     }
     function updateSelection() {
         const count = visible.filter(row => selected.has(row.code)).length;
@@ -129,10 +145,10 @@ window.khoiTaoQuanLyChuyen = function () {
             item.textContent = item.dataset.count === 'all' ? base.length : base.filter(row => row.status === item.dataset.count).length;
         });
         filtered = base.filter(row => (status === 'all' || row.status === status)
-            && (!filters.route || row.routeName === filters.route)
+            && (!filters.route || tripJourney(row) === filters.route)
             && (!filters.date || row.date === filters.date)
             && (!filters.supplier || row.supplier === filters.supplier)
-            && normalize([row.code, row.routeName, row.plate, row.supplier].join(' ')).includes(normalize(filters.search)));
+            && normalize([row.code, row.routeName, tripJourney(row), row.plate, row.supplier].join(' ')).includes(normalize(filters.search)));
         const allowed = new Set(filtered.map(row => row.code));
         selected.forEach(code => { if (!allowed.has(code)) selected.delete(code); });
         const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -150,8 +166,15 @@ window.khoiTaoQuanLyChuyen = function () {
             tr.append(td);
             Object.keys(columns).forEach(column => {
                 const value = column === 'service' ? services[row.service] : column === 'status' ? statuses[row.status]
-                    : column === 'date' ? dateLabel(row.date) : column === 'times' ? times(row) : row[column];
+                    : column === 'date' ? dateLabel(row.date) : column === 'times' ? times(row) : column === 'price' ? money(row.price) : column === 'routeName' ? tripJourney(row).replaceAll('Thành phố Hồ Chí Minh', 'TP. Hồ Chí Minh') : row[column];
                 const td = cell(value, column);
+                const route = column === 'routeName' && routeOf.get(row.routeCode);
+                if (route) {
+                    const line = document.createElement('small');
+                    line.className = 'rt-cell-sub';
+                    line.textContent = line.title = route.pickup + ' → ' + route.dropoff;
+                    td.append(line);
+                }
                 if (column === 'status') td.firstChild.className = 'rt-badge ' + row.status;
                 tr.append(td);
             });
@@ -173,14 +196,14 @@ window.khoiTaoQuanLyChuyen = function () {
         });
         if (!visible.length) {
             const tr = document.createElement('tr'), td = document.createElement('td');
-            td.colSpan = 10 - hidden.size;
+            td.colSpan = 11 - hidden.size;
             td.className = 'rt-empty';
             td.textContent = 'Không có chuyến phù hợp. Hãy điều chỉnh bộ lọc.';
             tr.append(td);
             $('ct-body').append(tr);
         }
         root.querySelectorAll('th[data-col]').forEach(th => th.hidden = hidden.has(th.dataset.col));
-        [...root.querySelectorAll('col')].forEach((col, i) => col.hidden = i > 0 && i < 9 && hidden.has(Object.keys(columns)[i - 1]));
+        [...root.querySelectorAll('col')].forEach((col, i) => col.hidden = i > 0 && i < 10 && hidden.has(Object.keys(columns)[i - 1]));
         $('ct-result').textContent = filtered.length + ' chuyến phù hợp';
         $('ct-range').textContent = 'Hiển thị ' + (filtered.length ? (page - 1) * pageSize + 1 : 0)
             + '–' + Math.min(page * pageSize, filtered.length) + ' / ' + filtered.length + ' chuyến';
@@ -199,77 +222,212 @@ window.khoiTaoQuanLyChuyen = function () {
     }
     new ResizeObserver(sizeRows).observe(root.querySelector('.rt-table-wrap'));
 
-    function routeInfo() {
-        const route = catalog.find(row => row.code === $('ct-route').value);
-        $('ct-service').value = route ? services[route.service] : '';
-        $('ct-supplier').value = route?.supplier || '';
+    /* ---------- Form thêm / sửa: mọi ô đều chọn từ danh mục có sẵn ---------- */
+    const stopNames = { Bus: 'bến xe', Train: 'ga tàu', Flight: 'sân bay' };
+    const pad = value => String(value).padStart(2, '0');
+    const isoDate = date => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+    const clock = date => pad(date.getHours()) + ':' + pad(date.getMinutes());
+    const shortTime = value => { const date = new Date(value); return clock(date) + ' ' + pad(date.getDate()) + '/' + pad(date.getMonth() + 1); };
+    const setTime = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event('input')); };
+    let arrivalTouched = false;
+
+    function setOptions(id, items, wanted) {
+        const select = $(id);
+        select.replaceChildren(...items.map(([text, value, disabled]) => {
+            const option = new Option(text, value);
+            option.disabled = Boolean(disabled);
+            return option;
+        }));
+        const usable = items.filter(item => !item[2]).map(item => item[1]);
+        select.value = usable.includes(wanted) ? wanted : '';
+        if (select.selectedIndex < 0) select.selectedIndex = 0;
+        select.dispatchEvent(new Event('input'));
+    }
+    const chosenJourney = () => {
+        const [origin, destination] = $('ct-route').value.split('|');
+        return destination ? { origin, destination } : null;
+    };
+    const pointsIn = (city, mode) => boot.points.filter(point => point.city === city && point.service === mode).map(point => point.name);
+    const sameJourney = (route, trip) => route.origin === trip.origin && route.destination === trip.destination;
+
+    /* Đã chọn phương tiện thì chỉ còn các tuyến mà hai đầu có bến, ga hoặc sân bay tương ứng. */
+    function fillRoutes(wanted = $('ct-route').value) {
+        const mode = $('ct-service').value;
+        const journeys = [...new Map(catalog.filter(route => route.status === 'Active' && (!mode || [route.origin, route.destination].every(city => pointsIn(city, mode).length)))
+            .map(route => [route.origin + '|' + route.destination, journey(route)]))].sort((a, b) => a[1].localeCompare(b[1], 'vi'));
+        setOptions('ct-route', [['Chọn tuyến có sẵn', ''], ...journeys.map(([value, text]) => [text, value])], wanted);
+    }
+    function fillServices(wanted) {
+        const trip = chosenJourney();
+        const items = Object.entries(services).map(([mode, name]) => {
+            const missing = trip && [trip.origin, trip.destination].find(city => !pointsIn(city, mode).length);
+            if (missing) return [name + ' (' + missing + ' chưa có ' + stopNames[mode] + ')', mode, true];
+            if (!boot.vehicles.some(vehicle => vehicle.service === mode)) return [name + ' (chưa có xe hoạt động)', mode, true];
+            return [name, mode];
+        });
+        setOptions('ct-service', [['Chọn phương tiện', ''], ...items], wanted);
+    }
+    function fillSuppliers(wanted = $('ct-supplier').value) {
+        const names = [...new Set(boot.vehicles.filter(vehicle => vehicle.service === $('ct-service').value).map(vehicle => vehicle.supplier))];
+        setOptions('ct-supplier', [['Tất cả', ''], ...names.map(name => [name, name])], wanted);
+    }
+    /* Giờ đến = giờ đi + thời gian dự kiến của tuyến, cho tới khi người nhập tự sửa giờ đến. */
+    function suggestArrival() {
+        const trip = chosenJourney(), start = new Date($('ct-date').value + 'T' + $('ct-depart').value);
+        const minutes = trip && catalog.filter(route => sameJourney(route, trip) && route.service === $('ct-service').value).map(route => route.duration).sort((a, b) => a - b)[0];
+        if (!arrivalTouched && minutes && !Number.isNaN(start.getTime())) {
+            const end = new Date(start.getTime() + minutes * 60000);
+            $('ct-arrival-date').value = isoDate(end);
+            setTime('ct-arrive', clock(end));
+        }
+        $('ct-arrival-date').min = $('ct-date').value;
+        const [from, to] = schedule(), length = (to - from) / 60000;
+        $('ct-time-hint').textContent = !Number.isFinite(length)
+            ? (minutes ? 'Nhập giờ đi, giờ đến được điền theo thời gian dự kiến của tuyến và vẫn sửa được.' : 'Nhập giờ đi và giờ đến.')
+            : length <= 0 ? 'Giờ đến phải sau giờ đi. Chuyến chạy qua đêm thì chọn ngày đến là hôm sau.'
+                : 'Thời gian chạy: ' + [Math.floor(length / 60) && Math.floor(length / 60) + ' giờ', length % 60 && length % 60 + ' phút'].filter(Boolean).join(' ') + '.';
+    }
+    const schedule = () => interval({ date: $('ct-date').value, depart: $('ct-depart').value, arrivalDate: $('ct-arrival-date').value || $('ct-date').value, arrive: $('ct-arrive').value });
+    /* Chỉ hiện xe đúng phương tiện và không vướng chuyến khác trong khung giờ đã nhập. */
+    function fillPlates() {
+        const mode = $('ct-service').value, supplier = $('ct-supplier').value, [start, end] = schedule();
+        const timed = Number.isFinite(start) && end > start, busy = new Set();
+        if (timed) trips.forEach(other => {
+            if (other.status === 'Cancelled') return;
+            const [a, b] = interval(other);
+            if (start < b && end > a) busy.add(other.supplier + '|' + other.plate);
+        });
+        const fleet = boot.vehicles.filter(vehicle => vehicle.service === mode && (!supplier || vehicle.supplier === supplier));
+        const free = fleet.filter(vehicle => !busy.has(vehicle.supplier + '|' + vehicle.plate));
+        const before = $('ct-plate').value;
+        setOptions('ct-plate', [[!mode ? 'Chọn phương tiện trước' : free.length ? 'Chọn biển số / số hiệu' : 'Không còn xe trống', ''],
+            ...free.map(vehicle => [vehicle.plate + ' · ' + vehicle.supplier + ' · ' + vehicle.type, String(vehicle.id)])], before);
+        const lost = before && !$('ct-plate').value && fleet.find(vehicle => String(vehicle.id) === before);
+        $('ct-plate-hint').textContent = !mode ? '' : lost ? 'Xe ' + lost.plate + ' đã có chuyến trong khung giờ mới. Chọn xe khác.'
+            : timed ? free.length + ' xe trống từ ' + shortTime(start) + ' đến ' + shortTime(end) + (busy.size && fleet.length > free.length ? ', ' + (fleet.length - free.length) + ' xe đang bận đã được ẩn.' : '.')
+                : fleet.length + ' xe đang hoạt động. Nhập giờ đi và giờ đến để lọc xe còn trống.';
+        fillStops();
+    }
+    const chosenVehicle = () => boot.vehicles.find(vehicle => String(vehicle.id) === $('ct-plate').value);
+    function fillStops(reset = false) {
+        const trip = chosenJourney(), mode = $('ct-service').value, vehicle = chosenVehicle();
+        const known = trip && catalog.filter(route => sameJourney(route, trip) && route.service === mode && route.status === 'Active');
+        const usual = known && (known.find(route => route.supplier === vehicle?.supplier) || known[0]);
+        [['ct-pickup', trip?.origin, usual?.pickup], ['ct-dropoff', trip?.destination, usual?.dropoff]].forEach(([id, city, common]) => {
+            const names = trip && mode ? pointsIn(city, mode) : [];
+            const current = !reset && names.includes($(id).value) ? $(id).value : names.includes(common) ? common : names[0];
+            setOptions(id, names.length ? names.map(name => [name, name]) : [['Chọn tuyến và phương tiện trước', '']], current);
+        });
+        routeHint();
+    }
+    function matchedRoute() {
+        const trip = chosenJourney(), vehicle = chosenVehicle();
+        const same = trip && vehicle ? catalog.filter(route => sameJourney(route, trip) && route.service === vehicle.service && route.supplier === vehicle.supplier
+            && route.pickup === $('ct-pickup').value && route.dropoff === $('ct-dropoff').value) : [];
+        return same.find(route => route.status === 'Active') || same[0];
+    }
+    function routeHint() {
+        const vehicle = chosenVehicle(), route = matchedRoute();
+        $('ct-route-hint').textContent = !vehicle || editing ? '' : !route
+            ? vehicle.supplier + ' chưa có tuyến với điểm đón, trả này. Khi lưu, hệ thống thêm luôn tuyến đó vào Quản lý tuyến.'
+            : route.status === 'Active' ? 'Chuyến thuộc tuyến ' + route.code + ' của ' + route.supplier + '.'
+                : 'Tuyến ' + route.code + ' của ' + route.supplier + ' đang tạm ngưng. Chọn xe khác hoặc kích hoạt lại tuyến.';
     }
     function edit(code = null) {
         loadRoutes();
         editing = code;
-        const row = trips.find(item => item.code === code);
+        const row = trips.find(item => item.code === code), today = isoDate(new Date());
         $('ct-form').reset();
-        $('ct-price').value=row?.price||'';
-        $('ct-arrival-date').value=row?.arrivalDate||row?.date||'';
         $('ct-error').hidden = true;
-        $('ct-route').replaceChildren(new Option('Chọn tuyến đang hoạt động', ''));
-        catalog.filter(route => route.status === 'Active').forEach(route => {
-            $('ct-route').add(new Option(route.name + ' · ' + route.code, route.code));
-        });
-        if (row && ![...$('ct-route').options].some(option => option.value === row.routeCode)) {
-            $('ct-route').add(new Option(row.routeName + ' · Tuyến lịch sử', row.routeCode));
-        }
+        arrivalTouched = Boolean(row);
+        $('ct-price').value = row?.price || '';
+        $('ct-date').value = row?.date || '';
+        ['depart', 'arrive'].forEach(name => setTime('ct-' + name, row?.[name] || ''));
+        $('ct-arrival-date').value = row?.arrivalDate || row?.date || '';
+        $('ct-date').min = row && row.date < today ? row.date : today;
+        if (!row) $('ct-date').value = today;
+        const steps = { Scheduled: ['Scheduled', 'Departed', 'Cancelled'], Departed: ['Departed', 'Completed', 'Cancelled'] };
+        const allowed = row ? steps[row.status] || [row.status] : ['Scheduled'];
+        setOptions('ct-status', allowed.map(value => [statuses[value], value]), row?.status || 'Scheduled');
+        $('ct-status').disabled = allowed.length === 1;
+
+        const fixed = ['ct-route', 'ct-service', 'ct-supplier', 'ct-plate', 'ct-pickup', 'ct-dropoff'];
+        fixed.forEach(id => $(id).disabled = Boolean(row));
         if (row) {
-            $('ct-route').value = row.routeCode;
-            ['plate', 'date', 'depart', 'arrive', 'status'].forEach(name => $('ct-' + name).value = row[name]);
-            $('ct-next-day').checked = row.nextDay;
+            const route = routeOf.get(row.routeCode);
+            [tripJourney(row), services[row.service], row.supplier, row.plate, route?.pickup || '—', route?.dropoff || '—']
+                .forEach((text, i) => setOptions(fixed[i], [[text, text]], text));
+            $('ct-plate-hint').textContent = $('ct-route-hint').textContent = '';
         } else {
-            const now = new Date();
-            $('ct-date').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+            setOptions('ct-route', [['Chọn tuyến có sẵn', '']], '');
+            fillServices(service === 'all' ? '' : service);
+            fillRoutes('');
+            fillSuppliers('');
+            $('ct-plate').value = '';
+            fillPlates();
         }
-        routeInfo();
-        if (row && !catalog.some(route => route.code === row.routeCode)) {
-            $('ct-service').value = services[row.service];
-            $('ct-supplier').value = row.supplier;
-        }
-        $('ct-status').disabled = !row;
+        const booked = Boolean(row && boot.booked.includes(row.id));
+        $('ct-locked').hidden = !row;
+        $('ct-locked').textContent = booked ? 'Chuyến đã có khách giữ hoặc đặt ghế nên chưa sửa được. Xử lý các đơn liên quan trước.'
+            : 'Tuyến và xe của chuyến đã tạo được giữ nguyên vì sơ đồ ghế gắn với xe. Cần đổi thì thêm chuyến mới.';
+        $('ct-save').disabled = booked;
+        suggestArrival();
         $('ct-editor-title').textContent = row ? 'Sửa chuyến ' + row.code : 'Thêm chuyến';
         show('ct-editor');
     }
-    $('ct-next-day').addEventListener('change',()=>{if(!$('ct-date').value)return;const date=new Date($('ct-date').value+'T12:00:00');date.setDate(date.getDate()+($('ct-next-day').checked?1:0));$('ct-arrival-date').value=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')});
-    $('ct-date').addEventListener('change',()=>{if(!$('ct-arrival-date').value||$('ct-arrival-date').value<$('ct-date').value)$('ct-arrival-date').value=$('ct-date').value});
-    $('ct-arrival-date').addEventListener('change',()=>{$('ct-next-day').checked=$('ct-arrival-date').value>$('ct-date').value});
-    $('ct-route').addEventListener('change', routeInfo);
+    const onNew = action => () => { if (!editing) action(); };
+    $('ct-route').addEventListener('change', onNew(() => { fillServices($('ct-service').value); fillSuppliers(); suggestArrival(); fillPlates(); fillStops(true); }));
+    $('ct-service').addEventListener('change', onNew(() => { fillRoutes(); fillSuppliers(''); suggestArrival(); fillPlates(); fillStops(true); }));
+    $('ct-supplier').addEventListener('change', onNew(fillPlates));
+    $('ct-plate').addEventListener('change', onNew(() => fillStops(true)));
+    ['ct-pickup', 'ct-dropoff'].forEach(id => $(id).addEventListener('change', onNew(routeHint)));
+    ['ct-date', 'ct-depart', 'ct-arrival-date', 'ct-arrive'].forEach(id => $(id).addEventListener('change', () => {
+        if (id.startsWith('ct-arriv')) arrivalTouched = Boolean($(id).value);
+        else if ($('ct-arrival-date').value && $('ct-arrival-date').value < $('ct-date').value) $('ct-arrival-date').value = $('ct-date').value;
+        suggestArrival();
+        if (!editing) fillPlates();
+    }));
     $('ct-add').addEventListener('click', () => edit());
     $('ct-form').addEventListener('submit', async event => {
         event.preventDefault();
-        const previous = trips.find(row => row.code === editing);
-        const route = catalog.find(row => row.code === $('ct-route').value);
-        const fail = message => { $('ct-error').textContent = message; $('ct-error').hidden = false; };
-        if ((!route || route.status !== 'Active') && (!previous || previous.routeCode !== $('ct-route').value)) {
-            return fail('Chọn một tuyến đang hoạt động.');
-        }
-        const number = Math.max(0, ...trips.map(row => Number(row.code.match(/^CH-(\d+)$/)?.[1] || 0))) + 1;
-        const row = {
-            code: editing || 'CH-' + String(number).padStart(3, '0'),
-            routeCode: route?.code || previous.routeCode, routeName: route?.name || previous.routeName,
-            service: route?.service || previous.service, supplier: route?.supplier || previous.supplier,
-            price: Number($('ct-price').value), plate: $('ct-plate').value.trim(), date: $('ct-date').value,
-            depart: $('ct-depart').value, arrive: $('ct-arrive').value,
-            arrivalDate: $('ct-arrival-date').value||$('ct-date').value, nextDay: ($('ct-arrival-date').value||$('ct-date').value)>$('ct-date').value, status: previous ? $('ct-status').value : 'Scheduled'
+        const previous = trips.find(row => row.code === editing), vehicle = chosenVehicle(), route = previous ? null : matchedRoute();
+        const fail = message => {
+            $('ct-error').textContent = message;
+            $('ct-error').hidden = false;
+            $('ct-error').scrollIntoView({ block: 'nearest' });
         };
-        if (!valid([row])) {
-            return fail('Kiểm tra thông tin. Giờ đến phải sau giờ đi; nếu qua đêm, chọn đến vào ngày hôm sau.');
-        }
+        if (!previous && !vehicle) return fail('Chọn biển số / số hiệu của xe chạy chuyến.');
+        if (route && route.status !== 'Active') return fail('Tuyến ' + route.code + ' đang tạm ngưng. Chọn xe khác hoặc kích hoạt lại tuyến.');
+        const number = Math.max(0, ...trips.map(row => Number(row.code.match(/^CH-(\d+)$/)?.[1] || 0))) + 1;
+        const arrivalDate = $('ct-arrival-date').value || $('ct-date').value;
+        const row = {
+            ...(previous || {
+                code: 'CH-' + String(number).padStart(3, '0'), routeCode: route?.code || '', routeName: '', ...chosenJourney(),
+                service: vehicle.service, supplier: vehicle.supplier, plate: vehicle.plate, pickup: $('ct-pickup').value, dropoff: $('ct-dropoff').value
+            }),
+            price: Number($('ct-price').value), date: $('ct-date').value, depart: $('ct-depart').value, arrive: $('ct-arrive').value,
+            arrivalDate, nextDay: arrivalDate > $('ct-date').value, status: previous ? $('ct-status').value : 'Scheduled'
+        };
         const [start, end] = interval(row);
-        const collision = trips.some(other => {
+        if (!(end > start)) return fail('Giờ đến phải sau giờ đi. Chuyến chạy qua đêm thì chọn ngày đến là hôm sau.');
+        if ((!previous || interval(previous)[0] !== start) && start <= Date.now()) return fail('Giờ khởi hành ' + shortTime(start) + ' đã qua. Chọn thời điểm trong tương lai.');
+        const collision = row.status !== 'Cancelled' && trips.find(other => {
             const [a, b] = interval(other);
-            return other.code !== editing && other.status !== 'Cancelled'
+            return other.code !== editing && other.status !== 'Cancelled' && other.supplier === row.supplier
                 && normalize(other.plate) === normalize(row.plate) && start < b && end > a;
         });
-        if (row.status !== 'Cancelled' && collision) return fail('Phương tiện này đã có chuyến trùng lịch.');
+        if (collision) return fail('Xe ' + row.plate + ' đang chạy chuyến ' + collision.code + ' từ ' + shortTime(interval(collision)[0]) + ' đến ' + shortTime(interval(collision)[1]) + '. Chọn giờ khác.');
+        $('ct-error').hidden = true;
+        $('ct-save').disabled = true;
         const next = previous ? trips.map(item => item.code === editing ? row : item) : [...trips, row];
-        if (await save(next, 'Đã lưu chuyến.')) $('ct-editor').close();
+        const saved = await save(next, previous ? 'Đã lưu chuyến ' + row.code + '.' : 'Đã thêm chuyến ' + row.code + '.', fail);
+        $('ct-save').disabled = false;
+        if (!saved) return;
+        $('ct-editor').close();
+        if (!previous) {
+            page = Math.floor(Math.max(0, filtered.findIndex(item => item.code === row.code)) / pageSize) + 1;
+            render();
+        }
     });
     $('ct-body').addEventListener('click', event => {
         const button = event.target.closest('button[data-action]');
@@ -286,9 +444,10 @@ window.khoiTaoQuanLyChuyen = function () {
         $('ct-detail-title').textContent = 'Chi tiết chuyến ' + active;
         $('ct-details').replaceChildren();
         [
-            ['Tuyến', row.routeName], ['Phương tiện', services[row.service]], ['Biển số / Số hiệu', row.plate],
+            ['Tuyến', tripJourney(row) + ' (' + row.routeCode + ')'],
+            ['Điểm đón / trả', routeOf.has(row.routeCode) ? routeOf.get(row.routeCode).pickup + ' → ' + routeOf.get(row.routeCode).dropoff : '—'], ['Phương tiện', services[row.service]], ['Biển số / Số hiệu', row.plate],
             ['Nhà cung cấp', row.supplier], ['Ngày khởi hành', dateLabel(row.date)],
-            ['Giờ đi – Giờ đến', times(row)], ['Trạng thái', statuses[row.status]]
+            ['Giờ đi – Giờ đến', times(row)], ['Giá vé', money(row.price)], ['Trạng thái', statuses[row.status]]
         ].forEach(([label, value]) => {
             const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
             div.className = 'rt-detail-row';
@@ -323,6 +482,9 @@ window.khoiTaoQuanLyChuyen = function () {
     root.querySelectorAll('[data-service]').forEach(button => button.addEventListener('click', () => {
         service = button.dataset.service;
         status = 'all';
+        refresh();
+        filters.route = $('ct-route-filter').value;
+        filters.supplier = $('ct-supplier-filter').value;
         page = 1;
         selected.clear();
         render();
@@ -348,6 +510,7 @@ window.khoiTaoQuanLyChuyen = function () {
         $('ct-filters').reset();
         filters = { search: '', route: '', date: '', supplier: '' };
         service = status = 'all';
+        refresh();
         page = 1;
         selected.clear();
         render();
@@ -371,7 +534,7 @@ window.khoiTaoQuanLyChuyen = function () {
     window.adminExport($('ct-export'), {
         title: 'Danh sách chuyến', unit: 'chuyến', sheet: 'Chuyến', file: 'danh-sach-chuyen', columns,
         visible: key => !hidden.has(key),
-        cell: (row, key) => ({service: services[row.service], date: dateLabel(row.date), times: times(row), status: statuses[row.status]})[key] ?? row[key],
+        cell: (row, key) => ({service: services[row.service], date: dateLabel(row.date), times: times(row), routeName: tripJourney(row), status: statuses[row.status]})[key] ?? row[key],
         filtered: () => filtered,
         selected: () => filtered.filter(row => selected.has(row.code)),
         notify

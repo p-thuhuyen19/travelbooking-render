@@ -18,7 +18,26 @@ window.TABLE_CONFIG = {
         fields.GiaTriGiam.max = percent ? '100' : '9999999999999';
         fields.GiamToiDa.disabled = !percent;
         fields.GiamToiDa.closest('label').hidden = !percent;
+        byId('offerValueLabel').textContent = percent ? 'Mức giảm (%) *' : 'Mức giảm (đ) *';
+        showMoney();
     }
+
+    const money = value => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+    function showMoney() {
+        form.querySelectorAll('[data-money]').forEach(hint => {
+            const input = fields[hint.dataset.money], percent = input === fields.GiaTriGiam && fields.LoaiGiamGia.value === 'Percentage';
+            hint.textContent = !percent && Number(input.value) > 0 ? money(Number(input.value)) : '';
+        });
+    }
+    function showError(message) {
+        byId('offerError').textContent = message;
+        byId('offerError').hidden = !message;
+        if (message) byId('offerError').scrollIntoView({ block: 'nearest' });
+    }
+    const localDay = days => {
+        const date = new Date(Date.now() + days * 86400000);
+        return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+    };
 
     function edit(row) {
         byId('offerTitle').textContent = row ? 'Chỉnh sửa ưu đãi' : 'Thêm ưu đãi';
@@ -31,6 +50,13 @@ window.TABLE_CONFIG = {
                 field.value = row[field.name] ?? '';
             }
         }
+        else {
+            // Gợi ý sẵn: từ hôm nay, kéo dài 30 ngày. Người nhập đổi lại được.
+            fields.NgayBatDau.value = localDay(0) + 'T00:00';
+            fields.NgayKetThuc.value = localDay(30) + 'T23:55';
+        }
+        form.querySelectorAll('.offer-fields [name]').forEach(field => field.dispatchEvent(new Event('input', { bubbles: true })));
+        showError('');
         setDiscountType();
         dialog.showModal();
         fields.MaApDung.focus();
@@ -64,6 +90,34 @@ window.TABLE_CONFIG = {
     }
 
     fields.LoaiGiamGia.addEventListener('change',setDiscountType);
+    form.addEventListener('input', event => {
+        if (event.target === fields.MaApDung) {
+            const clean = event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            if (clean !== event.target.value) event.target.value = clean;
+        }
+        showMoney();
+    });
+    byId('offerCode').addEventListener('click', () => {
+        const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        fields.MaApDung.value = 'TB' + [...crypto.getRandomValues(new Uint32Array(6))].map(value => letters[value % letters.length]).join('');
+    });
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (fields.NgayKetThuc.value <= fields.NgayBatDau.value) return showError('Thời điểm kết thúc phải sau thời điểm bắt đầu.');
+        const button = form.querySelector('[type=submit]');
+        button.disabled = true;
+        showError('');
+        try {
+            // Lỗi hiện ngay trong khung, thông tin đã nhập vẫn còn.
+            const response = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), redirect: 'manual' });
+            if (response.type === 'opaqueredirect') return location.reload();
+            const data = await response.json().catch(() => ({}));
+            throw new Error(Object.values(data.errors || {}).flat()[0] || (response.status === 403 ? 'Tài khoản chưa có quyền thực hiện thao tác này.' : 'Không lưu được ưu đãi. Tải lại trang rồi thử lại.'));
+        } catch (error) {
+            showError(error instanceof TypeError ? 'Mất kết nối. Ưu đãi chưa được lưu.' : error.message);
+        }
+        button.disabled = false;
+    });
     byId('newOffer').addEventListener('click', () => edit(null));
     byId('offerTable').addEventListener('click', event => {
         const button = event.target.closest('button');

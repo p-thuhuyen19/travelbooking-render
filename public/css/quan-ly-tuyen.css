@@ -581,6 +581,16 @@ body:has(.rt-screen) .profile-more svg {
     white-space: nowrap;
 }
 
+.rt-cell-sub {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    color: #5f7386;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .rt-badge {
     display: inline-flex;
     justify-content: center;
@@ -795,6 +805,10 @@ body:has(.rt-screen) .profile-more svg {
 .rt-form-three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+
+.rt-form-more { margin-top: 9px; }
+.rt-duration { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.rt-duration input { flex: 1; width: 0; min-width: 0; }
 
 .rt-note-field {
     margin-top: 11px;

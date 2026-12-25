@@ -1,0 +1,10 @@
+.tf-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-weight: 600; }
+.tf-time { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 6px; min-width: 0; font-weight: 400; }
+.tf-datetime { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+.tf-hint { display: block; margin-top: 4px; color: #4b6579; font-size: 12px; font-weight: 400; line-height: 1.4; }
+.tf-hint:empty { display: none; }
+.tf-error { margin: 10px 0 0; color: #c02740; font-size: 13px; }
+.tf-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.tf-code button { padding: 0 10px; border: 1px solid #bdd4e4; border-radius: 7px; background: #f1f8fa; color: #087580; font: 600 12px Inter, sans-serif; cursor: pointer; }
+.tf-code button:hover { background: #e1f3f6; }
+@media (max-width: 480px) { .tf-datetime { grid-template-columns: 1fr 1fr; } .tf-datetime > :first-child { grid-column: 1 / -1; } }

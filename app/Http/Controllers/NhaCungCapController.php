@@ -135,14 +135,16 @@ class NhaCungCapController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'TenNhaCungCap' => 'required|string|max:150',
-            'SoDienThoai' => 'required|string|max:16',
+            'TenNhaCungCap' => ['required', 'string', 'max:150', Rule::unique('NHACUNGCAP', 'TenNhaCungCap')],
+            'SoDienThoai' => ['required', 'regex:/^\+?[0-9]{8,15}$/'],
             'MaDiaPhuong' => 'required|exists:DIAPHUONG,MaDiaPhuong',
             'services' => 'required|array|min:1',
             'services.*' => ['required', Rule::in(array_keys($this->serviceNames))],
         ], [
             'TenNhaCungCap.required' => 'Vui lòng nhập tên nhà cung cấp.',
             'SoDienThoai.required' => 'Vui lòng nhập số điện thoại.',
+            'SoDienThoai.regex' => 'Số điện thoại cần có từ 8 đến 15 chữ số.',
+            'TenNhaCungCap.unique' => 'Đã có nhà cung cấp tên này.',
             'MaDiaPhuong.required' => 'Vui lòng chọn tỉnh/thành phố.',
             'services.required' => 'Vui lòng chọn ít nhất một phương tiện.',
             'services.min' => 'Vui lòng chọn ít nhất một phương tiện.',
@@ -179,9 +181,11 @@ class NhaCungCapController extends Controller
                 ->route('admin.nha-cung-cap.index')
                 ->with('success', "Đã thực hiện: Thêm nhà cung cấp · {$code}.");
         } catch (\Throwable $e) {
+            report($e);
+
             return back()
                 ->withInput()
-                ->with('error', 'Không thể thêm nhà cung cấp: ' . $e->getMessage());
+                ->with('error', 'Không thêm được nhà cung cấp. Tải lại trang rồi thử lại.');
         }
     }
 
@@ -217,8 +221,8 @@ class NhaCungCapController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'TenNhaCungCap' => 'required|string|max:150',
-            'SoDienThoai' => 'required|string|max:16',
+            'TenNhaCungCap' => ['required', 'string', 'max:150', Rule::unique('NHACUNGCAP', 'TenNhaCungCap')->ignore($id, 'MaNhaCungCap')],
+            'SoDienThoai' => ['required', 'regex:/^\+?[0-9]{8,15}$/'],
             'MaDiaPhuong' => 'required|exists:DIAPHUONG,MaDiaPhuong',
             'HoatDong' => 'required|in:0,1',
             'services' => 'required|array|min:1',
@@ -226,6 +230,8 @@ class NhaCungCapController extends Controller
         ], [
             'TenNhaCungCap.required' => 'Vui lòng nhập tên nhà cung cấp.',
             'SoDienThoai.required' => 'Vui lòng nhập số điện thoại.',
+            'SoDienThoai.regex' => 'Số điện thoại cần có từ 8 đến 15 chữ số.',
+            'TenNhaCungCap.unique' => 'Đã có nhà cung cấp tên này.',
             'MaDiaPhuong.required' => 'Vui lòng chọn tỉnh/thành phố.',
             'HoatDong.required' => 'Vui lòng chọn trạng thái.',
             'services.required' => 'Vui lòng chọn ít nhất một phương tiện.',
@@ -266,6 +272,13 @@ class NhaCungCapController extends Controller
 
                 $removeServices = array_diff($oldServices, $newServices);
 
+                foreach ($removeServices as $service) {
+                    if (DB::table('TUYEN')->where('MaNhaCungCap', $id)->where('LoaiPhuongTien', $service)->exists()
+                        || DB::table('PHUONGTIEN')->where('MaNhaCungCap', $id)->where('LoaiPhuongTien', $service)->exists()) {
+                        throw new \DomainException("{$supplier->TenNhaCungCap} đang có tuyến hoặc phương tiện loại {$this->serviceNames[$service]} nên chưa bỏ được phương tiện này.");
+                    }
+                }
+
                 if (!empty($removeServices)) {
                     DB::table('DICHVUNHACUNGCAP')
                         ->where('MaNhaCungCap', $id)
@@ -284,8 +297,12 @@ class NhaCungCapController extends Controller
             return redirect()
                 ->route('admin.nha-cung-cap.index')
                 ->with('success', "Đã thực hiện: Cập nhật nhà cung cấp · {$code}.");
+        } catch (\DomainException $e) {
+            return back()->withInput()->withErrors(['services' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Không thể cập nhật: ' . $e->getMessage());
+            report($e);
+
+            return back()->withInput()->with('error', 'Không cập nhật được nhà cung cấp. Tải lại trang rồi thử lại.');
         }
     }
 

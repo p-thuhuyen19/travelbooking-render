@@ -92,7 +92,7 @@ class ReportDemoTest extends TestCase
         $f=$this->travelFixture();$this->localDemo();$service=app(BookingService::class);
         DB::table('CHUYEN')->where('MaChuyen',$f['trips'][0])->update(['ThoiGianKhoiHanh'=>'2026-12-24 03:00:00','ThoiGianDen'=>'2026-12-24 05:00:00']);
         try{$service->create($this->bookingData($f),null);$this->fail('A trip before the presentation date was accepted.');}catch(ValidationException $e){$this->assertArrayHasKey('booking',$e->errors());}
-        DB::table('CHUYEN')->where('MaChuyen',$f['trips'][0])->update(['ThoiGianKhoiHanh'=>'2026-12-25 03:00:00','ThoiGianDen'=>'2026-12-25 05:00:00']);
+        DB::table('CHUYEN')->where('MaChuyen',$f['trips'][0])->update(['ThoiGianKhoiHanh'=>'2026-12-25 16:00:00','ThoiGianDen'=>'2026-12-25 18:00:00']);
         $id=$service->create($this->bookingData($f),null);$service->expire();$this->assertSame('PendingConfirmation',DB::table('DONDATVE')->where('MaDon',$id)->value('TrangThai'));
         $expiry=DB::table('CHITIETDATVE')->where('MaDon',$id)->value('HetHanGiuGhe');$dbNow=DB::selectOne('SELECT UTC_TIMESTAMP() AS t')->t;
         $seconds=CarbonImmutable::parse($dbNow,'UTC')->diffInSeconds(CarbonImmutable::parse($expiry,'UTC'));$this->assertGreaterThan(0,$seconds);$this->assertLessThanOrEqual(1800,$seconds);

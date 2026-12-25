@@ -2,8 +2,8 @@
 @section('title', 'Quản lý chuyến')
 @section('heading', 'Quản lý chuyến')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/quan-ly-tuyen.css') }}?v=chuyen-03">
-<link rel="stylesheet" href="{{ asset('css/quan-ly-chuyen.css') }}?v=chuyen-03">
+<link rel="stylesheet" href="{{ asset('css/quan-ly-tuyen.css') }}?v={{ filemtime(public_path('css/quan-ly-tuyen.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/quan-ly-chuyen.css') }}?v={{ filemtime(public_path('css/quan-ly-chuyen.css')) }}">
 @endpush
 @section('content')
 <script>window.transportBoot = @json($transportBoot);</script>
@@ -82,9 +82,9 @@
         </div>
         <div class="rt-table-wrap" tabindex="0" role="region" aria-label="Danh sách chuyến">
             <table class="rt-table ct-table">
-                <colgroup><col style="width:3%"><col style="width:7%"><col style="width:17%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:12%"><col style="width:10%"></colgroup>
+                <colgroup><col style="width:3%"><col style="width:8%"><col style="width:20%"><col style="width:7%"><col style="width:8%"><col style="width:10%"><col style="width:8%"><col style="width:10%"><col style="width:8%"><col style="width:9%"><col style="width:9%"></colgroup>
                 <thead><tr><th><input type="checkbox" id="ct-select-page" aria-label="Chọn tất cả chuyến trong trang"></th>
-                    @foreach(['code' => 'Mã chuyến', 'routeName' => 'Tuyến', 'service' => 'Phương tiện', 'plate' => 'Biển số / Số hiệu', 'supplier' => 'Nhà cung cấp', 'date' => 'Ngày khởi hành', 'times' => 'Giờ đi – Giờ đến', 'status' => 'Trạng thái'] as $column => $label)
+                    @foreach(['code' => 'Mã chuyến', 'routeName' => 'Tuyến', 'service' => 'Phương tiện', 'plate' => 'Biển số / Số hiệu', 'supplier' => 'Nhà cung cấp', 'date' => 'Ngày khởi hành', 'times' => 'Giờ đi – Giờ đến', 'price' => 'Giá vé', 'status' => 'Trạng thái'] as $column => $label)
                         <th data-col="{{ $column }}">{{ $label }}</th>
                     @endforeach
                     <th>Thao tác</th>
@@ -102,27 +102,40 @@
 <dialog class="rt-dialog ct-editor" id="ct-editor" aria-labelledby="ct-editor-title">
     <form id="ct-form">
         <header class="rt-dialog-heading">
-            <div><h2 id="ct-editor-title">Thêm chuyến</h2><p>Chọn tuyến đang hoạt động, sau đó thiết lập lịch trình cho chuyến đi.</p></div>
+            <div><h2 id="ct-editor-title">Thêm chuyến</h2><p>Chọn tuyến, phương tiện và giờ chạy, hệ thống lọc ra các xe còn trống.</p></div>
             <button class="rt-close" type="button" data-close aria-label="Đóng">×</button>
         </header>
         <div class="ct-editor-body">
-            <h3>Tuyến *</h3><label class="ct-sr" for="ct-route">Tuyến</label><select id="ct-route" required></select>
-            <h3>Phương tiện &amp; nhà cung cấp</h3>
-            <div class="rt-form-grid"><label>Phương tiện<input id="ct-service" readonly></label><label>Nhà cung cấp<input id="ct-supplier" readonly></label><label>Biển số / Số hiệu *<input id="ct-plate" required maxlength="30"></label></div>
-            <h3>Lịch trình</h3>
-            <div class="rt-form-grid">
-                <label>Ngày khởi hành *<input id="ct-date" type="date" required></label>
-                <label>Giờ đi *<input id="ct-depart" type="time" required></label>
-                <label>Ngày đến *<input id="ct-arrival-date" type="date" required></label>
-                <label>Giờ đến *<input id="ct-arrive" type="time" required></label>
-                <label>Giá vé (đ) *<input id="ct-price" type="number" min="1" step="1" required></label>
-                <label>Trạng thái<select id="ct-status"><option value="Scheduled">Sắp khởi hành</option><option value="Departed">Đã khởi hành</option><option value="Completed">Đã hoàn thành</option><option value="Cancelled">Đã hủy</option></select></label>
-                <label class="ct-checkbox"><input id="ct-next-day" type="checkbox">Đến vào ngày hôm sau</label>
+            <p class="rt-note" id="ct-locked" hidden></p>
+            <h3>Tuyến &amp; phương tiện</h3>
+            <div class="rt-form-grid ct-route-grid">
+                <label>Tuyến *<select id="ct-route" required></select></label>
+                <label>Phương tiện *<select id="ct-service" required></select></label>
             </div>
-            <p class="rt-note">Giờ hiển thị theo giờ địa phương. Chuyến mới bắt đầu ở trạng thái Sắp khởi hành.</p>
+            <h3>Lịch trình</h3>
+            <div class="rt-form-grid ct-time-grid">
+                <label>Ngày khởi hành *<input id="ct-date" type="date" required></label>
+                <div class="tf-field" role="group"><span>Giờ đi *</span><input id="ct-depart" type="hidden" data-time-field data-required data-label="Giờ đi"></div>
+                <label>Ngày đến *<input id="ct-arrival-date" type="date" required></label>
+                <div class="tf-field" role="group"><span>Giờ đến *</span><input id="ct-arrive" type="hidden" data-time-field data-required data-label="Giờ đến"></div>
+            </div>
+            <p class="ct-hint" id="ct-time-hint"></p>
+            <h3>Xe chạy chuyến</h3>
+            <div class="rt-form-grid ct-route-grid">
+                <label>Biển số / Số hiệu *<select id="ct-plate" required></select></label>
+                <label>Nhà cung cấp<select id="ct-supplier"></select></label>
+            </div>
+            <p class="ct-hint" id="ct-plate-hint" role="status"></p>
+            <div class="rt-form-grid ct-pair-grid">
+                <label>Điểm đón *<select id="ct-pickup" required></select></label>
+                <label>Điểm trả *<select id="ct-dropoff" required></select></label>
+                <label>Giá vé (đ) *<input id="ct-price" type="number" min="1" max="1000000000" step="1" required></label>
+                <label>Trạng thái<select id="ct-status"></select></label>
+            </div>
+            <p class="ct-hint" id="ct-route-hint"></p>
             <p id="ct-error" class="rt-form-error" role="alert" hidden></p>
         </div>
-        <footer class="rt-dialog-actions"><button class="rt-button" type="button" data-close>Hủy</button><button class="rt-button rt-primary" type="submit">Lưu chuyến</button></footer>
+        <footer class="rt-dialog-actions"><button class="rt-button" type="button" data-close>Hủy</button><button class="rt-button rt-primary" type="submit" id="ct-save">Lưu chuyến</button></footer>
     </form>
 </dialog>
 <dialog class="rt-dialog rt-detail-dialog" id="ct-detail" aria-labelledby="ct-detail-title">
@@ -148,7 +161,7 @@ window.baoLoiTrangChuyen = function (message) {
     const tbody = document.getElementById('ct-body');
     if (tbody) {
         const row = document.createElement('tr'), cell = document.createElement('td');
-        cell.colSpan = 10;
+        cell.colSpan = 11;
         cell.className = 'rt-empty';
         cell.textContent = message;
         row.append(cell);

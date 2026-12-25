@@ -21,11 +21,13 @@
     <link rel="stylesheet" href="{{ asset('css/admin-site-dates.css') }}?v={{ filemtime(public_path('css/admin-site-dates.css')) }}">
     <script src="{{ asset('js/admin-site-selects.js') }}" defer></script>
     <script src="{{ asset('js/admin-site-dates.js') }}?v={{ filemtime(public_path('js/admin-site-dates.js')) }}" defer></script>
+    <script src="{{ asset('js/admin-form-fields.js') }}?v={{ filemtime(public_path('js/admin-form-fields.js')) }}" defer></script>
     <script src="{{ asset('js/admin-icons.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('css/admin-unified.css') }}?v={{ filemtime(public_path('css/admin-unified.css')) }}">
     <script src="{{ asset('js/admin-shell.js') }}?v={{ filemtime(public_path('js/admin-shell.js')) }}" defer></script>
     <link rel="stylesheet" href="{{ asset('css/admin-viewport.css') }}?v={{ filemtime(public_path('css/admin-viewport.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-components.css') }}?v={{ filemtime(public_path('css/admin-components.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-form-fields.css') }}?v={{ filemtime(public_path('css/admin-form-fields.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-account.css') }}?v={{ filemtime(public_path('css/admin-account.css')) }}">
 </head>
 <body class="admin-unified" data-column-account="{{ auth('travel')->id() }}"  data-plane="{{ asset('images/dashboard/plane.png') }}">
