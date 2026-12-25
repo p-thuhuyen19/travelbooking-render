@@ -390,9 +390,23 @@
         fillCities(values);
     }
 
-    field('service').addEventListener('change', () => fillService());
-    field('origin').addEventListener('change', () => fillCities());
-    field('destination').addEventListener('change', () => fillCities());
+    /* Đổi điểm đi, điểm đến hoặc phương tiện thì điền lại khoảng cách và thời gian chạy. */
+    function suggestLength() {
+        const origin = field('origin').value, destination = field('destination').value;
+        const found = boot.estimates[field('service').value]?.[origin + '|' + destination];
+        const [distance, duration, exact] = found || ['', 0, false];
+        field('distance').value = distance || '';
+        $('rt-hours').value = duration ? Math.floor(duration / 60) : '';
+        $('rt-minutes').value = duration ? duration % 60 : '';
+        $('rt-estimate').textContent = !origin || !destination ? ''
+            : exact ? 'Khoảng cách và thời gian lấy theo tuyến đã có giữa hai điểm này. Bạn vẫn sửa được.'
+                : found ? 'Khoảng cách và thời gian là số ước tính, hãy sửa nếu lịch chạy thực tế khác.'
+                    : 'Chưa có số liệu cho hai điểm này, hãy nhập khoảng cách và thời gian chạy.';
+    }
+
+    field('service').addEventListener('change', () => { fillService(); suggestLength(); });
+    field('origin').addEventListener('change', () => { fillCities(); suggestLength(); });
+    field('destination').addEventListener('change', () => { fillCities(); suggestLength(); });
     field('name').addEventListener('input', () => { autoName = !field('name').value.trim(); });
 
     function openEditor(id = null) {
@@ -402,6 +416,7 @@
         editingId = id;
         form.reset();
         $('rt-form-error').hidden = true;
+        $('rt-estimate').textContent = '';
 
         const numbers = routes.map(item => /^TX-(\d+)$/i.exec(item.code))
             .filter(Boolean).map(match => Number(match[1]));

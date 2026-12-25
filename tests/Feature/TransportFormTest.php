@@ -59,4 +59,17 @@ class TransportFormTest extends TestCase
         $this->assertStringContainsString('chưa khai báo dịch vụ',$send(['service'=>'Train']+$new));
         $this->assertStringContainsString('phải khác nhau',$send(['destination'=>$new['origin']]+$new));
     }
+
+    public function test_distance_and_time_follow_the_chosen_places(): void
+    {
+        $route=fn($a,$b,$km,$m)=>['service'=>'Bus','origin'=>$a,'destination'=>$b,'distance'=>$km,'duration'=>$m];
+        $cities=['Cần Thơ','Thành phố Hồ Chí Minh','Đà Nẵng','Vinh','Đồng Hới','Huế','Hà Nội','Phú Quốc'];
+        $points=[];foreach($cities as $city)foreach(['Bus','Flight'] as $mode)$points[]=['city'=>$city,'service'=>$mode];
+        $all=\App\Support\RouteEstimate::all([$route('Cần Thơ','Thành phố Hồ Chí Minh',170,240),$route('Đà Nẵng','Thành phố Hồ Chí Minh',960,1140),$route('Hà Nội','Đà Nẵng',770,960)],$points);
+        $this->assertSame([170,240,true],$all['Bus']['Thành phố Hồ Chí Minh|Cần Thơ']);
+        $this->assertSame([1130,1380,false],$all['Bus']['Cần Thơ|Đà Nẵng']);
+        $this->assertEqualsWithDelta(370,$all['Bus']['Vinh|Huế'][0],60);
+        $this->assertArrayNotHasKey('Cần Thơ|Phú Quốc',$all['Bus']);
+        $this->assertEqualsWithDelta(130,$all['Flight']['Hà Nội|Thành phố Hồ Chí Minh'][1],10);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\RouteEstimate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -44,7 +45,8 @@ class TransportAdminController extends Controller
             ->where('v.HoatDong',1)->where('n.HoatDong',1)->groupBy('v.MaPhuongTien','v.KyHieuPhuongTien','v.KieuPhuongTien','v.LoaiPhuongTien','n.TenNhaCungCap')
             ->orderBy('n.TenNhaCungCap')->orderBy('v.KyHieuPhuongTien')
             ->get(['v.MaPhuongTien as id','v.KyHieuPhuongTien as plate','v.KieuPhuongTien as type','v.LoaiPhuongTien as service','n.TenNhaCungCap as supplier',DB::raw('COUNT(g.MaGhe) as seats')]);
-        return ['suppliers'=>$suppliers->all(),'points'=>$points->all(),'vehicles'=>$vehicles->all()];
+        return ['suppliers'=>$suppliers->all(),'points'=>$points->all(),'vehicles'=>$vehicles->all(),
+            'estimates'=>RouteEstimate::all($this->routes(),$points->map(fn($p)=>(array)$p)->all())];
     }
 
     private const SERVICES=['Bus'=>'xe khách','Train'=>'tàu hỏa','Flight'=>'máy bay'];
@@ -91,7 +93,7 @@ class TransportAdminController extends Controller
         $id=DB::table('TUYEN')->insertGetId(['KyHieuTuyen'=>'TX-'.str_pad((string)$number,3,'0',STR_PAD_LEFT),'TenTuyen'=>$r['origin'].' → '.$r['destination'],
             'MaNhaCungCap'=>$this->supplierId($r['supplier'],$r['service']),'LoaiPhuongTien'=>$r['service'],
             'MaDiemDon'=>$this->pointId($r['pickup'],$r['origin'],$r['service'],'Điểm đón'),'MaDiemTra'=>$this->pointId($r['dropoff'],$r['destination'],$r['service'],'Điểm trả'),
-            'KhoangCachKm'=>$journey->where('service',$r['service'])->max('distance')?:null,'ThoiGianDuKien'=>$minutes,'HoatDong'=>1,'GhiChu'=>'Thêm khi tạo chuyến '.$r['code']]);
+            'KhoangCachKm'=>($this->catalog()['estimates'][$r['service']][$r['origin'].'|'.$r['destination']][0]??0)?:null,'ThoiGianDuKien'=>$minutes,'HoatDong'=>1,'GhiChu'=>'Thêm khi tạo chuyến '.$r['code']]);
         return DB::table('TUYEN')->where('MaTuyen',$id)->first();
     }
 

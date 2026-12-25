@@ -274,7 +274,8 @@ window.khoiTaoQuanLyChuyen = function () {
     /* Giờ đến = giờ đi + thời gian dự kiến của tuyến, cho tới khi người nhập tự sửa giờ đến. */
     function suggestArrival() {
         const trip = chosenJourney(), start = new Date($('ct-date').value + 'T' + $('ct-depart').value);
-        const minutes = trip && catalog.filter(route => sameJourney(route, trip) && route.service === $('ct-service').value).map(route => route.duration).sort((a, b) => a - b)[0];
+        const minutes = trip && catalog.filter(route => sameJourney(route, trip) && route.service === $('ct-service').value).map(route => route.duration).sort((a, b) => a - b)[0]
+            || trip && boot.estimates[$('ct-service').value]?.[trip.origin + '|' + trip.destination]?.[1];
         if (!arrivalTouched && minutes && !Number.isNaN(start.getTime())) {
             const end = new Date(start.getTime() + minutes * 60000);
             $('ct-arrival-date').value = isoDate(end);

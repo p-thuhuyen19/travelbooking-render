@@ -286,6 +286,8 @@
                 </label>
             </div>
 
+            <small class="tf-hint" id="rt-estimate" role="status"></small>
+
             <label class="rt-note-field">Ghi chú
                 <textarea name="note" rows="2" maxlength="1000"></textarea>
             </label>
